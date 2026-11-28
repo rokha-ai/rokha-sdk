@@ -160,6 +160,11 @@ fn spawn_chrome(start_url: &str) -> Result<(), String> {
     Ok(())
 }
 
+/// Where Chrome lives on this machine, if anywhere.
+pub fn chrome_path() -> Option<String> {
+    find_chrome()
+}
+
 fn find_chrome() -> Option<String> {
     let candidates: &[&str] = if cfg!(target_os = "macos") {
         &[

@@ -4,18 +4,15 @@
 //! skill executes on a throwaway, isolated, egress-only cloud machine — nothing
 //! installs locally, no secrets travel — and the trace is the receipt.
 //!
-//! Two doors, same contract as the browser (runner pays, always):
-//! - logged in  → `POST /api/runtime/run` (your account's daily runs — 5 on a
-//!   free account, then a run pack, 300 with the Lab)
-//! - anonymous  → `POST /api/runtime/taste` (closed: an anonymous caller has
-//!   no runs, and the server answers a refusal — `ro login` first)
+//! One door, the runner pays: `POST /api/runtime/run` as the signed-in Lab
+//! account (300 runs a day). The CLI needs the Lab, so the retired anonymous
+//! taste door is gone from here.
 //!
 //! Every limit denial is LOUD and names the ladder up. Run-Real-or-Raise: this
 //! command never simulates — if the platform can't run it, you get the typed
 //! refusal, not plausible fake output.
 
 use crate::api_client::{Listing, RokhaClient};
-use crate::credentials;
 use crate::theme::Theme;
 use serde_json::{json, Value};
 use std::io::Write;
@@ -42,9 +39,7 @@ pub async fn run(
     let skill_slug = match &listing.external_id {
         Some(id) if !id.is_empty() => id.clone(),
         _ => {
-            eprintln!(
-                "'{slug}' resolved to a listing with no runnable id — try `ro tools info {slug}`."
-            );
+            eprintln!("'{slug}' resolved to a listing with no runnable id — try `ro info {slug}`.");
             return 1;
         }
     };
@@ -68,37 +63,25 @@ pub async fn run(
             String::new()
         }
     );
-    let creds = credentials::load();
-    let (door_line, spend_line) = match &creds {
-        Some(c) => (
-            "one of your account's daily runs".to_string(),
-            format!("runs as {} ({})", c.identity.identity, c.identity.tier),
-        ),
-        None => (
-            "nothing — anonymous runs are refused".to_string(),
-            "run `ro login` first (a free account gets 5 runs a day)".to_string(),
-        ),
+    let sess = match crate::gate::require_lab(client.base_url(), "ro run").await {
+        Ok(s) => s,
+        Err(code) => return code,
     };
     println!(
         "{}",
         t.dim(&format!(
-            "Runs on a throwaway isolated cloud sandbox · spends {door_line} · {spend_line}"
+            "Runs on a throwaway isolated cloud sandbox · one of your daily runs · as {}",
+            crate::theme::short(&sess.creds.identity.identity)
         ))
     );
 
     // ── 3. Fire the run ──────────────────────────────────────────────────
     // The trace anchor must be a REAL harness row (the trace write is
-    // FK-checked) — a made-up UUID would run fine but lose the receipt.
-    let anon_for_anchor = if creds.is_none() {
-        Some(anon_session_id())
-    } else {
-        None
-    };
+    // FK-checked): a made-up UUID would run fine but lose the receipt.
     let harness_id = match create_anchor(
         &http,
         client.base_url(),
-        creds.as_ref().map(|c| c.jwt.as_str()),
-        anon_for_anchor.as_deref(),
+        sess.jwt(),
         listing.name(),
         &skill_provider,
         instruction,
@@ -112,41 +95,18 @@ pub async fn run(
             return 1;
         }
     };
-    let (ack, anon_session) = match &creds {
-        Some(c) => {
-            let body = json!({
-                "skill_provider": skill_provider,
-                "skill_slug": skill_slug,
-                "instruction": instruction.unwrap_or(""),
-                "params": params_json,
-                "harness_id": harness_id,
-            });
-            let resp = http
-                .post(format!("{}/api/runtime/run", client.base_url()))
-                .bearer_auth(&c.jwt)
-                .json(&body)
-                .send()
-                .await;
-            (resp, None)
-        }
-        None => {
-            let session = anon_for_anchor.clone().unwrap_or_else(anon_session_id);
-            let body = json!({
-                "anon_session_id": session,
-                "skill_provider": skill_provider,
-                "skill_slug": skill_slug,
-                "instruction": instruction.unwrap_or(""),
-                "params": params_json,
-                "harness_id": harness_id,
-            });
-            let resp = http
-                .post(format!("{}/api/runtime/taste", client.base_url()))
-                .json(&body)
-                .send()
-                .await;
-            (resp, Some(session))
-        }
-    };
+    let ack = http
+        .post(format!("{}/api/runtime/run", client.base_url()))
+        .bearer_auth(sess.jwt())
+        .json(&json!({
+            "skill_provider": skill_provider,
+            "skill_slug": skill_slug,
+            "instruction": instruction.unwrap_or(""),
+            "params": params_json,
+            "harness_id": harness_id,
+        }))
+        .send()
+        .await;
 
     let run_id = match read_ack(ack, t).await {
         Ok(id) => id,
@@ -170,13 +130,9 @@ pub async fn run(
         ),
     }
 
-    // Anon traces are readable back through the anon rail — print the receipt.
-    if let Some(session) = anon_session {
-        print_anon_trace(&http, client.base_url(), &session, &harness_id, t).await;
-    }
     println!(
         "{}",
-        t.faint("Full trace: rokha.ai → TRACES (the run is its own receipt)")
+        t.faint(&format!("The receipt: ro traces · ro trace {run_id}"))
     );
     if final_status.as_deref() == Some("success") {
         0
@@ -227,16 +183,12 @@ async fn resolve(client: &RokhaClient, slug: &str, provider: Option<&str>) -> Re
     Err(1)
 }
 
-/// Create the run's anchor harness through whichever rail matches the caller:
-/// authed → `POST /api/harnesses` (owner from the JWT), anon → the
-/// `/api/anon/harnesses` proxy (owner from the session header). Either way the
-/// server stamps the owner — the body's wallet field is overridden.
-#[allow(clippy::too_many_arguments)]
+/// Create the run's anchor harness (`POST /api/harnesses`, owner from the JWT;
+/// the server overrides the body's wallet field).
 async fn create_anchor(
     http: &reqwest::Client,
     base: &str,
-    jwt: Option<&str>,
-    anon_session: Option<&str>,
+    jwt: &str,
     skill_name: &str,
     provider: &str,
     instruction: Option<&str>,
@@ -255,16 +207,13 @@ async fn create_anchor(
         "summary": format!("ro run {skill_name}"),
         "created_by": "ro",
     });
-    let req = match (jwt, anon_session) {
-        (Some(token), _) => http
-            .post(format!("{base}/api/harnesses"))
-            .bearer_auth(token),
-        (None, Some(session)) => http
-            .post(format!("{base}/api/anon/harnesses"))
-            .header("x-anon-session-id", session),
-        (None, None) => return Err("no identity for the anchor".into()),
-    };
-    let resp = req.json(&body).send().await.map_err(|e| e.to_string())?;
+    let resp = http
+        .post(format!("{base}/api/harnesses"))
+        .bearer_auth(jwt)
+        .json(&body)
+        .send()
+        .await
+        .map_err(|e| e.to_string())?;
     let status = resp.status();
     let v: Value = resp.json().await.map_err(|e| e.to_string())?;
     if !status.is_success() {
@@ -291,27 +240,6 @@ fn parse_params(params: &[String]) -> Result<Value, String> {
         map.insert(k.to_string(), Value::String(v.to_string()));
     }
     Ok(Value::Object(map))
-}
-
-/// The anon free-run scope, persisted so retries and tomorrow's run share one
-/// identity (`~/.rokha/anon_session`). A UUID, never anything sensitive.
-fn anon_session_id() -> String {
-    let path = dirs::home_dir()
-        .unwrap_or_else(|| std::path::PathBuf::from("."))
-        .join(".rokha")
-        .join("anon_session");
-    if let Ok(s) = std::fs::read_to_string(&path) {
-        let s = s.trim().to_string();
-        if uuid::Uuid::parse_str(&s).is_ok() {
-            return s;
-        }
-    }
-    let id = uuid::Uuid::new_v4().to_string();
-    if let Some(parent) = path.parent() {
-        let _ = std::fs::create_dir_all(parent);
-    }
-    let _ = std::fs::write(&path, &id);
-    id
 }
 
 /// Read the dispatch acknowledgement; on a denial print it LOUDLY with the
@@ -348,7 +276,6 @@ async fn read_ack(
                 "{}",
                 t.amber("  That's a daily limit. It resets at 00:00 UTC, or:")
             );
-            eprintln!("    • log in (`ro login`) — a free account gets 5 runs a day");
             eprintln!("    • a run pack — 100 runs for $1");
             eprintln!("    • the Lab — $29.99 a month → https://rokha.ai/pricing");
         }
@@ -395,55 +322,4 @@ async fn poll_progress(
         }
     }
     None
-}
-
-/// Best-effort receipt read-back for anon runs: the trace the run wrote,
-/// fetched through the anon rail. A miss is quiet — the run already reported
-/// its status honestly above.
-async fn print_anon_trace(
-    http: &reqwest::Client,
-    base: &str,
-    session: &str,
-    harness_id: &str,
-    t: Theme,
-) {
-    let body: Value = match http
-        .get(format!(
-            "{base}/api/anon/traces?harness_id={harness_id}&limit=3"
-        ))
-        .header("x-anon-session-id", session)
-        .send()
-        .await
-    {
-        Ok(r) => r.json().await.unwrap_or_else(|_| json!({})),
-        Err(_) => return,
-    };
-    let Some(trace) = body
-        .get("data")
-        .and_then(|v| v.as_array())
-        .and_then(|a| a.first())
-    else {
-        return;
-    };
-    let result = trace.get("result").cloned().unwrap_or(Value::Null);
-    let text = result
-        .get("response")
-        .and_then(|v| v.as_str())
-        .map(|s| s.to_string())
-        .unwrap_or_else(|| serde_json::to_string_pretty(&result).unwrap_or_default());
-    let text = text.trim();
-    if text.is_empty() || text == "null" {
-        return;
-    }
-    println!();
-    println!("{}", t.ice("── the run's output ──"));
-    // Cap terminal spam; the full payload lives in the trace.
-    const CAP: usize = 4000;
-    if text.chars().count() > CAP {
-        let cut: String = text.chars().take(CAP).collect();
-        println!("{cut}");
-        println!("{}", t.faint("… (truncated — full payload in the trace)"));
-    } else {
-        println!("{text}");
-    }
 }

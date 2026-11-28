@@ -6,6 +6,30 @@ face of Rokha; the wire contract it depends on is
 `schemas/openapi.yaml`, served live at `/api/schema`.
 
 
+## 2026-11-28 — `ro`, rebuilt for the Lab; the Claude Code plugin installs
+
+### Changed
+
+- **The CLI needs a signed-in account with the Lab.** Every command but `login`, `logout`, `whoami`, `plan`, `status`, `doctor`, `open`, `config`, `reset` and `version` checks the plan live (`GET /api/studio/access`) and refuses with the way up. The plan is never read from the 30-day token, so a new month opens the CLI without a new sign-in. The retired anonymous run door (`/api/runtime/taste`) is gone from `ro run`.
+- **`ro mcp serve` runs as your sign-in only** and exits with the refusal when the account has no Lab. `--toolset` lists more at connect time. `ro mcp install claude-code` replaces an older registration instead of failing.
+- **`ro logout` revokes the token on the server** (`POST /api/auth/logout`), then forgets it.
+- **A server that answers a localhost sign-in link** gets it pointed at its own site (`ro login` against prod showed `http://localhost:5173/cli`).
+- `ro whoami` prints a real date on Linux (it printed `epoch N`).
+- Registry search moved from `ro tools list` to `ro search`; `ro tools info` is `ro info`. `ro tools` now lists your MCP tools.
+
+### Added
+
+- **Talk to any agent.** `ro agent --with @handle` and `/with` in the REPL; `ro ask @handle "…"` (the agent's one-answer door, which holds its own rig runs to the end); `ro agents`.
+- **Sessions.** Rokha's conversations from `ro agent` are saved (the site's history shows them). `ro session list|show|new|resume|delete|clear`; `clear` wipes her live memory of you.
+- **The Lab.** `ro lab`, `ro board`, `ro card add|show|reply|move|propose`, `ro crew [--start]`, `ro objective`, `ro projects`, `ro media`, `ro schedules`. On the Desk the CLI is an agent hand (the server's rule): person-only moves stay in the Lab, and a refused one says so.
+- **Run.** `ro market`, `ro rig <id> "input"` (held to its end: output, dashboard link, receipt), `ro rigs`, `ro traces`, `ro trace`, `ro hunt`.
+- **Every tool.** `ro tools [word] [--toolset]`, `ro tool <name>` (inputs from the live schema), `ro call <tool> key=value` (typed values, `key:=json`, `--args-json`).
+- **Upkeep.** `ro auth refresh [--renew]` (renews only near expiry, since a renewal is a 24-hour token), `ro auth token`, `ro doctor` (server, contract, sign-in file permissions, the Lab, the MCP door, voice, Chrome, and which sign-in Claude Code / Claude Desktop use), `ro reset`, `ro open`.
+- `--json` on every command; `ROKHA_TOKEN` signs in without a file; `RO_NO_BROWSER`.
+- **The look.** A ROKHA wordmark beside the breathing seed, a light sweeping across it; cards, tables, a spinner, the Lab's colors in `--help`. `NO_COLOR`, pipes and non-UTF-8 terminals get plain text.
+- **The plugin installs in Claude Code.** `/plugin install rokha --marketplace rokha-ai/rokha-sdk` (new `.claude-plugin/marketplace.json`, `plugins/rokha/.claude-plugin/plugin.json`, `plugins/rokha/.mcp.json`; the Copilot files are unchanged). The Gemini extension carries a guide (`GEMINI.md`).
+
+
 ## 2026-11-28 — Sigil traders, price alerts and trading
 
 ### Added

@@ -7,145 +7,519 @@ mod config;
 mod credentials;
 mod gate;
 mod mcp;
+mod render;
 mod stream;
 mod theme;
 mod tui;
 
-use clap::{Parser, Subcommand};
+use clap::{CommandFactory, FromArgMatches, Parser, Subcommand};
 
 #[derive(Parser)]
 #[command(
     name = "ro",
     bin_name = "ro",
     version,
-    about = "Rokha CLI — thin client for rokha.ai"
+    about = "Rokha: the agent lab, in your terminal",
+    long_about = "Rokha: the agent lab, in your terminal.\n\nTalk with Rokha or any agent, work your Lab (Desk, Crew, Projects), run rigs for real and call any of your tools. Needs a signed-in account with the Lab: `ro login`, then `ro`.",
+    after_help = "Run `ro` alone for the home screen. Every command takes --json for scripts.\nSign in once with `ro login`, or set ROKHA_TOKEN. Server: `ro config set-base-url`."
 )]
 struct Cli {
+    /// Machine output: raw JSON, no decoration
+    #[arg(long, global = true)]
+    json: bool,
     #[command(subcommand)]
-    command: Commands,
+    command: Option<Commands>,
 }
 
 #[derive(Subcommand)]
 enum Commands {
-    /// Print CLI + schema version
-    Version,
-    /// Show login state, remote reachability, and schema match
-    Status,
-    /// Alias for `status` — kept for muscle memory
-    Health,
-    /// Log in to your Rokha account via browser (RFC 8628 device flow)
-    Login,
-    /// Show the current logged-in identity
-    Whoami,
-    /// Remove local credentials
+    // ── sign-in ──────────────────────────────────────────────────────────
+    /// Sign in through your browser (30 days)
+    #[command(display_order = 1)]
+    Login {
+        /// Print the link instead of opening a browser
+        #[arg(long)]
+        no_browser: bool,
+    },
+    /// Sign out: revoke the token on the server and forget it here
+    #[command(display_order = 2)]
     Logout,
-    /// Show or modify CLI config (base URL, etc.)
-    Config {
+    /// Who this machine is signed in as (checked live)
+    #[command(display_order = 3)]
+    Whoami,
+    /// Sign-in upkeep: refresh, token
+    #[command(display_order = 4)]
+    Auth {
         #[command(subcommand)]
-        action: ConfigAction,
+        action: AuthAction,
     },
-    /// Browse the Rokha Registry
-    Tools {
+    /// Your plan and what is left today
+    #[command(display_order = 5)]
+    Plan,
+
+    // ── talk ─────────────────────────────────────────────────────────────
+    /// Talk with Rokha, or any agent with --with (streamed; Rokha's are saved)
+    #[command(display_order = 10)]
+    Agent {
+        /// Talk to another agent by handle (e.g. @openindex)
+        #[arg(long, short)]
+        with: Option<String>,
+        /// Also drive a local Chrome at rokha.ai that Rokha can steer
+        #[arg(long)]
+        browser: bool,
+    },
+    /// One message to Rokha
+    #[command(display_order = 11)]
+    Chat {
+        #[arg(required = true, num_args = 1..)]
+        message: Vec<String>,
+    },
+    /// One message to any agent on Rokha: ro ask @handle "…"
+    #[command(display_order = 12)]
+    Ask {
+        handle: String,
+        #[arg(required = true, num_args = 1..)]
+        message: Vec<String>,
+    },
+    /// Your agents, and every agent you can talk to
+    #[command(display_order = 13)]
+    Agents {
+        /// List every public agent, not the first few
+        #[arg(long)]
+        all: bool,
+    },
+    /// Conversations with Rokha: list, show, new, resume, delete, clear
+    #[command(display_order = 14)]
+    Session {
         #[command(subcommand)]
-        action: ToolsAction,
+        action: SessionAction,
     },
-    /// Send a one-shot message to the Rokha agent
-    Chat { message: String },
-    /// Run a registry skill for real in the platform sandbox
+    /// Talk to Rokha out loud
+    #[command(display_order = 15)]
+    Voice {
+        #[arg(long)]
+        browser: bool,
+    },
+
+    // ── the lab ──────────────────────────────────────────────────────────
+    /// Your Lab at a glance
+    #[command(display_order = 20)]
+    Lab,
+    /// The Desk: every card by column
+    #[command(display_order = 21)]
+    Board {
+        /// Only this column (inbox, needs_you, researching, …, done)
+        #[arg(long, short)]
+        column: Option<String>,
+        /// Only this kind (finding, build, content, support, …)
+        #[arg(long, short)]
+        kind: Option<String>,
+        /// Which project's board (id or name)
+        #[arg(long, short)]
+        project: Option<String>,
+        /// Words to find in a card
+        query: Option<String>,
+    },
+    /// One card: add, show, move, reply
+    #[command(display_order = 22)]
+    Card {
+        #[command(subcommand)]
+        action: CardCmd,
+        #[arg(long, short, global = true)]
+        project: Option<String>,
+    },
+    /// The Crew: seats, coordinator, objectives (--start "goal" sets it going)
+    #[command(display_order = 23)]
+    Crew {
+        #[arg(long)]
+        start: Option<String>,
+        #[arg(long, short)]
+        project: Option<String>,
+    },
+    /// Add or remove an objective
+    #[command(display_order = 24)]
+    Objective {
+        #[arg(long)]
+        add: Option<String>,
+        #[arg(long)]
+        remove: Option<String>,
+        #[arg(long, short)]
+        project: Option<String>,
+    },
+    /// Your projects (--switch <id>, --new "name")
+    #[command(display_order = 25)]
+    Projects {
+        #[arg(long)]
+        switch: Option<String>,
+        #[arg(long)]
+        new: Option<String>,
+    },
+    /// Your media library
+    #[command(display_order = 26)]
+    Media {
+        #[arg(long, short)]
+        kind: Option<String>,
+    },
+    /// Your schedules
+    #[command(display_order = 27)]
+    Schedules,
+
+    // ── run ──────────────────────────────────────────────────────────────
+    /// Search the Market: rigs, skills, MCP servers, agents
+    #[command(display_order = 30)]
+    Market {
+        query: Vec<String>,
+        /// rig | skill | mcp | agent | builder
+        #[arg(long, short)]
+        kind: Option<String>,
+        #[arg(long)]
+        proven: bool,
+        #[arg(long, default_value_t = 20)]
+        limit: u32,
+    },
+    /// Run a rig for real and show the output: ro rig rokha/hunt "a link"
+    #[command(display_order = 31)]
+    Rig {
+        /// A Market id (provider/name), a rig id, or a Rokha rig name
+        id: String,
+        input: Vec<String>,
+        /// Start it and return at once
+        #[arg(long)]
+        no_wait: bool,
+    },
+    /// The rigs you own
+    #[command(display_order = 32)]
+    Rigs { query: Option<String> },
+    /// Your traces, newest first
+    #[command(display_order = 33)]
+    Traces {
+        #[arg(long, default_value_t = 20)]
+        limit: u32,
+        #[arg(long)]
+        rig: Option<String>,
+    },
+    /// One run or trace in full
+    #[command(display_order = 34)]
+    Trace { id: String },
+    /// Hunt: a deep dive on a link, @handle, repo, package or coin
+    #[command(display_order = 35)]
+    Hunt {
+        #[arg(required = true, num_args = 1..)]
+        target: Vec<String>,
+    },
+    /// Run an open-registry skill in the cloud sandbox
+    #[command(display_order = 36)]
     Run {
-        /// Listing name or id (see `ro tools list`)
         slug: String,
-        /// Disambiguate by provider (a registry provider id, e.g. rokha)
         #[arg(long)]
         provider: Option<String>,
-        /// Instruction text for the run
         #[arg(long, short)]
         instruction: Option<String>,
-        /// Run parameter as key=value (repeatable)
+        /// key=value (repeatable)
         #[arg(long = "param", short)]
         param: Vec<String>,
     },
-    /// Interactive REPL with the Rokha agent (paid feature)
-    Agent {
-        /// Also drive a local browser at rokha.ai — Rokha steers its views
+    /// Search the open skill registry
+    #[command(display_order = 37)]
+    Search {
+        #[arg(num_args = 0..)]
+        query: Vec<String>,
+    },
+    /// One registry listing in detail
+    #[command(display_order = 38)]
+    Info { name: String },
+
+    // ── every tool ───────────────────────────────────────────────────────
+    /// Every tool your account holds (by toolset, or find one)
+    #[command(display_order = 40)]
+    Tools {
+        /// A word to find in a tool's name or description
+        filter: Option<String>,
+        /// core | build | agents | sell | lab | signet | tasks | about | all
+        #[arg(long, short)]
+        toolset: Option<String>,
+    },
+    /// What one tool does and the inputs it takes
+    #[command(display_order = 41)]
+    Tool { name: String },
+    /// Call any tool: ro call board_cards column=inbox
+    #[command(display_order = 42)]
+    Call {
+        tool: String,
+        /// key=value (typed: numbers, true/false, JSON); key:=raw JSON
+        args: Vec<String>,
+        /// All arguments as one JSON object
         #[arg(long)]
-        browser: bool,
+        args_json: Option<String>,
     },
-    /// Talk to Rokha out loud — voice conversation (paid feature)
-    Voice {
-        /// Also drive a local browser at rokha.ai — Rokha steers its views
-        #[arg(long)]
-        browser: bool,
-    },
-    /// Open rokha.ai in a local browser Rokha can control (needs Chrome)
-    Browser {
-        /// URL to open
-        #[arg(default_value = "https://rokha.ai")]
-        url: String,
-    },
-    /// Launch the TUI dashboard
-    Tui,
-    /// MCP server (JSON-RPC over stdio)
+    /// The MCP bridge: serve, install into Claude Code / Desktop
+    #[command(display_order = 43)]
     Mcp {
         #[command(subcommand)]
         action: McpAction,
     },
+
+    // ── upkeep ───────────────────────────────────────────────────────────
+    /// Check everything (server, sign-in, Lab, MCP, voice) and fix what it can
+    #[command(display_order = 50)]
+    Doctor,
+    /// Server reachable, signed in, contract match (scriptable)
+    #[command(display_order = 51, alias = "health")]
+    Status,
+    /// Forget this machine's sign-in and settings
+    #[command(display_order = 52)]
+    Reset {
+        #[arg(long, short)]
+        yes: bool,
+    },
+    /// Open rokha.ai in your browser: lab, desk, market, agents, pricing, docs
+    #[command(display_order = 53)]
+    Open {
+        #[arg(default_value = "lab")]
+        target: String,
+    },
+    /// Show or set the server address
+    #[command(display_order = 54)]
+    Config {
+        #[command(subcommand)]
+        action: ConfigAction,
+    },
+    /// A full-screen dashboard
+    #[command(display_order = 55)]
+    Tui,
+    /// Open rokha.ai in a Chrome that Rokha can steer
+    #[command(display_order = 56)]
+    Browser {
+        #[arg(default_value = "https://rokha.ai")]
+        url: String,
+    },
+    /// Print the CLI + contract version
+    #[command(display_order = 57)]
+    Version,
 }
 
 #[derive(Subcommand)]
-enum ToolsAction {
-    /// List registry listings (optionally filtered by a search query)
-    List {
-        #[arg(default_value = "")]
-        query: String,
+enum AuthAction {
+    /// Re-read your plan; renew the sign-in when it is close to expiring
+    Refresh {
+        /// Renew now (trades the token for a 24-hour one)
+        #[arg(long)]
+        renew: bool,
     },
-    Info {
-        name: String,
+    /// Print the token (for ROKHA_TOKEN elsewhere)
+    Token,
+    /// Same as `ro whoami`
+    Status,
+}
+
+#[derive(Subcommand)]
+enum SessionAction {
+    /// Saved conversations, newest first
+    List,
+    /// Read one back
+    Show { id: String },
+    /// Fresh start: clear her live memory and open a new saved session
+    New,
+    /// Carry an old conversation on
+    Resume { id: String },
+    /// Remove one
+    Delete { id: String },
+    /// Clear Rokha's live memory of you (saved sessions stay)
+    Clear,
+}
+
+#[derive(Subcommand)]
+enum CardCmd {
+    /// Add a card: ro card add "title" "what it is"
+    Add {
+        title: String,
+        body: String,
+        #[arg(long, short)]
+        column: Option<String>,
+        #[arg(long, short)]
+        kind: Option<String>,
+        /// Hand it to a Crew seat
+        #[arg(long)]
+        seat: Option<String>,
+    },
+    /// Read a card and its replies
+    Show { id: String },
+    /// Move a card, with the reason: ro card move <id> testing "built it"
+    Move {
+        id: String,
+        column: String,
+        reason: Vec<String>,
+    },
+    /// Propose a move the board's hand or you decide (e.g. done)
+    Propose {
+        id: String,
+        column: String,
+        reason: Vec<String>,
+    },
+    /// Reply on a card
+    Reply {
+        id: String,
+        #[arg(required = true, num_args = 1..)]
+        text: Vec<String>,
     },
 }
 
 #[derive(Subcommand)]
 enum McpAction {
-    Serve,
-    /// Hook the Rokha MCP bridge into a local MCP host (Claude Code/Desktop)
+    /// Serve the platform's tools over stdio as you
+    Serve {
+        /// List more at connect time: lab, agents, build, … or all
+        #[arg(long)]
+        toolset: Option<String>,
+    },
+    /// Add the bridge to a host: claude-code | claude-desktop | print
     Install {
-        /// Which host to configure: claude-code | claude-desktop | print
         #[arg(default_value = "print")]
         host: String,
+        #[arg(long)]
+        toolset: Option<String>,
     },
 }
 
 #[derive(Subcommand)]
 enum ConfigAction {
-    /// Print current config
+    /// Print the config
     Show,
-    /// Set the remote Rokha base URL (default: https://api.rokha.ai)
+    /// Set the server address (default https://api.rokha.ai)
     SetBaseUrl { url: String },
 }
 
 #[tokio::main]
 async fn main() {
-    let cli = Cli::parse();
+    let matches = Cli::command()
+        .styles(theme::clap_styles())
+        .before_help(theme::help_header())
+        .get_matches();
+    let cli = match Cli::from_arg_matches(&matches) {
+        Ok(c) => c,
+        Err(e) => e.exit(),
+    };
+    render::set_json(cli.json);
     let cfg = config::Config::load();
     let client = api_client::RokhaClient::new(&cfg.erebus_url);
+    let base = client.base_url().to_string();
+    let base = base.as_str();
 
-    let exit_code: i32 = match cli.command {
-        Commands::Version => {
-            cli::status::version().await;
-            0
+    let Some(command) = cli.command else {
+        std::process::exit(cli::home::home(base).await);
+    };
+
+    let code: i32 = match command {
+        Commands::Login { no_browser } => cli::auth::login(base, no_browser).await,
+        Commands::Logout => cli::auth::logout(base).await,
+        Commands::Whoami => cli::auth::whoami(base).await,
+        Commands::Auth { action } => match action {
+            AuthAction::Refresh { renew } => cli::auth::refresh(base, renew).await,
+            AuthAction::Token => cli::auth::token(),
+            AuthAction::Status => cli::auth::whoami(base).await,
+        },
+        Commands::Plan => cli::home::plan(base).await,
+
+        Commands::Agent { with, browser } => cli::agent::repl(&client, browser, with).await,
+        Commands::Chat { message } => cli::agents::chat(base, "rokha", &message.join(" ")).await,
+        Commands::Ask { handle, message } => {
+            cli::agents::chat(base, &handle, &message.join(" ")).await
         }
-        Commands::Status | Commands::Health => {
-            cli::status::run(&client).await;
-            0
+        Commands::Agents { all } => cli::agents::list(base, all).await,
+        Commands::Session { action } => {
+            use cli::session::Action;
+            let a = match action {
+                SessionAction::List => Action::List,
+                SessionAction::Show { id } => Action::Show(id),
+                SessionAction::New => Action::New,
+                SessionAction::Resume { id } => Action::Resume(id),
+                SessionAction::Delete { id } => Action::Delete(id),
+                SessionAction::Clear => Action::Clear,
+            };
+            cli::session::run(base, a).await
         }
-        Commands::Tools { action } => {
-            match action {
-                ToolsAction::List { query } => cli::tools::list(&client, &query).await,
-                ToolsAction::Info { name } => cli::tools::info(&client, &name).await,
+        Commands::Voice { browser } => {
+            #[cfg(feature = "voice")]
+            {
+                cli::voice::convo(&client, browser).await
             }
-            0
+            #[cfg(not(feature = "voice"))]
+            {
+                let _ = browser;
+                eprintln!("This build has no voice. Reinstall with default features (on Linux, libasound2).");
+                1
+            }
         }
-        Commands::Chat { message } => cli::agents::chat(&client, &message).await,
+
+        Commands::Lab => cli::lab::digest(base).await,
+        Commands::Board {
+            column,
+            kind,
+            project,
+            query,
+        } => cli::lab::board(base, column, kind, project, query).await,
+        Commands::Card { action, project } => {
+            use cli::lab::CardAction;
+            let a = match action {
+                CardCmd::Add {
+                    title,
+                    body,
+                    column,
+                    kind,
+                    seat,
+                } => CardAction::Add {
+                    title,
+                    body,
+                    column,
+                    kind,
+                    seat,
+                },
+                CardCmd::Show { id } => CardAction::Show { id },
+                CardCmd::Move { id, column, reason } => {
+                    let reason = reason.join(" ");
+                    CardAction::Move {
+                        id,
+                        column,
+                        reason: if reason.is_empty() {
+                            "moved from the terminal".into()
+                        } else {
+                            reason
+                        },
+                    }
+                }
+                CardCmd::Propose { id, column, reason } => CardAction::Propose {
+                    id,
+                    column,
+                    reason: reason.join(" "),
+                },
+                CardCmd::Reply { id, text } => CardAction::Reply {
+                    id,
+                    text: text.join(" "),
+                },
+            };
+            cli::lab::card(base, a, project).await
+        }
+        Commands::Crew { start, project } => cli::lab::crew(base, project, start).await,
+        Commands::Objective {
+            add,
+            remove,
+            project,
+        } => cli::lab::objective(base, add, remove, project).await,
+        Commands::Projects { switch, new } => cli::lab::projects(base, switch, new).await,
+        Commands::Media { kind } => cli::lab::media(base, kind).await,
+        Commands::Schedules => cli::lab::schedules(base).await,
+
+        Commands::Market {
+            query,
+            kind,
+            proven,
+            limit,
+        } => cli::work::market(base, query, kind, proven, limit).await,
+        Commands::Rig { id, input, no_wait } => cli::work::rig_run(base, &id, input, no_wait).await,
+        Commands::Rigs { query } => cli::work::rigs(base, query).await,
+        Commands::Traces { limit, rig } => cli::work::traces(base, limit, rig).await,
+        Commands::Trace { id } => cli::work::trace(base, &id).await,
+        Commands::Hunt { target } => cli::work::hunt(base, target).await,
         Commands::Run {
             slug,
             provider,
@@ -161,59 +535,59 @@ async fn main() {
             )
             .await
         }
-        Commands::Agent { browser } => cli::agent::repl(&client, browser).await,
-        Commands::Voice { browser } => {
-            #[cfg(feature = "voice")]
-            {
-                cli::voice::convo(&client, browser).await
+        Commands::Search { query } => cli::tools::search(&client, &query.join(" ")).await,
+        Commands::Info { name } => cli::tools::info(&client, &name).await,
+
+        Commands::Tools { filter, toolset } => cli::tools::catalog(base, filter, toolset).await,
+        Commands::Tool { name } => cli::tools::describe(base, &name).await,
+        Commands::Call {
+            tool,
+            args,
+            args_json,
+        } => cli::tools::call(base, &tool, &args, args_json).await,
+        Commands::Mcp { action } => match action {
+            McpAction::Serve { toolset } => mcp::server::serve(base, toolset).await,
+            McpAction::Install { host, toolset } => {
+                mcp::install::install(&host, toolset.as_deref())
             }
-            #[cfg(not(feature = "voice"))]
-            {
-                let _ = browser;
-                eprintln!(
-                    "This build has no voice support. Reinstall with default features \
-                     (voice), or on Linux ensure libasound2 is present."
-                );
-                1
-            }
-        }
-        Commands::Browser { url } => {
-            match browser::Browser::launch_or_attach(&url).await {
-                Ok(mut b) => {
-                    if let Err(e) = b.navigate(&url).await {
-                        eprintln!("ro browser: navigate failed: {e}");
-                    }
-                    println!("✓ {url} is open in your browser and remote-controllable.");
-                    println!("  Run `ro agent --browser` (or `ro voice --browser`) — Rokha can steer it.");
-                    0
-                }
-                Err(e) => {
-                    eprintln!("ro browser: {e}");
-                    1
-                }
-            }
-        }
-        Commands::Login => cli::auth::login(client.base_url()).await,
-        Commands::Whoami => cli::auth::whoami().await,
-        Commands::Logout => cli::auth::logout().await,
+        },
+
+        Commands::Doctor => cli::home::doctor(base).await,
+        Commands::Status => cli::status::run(&client).await,
+        Commands::Reset { yes } => cli::home::reset(yes),
+        Commands::Open { target } => cli::home::open(base, &target),
         Commands::Config { action } => match action {
             ConfigAction::Show => cli::config_cmd::show(&cfg),
             ConfigAction::SetBaseUrl { url } => cli::config_cmd::set_base_url(&url),
         },
-        Commands::Tui => {
-            tui::dashboard::run(&client).await;
-            0
-        }
-        Commands::Mcp { action } => match action {
-            McpAction::Serve => {
-                mcp::server::serve(&client).await;
+        Commands::Tui => match gate::require_lab(base, "ro tui").await {
+            Ok(_) => {
+                tui::dashboard::run(&client).await;
                 0
             }
-            McpAction::Install { host } => mcp::install::install(&host),
+            Err(c) => c,
         },
+        Commands::Browser { url } => match browser::Browser::launch_or_attach(&url).await {
+            Ok(mut b) => {
+                if let Err(e) = b.navigate(&url).await {
+                    eprintln!("ro browser: navigate failed: {e}");
+                }
+                let t = theme::Theme::detect();
+                println!("{} {url} is open and Rokha can steer it.", t.check());
+                println!("  {}", t.dim("ro agent --browser to talk while she drives"));
+                0
+            }
+            Err(e) => {
+                eprintln!("ro browser: {e}");
+                1
+            }
+        },
+        Commands::Version => {
+            cli::status::version().await;
+            0
+        }
     };
-
-    if exit_code != 0 {
-        std::process::exit(exit_code);
+    if code != 0 {
+        std::process::exit(code);
     }
 }

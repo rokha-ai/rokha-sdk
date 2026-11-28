@@ -1,141 +1,151 @@
-use crate::api_client::RokhaClient;
-use crate::credentials;
-use serde_json::Value;
+//! One-shot talk and the agent roster.
+//!
+//! - `ro chat "…"`             one turn with Rokha, streamed
+//! - `ro ask @handle "…"`      one turn with any agent on the server
+//! - `ro agents`               the agents you own, then everyone you can talk to
 
-/// `ro chat <message>` — sends to rokha.ai's Rokha agent.
-///
-/// If logged in (~/.rokha/credentials present), uses the authenticated
-/// endpoint `/api/agents/rokha-agent/chat` — full harness context, full
-/// tool toolkit, response includes any tool_calls + tool_results that
-/// fired during the turn.
-///
-/// If not logged in, falls back to `/api/agents/rokha-agent/chat/public` —
-/// no harness, limited tools, pre-login tire-kicking only.
-pub async fn chat(client: &RokhaClient, message: &str) -> i32 {
-    let creds = credentials::load();
-    let logged_in = creds.is_some();
+use super::common;
+use crate::render::{self, arr, s};
+use crate::theme::{self, Theme};
+use serde_json::{json, Value};
 
-    let body = serde_json::json!({ "message": message });
-    let path = if logged_in {
-        "/api/agents/rokha-agent/chat"
+/// `ro chat` / `ro ask`
+pub async fn chat(base: &str, agent: &str, message: &str) -> i32 {
+    let feature = if super::agent::is_rokha(agent) {
+        "ro chat"
     } else {
-        "/api/agents/rokha-agent/chat/public"
+        "ro ask"
     };
-
-    let url = format!("{}{}", client.base_url(), path);
-    let mut req = crate::api_client::http_client().post(&url).json(&body);
-    if let Some(c) = &creds {
-        req = req.bearer_auth(&c.jwt);
-    }
-
-    let res = match req.send().await {
-        Ok(r) => r,
-        Err(e) => {
-            eprintln!("Chat failed: {}", e);
-            return 1;
-        }
+    let sess = match crate::gate::require_lab(base, feature).await {
+        Ok(s) => s,
+        Err(c) => return c,
     };
-
-    let status = res.status();
-    let json: Value = match res.json().await {
-        Ok(v) => v,
-        Err(e) => {
-            eprintln!("Malformed response: {}", e);
-            return 1;
-        }
-    };
-
-    if !status.is_success() {
-        let msg = json
-            .get("message")
-            .and_then(|v| v.as_str())
-            .unwrap_or("(no message)");
-        eprintln!("HTTP {}: {}", status.as_u16(), msg);
-        if status.as_u16() == 401 && logged_in {
-            eprintln!("Session may be expired. Run `ro login` to refresh.");
-        }
-        return 1;
-    }
-
-    render_turn(&json);
-    0
-}
-
-/// Render the agent's turn — text first, tool calls + results dim-formatted
-/// below. Mirrors the shape of `/api/agents/rokha-agent/chat`'s response:
-///   { "response": "<text>", "tool_calls": [...], "tool_results": [...], ... }
-fn render_turn(json: &Value) {
-    // The authed door returns `response`; the public door returns `content`.
-    let text = json
-        .get("content")
-        .and_then(|v| v.as_str())
-        .or_else(|| json.get("response").and_then(|v| v.as_str()))
-        .or_else(|| json.get("message").and_then(|v| v.as_str()))
-        .unwrap_or("");
-
-    if !text.is_empty() {
-        println!("{}", text);
-    }
-
-    // Inline tool render. Server's response shape may carry these in a few
-    // places depending on endpoint version; check both flat + nested under
-    // `metadata` (the public door nests them there).
-    let meta = json.get("metadata");
-    let tool_calls = json
-        .get("tool_calls")
-        .or_else(|| meta.and_then(|m| m.get("tool_calls")));
-    let tool_results = json
-        .get("tool_results")
-        .or_else(|| meta.and_then(|m| m.get("tool_results")));
-    if let Some(tools) = tool_calls.and_then(|v| v.as_array()) {
-        if !tools.is_empty() {
-            eprintln!();
-        }
-        for tc in tools {
-            let name = tc
-                .get("function")
-                .and_then(|f| f.get("name"))
-                .and_then(|n| n.as_str())
-                .or_else(|| tc.get("name").and_then(|n| n.as_str()))
-                .unwrap_or("?");
-            let args = tc
-                .get("function")
-                .and_then(|f| f.get("arguments"))
-                .and_then(|a| a.as_str())
-                .map(compact_args)
-                .unwrap_or_default();
-            eprintln!("\x1b[2m▸ tool · {}({})\x1b[0m", name, args);
-        }
-    }
-    if let Some(results) = tool_results.and_then(|v| v.as_array()) {
-        for r in results {
-            let preview = r
-                .get("content")
-                .and_then(|c| c.as_str())
-                .map(|s| s.lines().next().unwrap_or("").to_string())
-                .unwrap_or_default();
-            if !preview.is_empty() {
-                eprintln!("\x1b[2m  → {}\x1b[0m", truncate(&preview, 120));
+    let http = crate::api_client::http_client();
+    if render::json_mode() {
+        // One answer as JSON: the agent's canonical turn.
+        let path = if super::agent::is_rokha(agent) {
+            "/api/agents/rokha-agent/chat".to_string()
+        } else {
+            format!("/api/agents/{}/chat", agent.trim_start_matches('@'))
+        };
+        let resp = http
+            .post(format!("{}{path}", base.trim_end_matches('/')))
+            .bearer_auth(sess.jwt())
+            .json(&json!({ "message": message }))
+            .send()
+            .await;
+        return match resp {
+            Ok(r) => {
+                let ok = r.status().is_success();
+                let v: Value = r.json().await.unwrap_or(Value::Null);
+                render::print_raw(&v);
+                if ok {
+                    0
+                } else {
+                    1
+                }
             }
-        }
+            Err(e) => {
+                eprintln!("{feature}: {e}");
+                1
+            }
+        };
+    }
+    let t = Theme::detect();
+    match super::agent::run_turn(&http, base, sess.jwt(), agent, message, None, t).await {
+        Some(_) => 0,
+        None => 1,
     }
 }
 
-fn compact_args(json_str: &str) -> String {
-    // Trim outer braces + whitespace for inline display. Full result lives in
-    // the next line if the server included tool_results.
-    let s = json_str.trim();
-    if s == "{}" || s.is_empty() {
-        String::new()
-    } else {
-        format!(" {}", s)
+/// `ro agents [--all]`
+pub async fn list(base: &str, everyone: bool) -> i32 {
+    let lab = match common::lab(base, "ro agents").await {
+        Ok(l) => l,
+        Err(c) => return c,
+    };
+    let spin = theme::Spinner::start("reading the agents");
+    let (mine, dir) = tokio::join!(
+        lab.mcp.call("agents_mine", json!({})),
+        lab.mcp.call("agents_directory", json!({})),
+    );
+    spin.stop();
+    let mine = mine.map(|o| o.value).unwrap_or(Value::Null);
+    let dir = dir.map(|o| o.value).unwrap_or(Value::Null);
+    if render::json_mode() {
+        render::print_raw(&json!({ "mine": mine, "directory": dir }));
+        return 0;
     }
-}
-
-fn truncate(s: &str, max: usize) -> String {
-    if s.len() <= max {
-        s.to_string()
+    let t = Theme::detect();
+    let own = arr(&mine, &["agents"]);
+    println!();
+    println!("{}", t.rule(&format!("Yours · {}", own.len())));
+    if own.is_empty() {
+        println!("  {}", t.dim("None yet. Build one with Rokha (ro agent) or: ro call agent_create name=… handle=…"));
     } else {
-        format!("{}…", &s[..max])
+        let rows: Vec<Vec<String>> = own
+            .iter()
+            .map(|a| {
+                let live = s(a, &["status"]) == "live";
+                vec![
+                    t.ice_bold(&format!("@{}", s(a, &["handle"]))),
+                    if live {
+                        t.ok("live")
+                    } else {
+                        t.faint(&s(a, &["status"]))
+                    },
+                    t.dim(&s(a, &["mode"])),
+                    t.text(&s(a, &["name"])),
+                ]
+            })
+            .collect();
+        print!(
+            "{}",
+            render::table(&t, &["handle", "status", "mode", "name"], &rows)
+        );
     }
+    let all = arr(&dir, &["agents"]);
+    let shown: Vec<&Value> = if everyone {
+        all.iter().collect()
+    } else {
+        all.iter().take(8).collect()
+    };
+    println!();
+    println!("{}", t.rule(&format!("On Rokha · {}", all.len())));
+    let rows: Vec<Vec<String>> = shown
+        .iter()
+        .map(|a| {
+            let house = a.get("in_house").and_then(|h| h.as_bool()).unwrap_or(false);
+            vec![
+                t.ice_bold(&format!("@{}", s(a, &["handle"]))),
+                if house {
+                    t.dim("house")
+                } else {
+                    t.faint("builder")
+                },
+                format!(
+                    "{} {}",
+                    t.text(&s(a, &["name"])),
+                    t.dim(&s(a, &["role", "about"]))
+                ),
+            ]
+        })
+        .collect();
+    print!("{}", render::table(&t, &["handle", "", "who"], &rows));
+    println!();
+    if !everyone && all.len() > shown.len() {
+        println!(
+            "  {}",
+            t.faint(&format!(
+                "+{} more · ro agents --all",
+                all.len() - shown.len()
+            ))
+        );
+    }
+    println!(
+        "  {}",
+        t.faint("talk to one: ro ask @handle \"…\" · or ro agent --with @handle")
+    );
+    println!();
+    0
 }

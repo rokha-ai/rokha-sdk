@@ -16,7 +16,10 @@ use tokio::io::{AsyncBufReadExt, BufReader};
 
 pub async fn convo(client: &RokhaClient, use_browser: bool) -> i32 {
     crate::theme::banner("voice");
-    let creds = match gate::require_paid("ro voice") {
+    let creds = match gate::require_lab(client.base_url(), "ro voice")
+        .await
+        .map(|s| s.creds)
+    {
         Ok(c) => c,
         Err(code) => return code,
     };
@@ -158,6 +161,7 @@ pub async fn convo(client: &RokhaClient, use_browser: bool) -> i32 {
             &http,
             client.base_url(),
             Some(&creds.jwt),
+            "rokha",
             &transcript,
             render,
         )
@@ -225,7 +229,7 @@ fn report_voice_err(e: &VoiceError) {
     eprintln!("\x1b[31m⚠ {}\x1b[0m", e.message);
     if e.is_limit() {
         eprintln!("\x1b[1m  Voice allowance reached.\x1b[0m Resets on your daily cycle, or:");
-        eprintln!("    • upgrade / top up voice → https://rokha.ai/?plan=1");
+        eprintln!("    • upgrade / top up voice → https://rokha.ai/pricing");
     }
 }
 

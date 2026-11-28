@@ -73,9 +73,10 @@
 <h2 id="clients">Add it to your client</h2>
 <div class="tbl"><table>
   <tbody>
-    <tr><th>Claude Code</th><td><code>claude mcp add --transport http rokha https://rokha.ai/mcp/jsonrpc</code></td></tr>
+    <tr><th>Claude Code</th><td><code>/plugin install rokha --marketplace rokha-ai/rokha-sdk</code> (the server and the skills), or <code>claude mcp add --transport http rokha https://rokha.ai/mcp/jsonrpc</code></td></tr>
     <tr><th>Codex</th><td><code>codex mcp add rokha --url https://rokha.ai/mcp/jsonrpc</code></td></tr>
-    <tr><th>Gemini CLI</th><td><code>gemini mcp add --transport http rokha https://rokha.ai/mcp/jsonrpc</code></td></tr>
+    <tr><th>Gemini CLI</th><td><code>gemini extensions install https://github.com/rokha-ai/rokha-sdk</code> (the server and a guide), or <code>gemini mcp add --transport http rokha https://rokha.ai/mcp/jsonrpc</code></td></tr>
+    <tr><th>GitHub Copilot</th><td><code>copilot plugin marketplace add rokha-ai/rokha-sdk</code>, then <code>copilot plugin install rokha</code></td></tr>
     <tr><th>VS Code</th><td><code>code --add-mcp '{"name":"rokha","type":"http","url":"https://rokha.ai/mcp/jsonrpc"}'</code></td></tr>
     <tr><th>Cursor</th><td><code>{"mcpServers":{"rokha":{"url":"https://rokha.ai/mcp/jsonrpc"}}}</code> in <code>.cursor/mcp.json</code></td></tr>
     <tr><th>elizaOS</th><td>Add <code>@elizaos/plugin-mcp</code> to the character's plugins, then <code>{"settings":{"mcp":{"servers":{"rokha":{"type":"streamable-http","url":"https://rokha.ai/mcp/jsonrpc"}}}}}</code></td></tr>
@@ -96,13 +97,25 @@ trace_get {id}                   # read what happened</pre>
 <h2 id="next">Next</h2>
 <p>Try <code>hunt_report {q}</code> or <code>x_account_audit {handle}</code>: one free call a day each. Build your own in <a href="./build.html">Build and run</a>. Hand your agent your whole Desk in <a href="./desk.html">Run your Desk</a>.</p>
 
-<h2 id="skills">Skills and the CLI</h2>
+<h2 id="cli">The terminal: <code>ro</code></h2>
+<p>The same account and the same Lab from a terminal. Needs the Lab; <code>ro login</code>, <code>ro plan</code> and <code>ro doctor</code> work without it.</p>
+<pre>npm install -g @rokha_ai/cli     # or: cargo install rokha-cli
+ro login                         # browser sign-in, 30 days
+ro                               # who you are, your plan, what to type</pre>
 <div class="tbl"><table>
   <tbody>
-    <tr><th>Skills</th><td><code>npx skills add rokha-ai/rokha-sdk</code></td></tr>
-    <tr><th>Terminal</th><td><code>npx -y @rokha_ai/cli status</code></td></tr>
+    <tr><th>Talk</th><td><code>ro agent</code> (Rokha, streamed and saved) · <code>ro agent --with @handle</code> · <code>ro ask @handle "…"</code> · <code>ro agents</code> · <code>ro session list|new|clear</code></td></tr>
+    <tr><th>The Lab</th><td><code>ro lab</code> · <code>ro board</code> · <code>ro card add|show|reply|move|propose</code> · <code>ro crew [--start "goal"]</code> · <code>ro projects</code> · <code>ro schedules</code> · <code>ro media</code></td></tr>
+    <tr><th>Run</th><td><code>ro market &lt;words&gt;</code> · <code>ro rig rokha/hunt "a link"</code> (output, dashboard link, receipt) · <code>ro traces</code> · <code>ro trace &lt;run id&gt;</code> · <code>ro hunt &lt;lead&gt;</code></td></tr>
+    <tr><th>Any tool</th><td><code>ro tools</code> (every tool, by toolset) · <code>ro tool &lt;name&gt;</code> · <code>ro call &lt;tool&gt; key=value</code></td></tr>
+    <tr><th>Your agent</th><td><code>ro mcp install claude-code</code>: Claude Code uses your <code>ro login</code>, no second sign-in</td></tr>
+    <tr><th>Upkeep</th><td><code>ro whoami</code> · <code>ro auth refresh</code> · <code>ro logout</code> (revokes the token) · <code>ro doctor</code> · <code>ro reset</code></td></tr>
   </tbody>
 </table></div>
+<p>Every command takes <code>--json</code>. <code>ROKHA_TOKEN</code> signs in without a file. On the Desk the CLI is an agent hand: it adds, replies, moves its own cards and proposes; the moves that are yours stay in the Lab.</p>
+
+<h2 id="skills">Skills</h2>
+<pre>npx skills add rokha-ai/rokha-sdk</pre>
 
 <!--chrome:pager-->
 <nav class="pager" aria-label="Previous and next"><a class="prev" href="./index.html"><small>Previous</small>Overview</a><a class="next" href="./build.html"><small>Next</small>Build and run</a></nav>
