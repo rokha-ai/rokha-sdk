@@ -129,26 +129,6 @@ impl RokhaClient {
             .await
     }
 
-    /// Forward one JSON-RPC envelope to the platform MCP endpoint
-    /// (`/mcp/jsonrpc`). The local `ro mcp serve` bridge is a thin passthrough:
-    /// the platform holds the tools, the registry, and the agent — we just
-    /// carry the bytes. A bearer token (when logged in) unlocks the authed
-    /// tools; without it the public tool set answers.
-    pub async fn mcp_forward(
-        &self,
-        body: &serde_json::Value,
-        jwt: Option<&str>,
-    ) -> Result<serde_json::Value, reqwest::Error> {
-        let mut req = self
-            .http
-            .post(format!("{}/mcp/jsonrpc", self.base_url))
-            .json(body);
-        if let Some(token) = jwt {
-            req = req.bearer_auth(token);
-        }
-        req.send().await?.json().await
-    }
-
     // --- Voice doors (GIVE_RO_A_VOICE). Thin transport only: the platform runs
     //     Deepgram STT + ElevenLabs TTS server-side; `ro` just moves the bytes. --
 

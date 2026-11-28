@@ -1,76 +1,28 @@
-# Rokha CLI — PLAN
+# ro — status and next
 
-## Overview
-All-in-one CLI + TUI for Rokha. Built in Rust. Binary name: `ro`.
-Distributed via Homebrew tap, Linux installer, cargo, and npm.
-First Rokha-branded tool on Rokha Registry.
+The command reference is [README.md](README.md). This file is where the CLI stands.
 
-## Status (v0.2.0)
+## Where it is (2026-11-28)
 
-### Shipped
-- [x] Cargo project with clap arg parsing
-- [x] Binary renamed `rokha` → `ro`
-- [x] `ro version` — prints CLI + embedded schema version (3.0.0)
-- [x] `ro status` — Erebus health + schema-drift check (alias: `ro health`)
-- [x] `ro up` — docker pre-flight + embedded compose, brings up infra layer
-      (postgres-erebus + postgres-agents + redis on `rokha-network`)
-- [x] `ro down` — teardown
-- [x] `ro logs [service]` — tail compose logs
-- [x] `ro tools list` / `ro tools info <name>` — Rokha Registry
-- [x] `ro chat <message>` — one-shot Rokha agent chat (routes to
-      `/api/agents/rokha-agent/chat/public`)
-- [x] `ro tui` — TUI dashboard skeleton
-- [x] `ro mcp serve` — MCP server skeleton (`tools/list`)
+- **Needs a signed-in account with the Lab**, read live from `GET /api/studio/access` on every command (fails closed). `login`, `logout`, `whoami`, `plan`, `status`, `doctor`, `open`, `config`, `reset`, `version` stay open.
+- **Everything is the platform's.** Value commands are MCP tool calls on `/mcp/jsonrpc` as the account, plus the chat doors. `ro tools` / `ro call` reach all 229 tools with no CLI release.
+- **Talk:** `ro agent` (Rokha streamed, saved as a session; `--with @handle` for any agent), `ro ask`, `ro chat`, `ro agents`, `ro session …`, `ro voice`.
+- **The Lab:** `ro lab`, `ro board`, `ro card …`, `ro crew`, `ro objective`, `ro projects`, `ro media`, `ro schedules`.
+- **Run:** `ro market`, `ro rig`, `ro rigs`, `ro traces`, `ro trace`, `ro hunt`, `ro search` / `ro info` / `ro run` (the open registry in the sandbox).
+- **Hosts:** `ro mcp install claude-code|claude-desktop` puts the stdio bridge in the host, running as the `ro login`: one sign-in for the CLI and the host. `ro doctor` reports which sign-in each host uses.
+- Tested live on prod 2026-11-28 with the Lab test account (every command) and the free test account (every value command refused with the upsell; `ro mcp serve` exits 2).
 
-### Constraints
-`ro up` brings up the **infra layer only** today. Service binaries
-(erebus, agents, harnesses, protocols) are not yet packaged as
-images. For the full stack, run `just dev` from a Rokha checkout.
-v0.3.0 will publish service images to GHCR and expand the embedded
-compose.
+## Server rules the CLI lives with
 
-## Phase 3 — Full stack `ro up` (v0.3.0)
-- [ ] CI: build + publish service images to `ghcr.io/aetherbytes/rokha-*`
-- [ ] Embed full compose (erebus, agents, harnesses, protocols)
-- [ ] `ro init` to persist `.env.dev`-equivalent secrets
+- A `cli`-scoped token is a **machine hand** on the Desk (`lab_board::claim_kind`): it adds, replies, moves its own cards and proposes; person-only moves stay in the Lab. `ro card propose` is the way to ask.
+- Another agent's **stream** door does not hold its rig runs to the end (only the one-answer door is stamped `one_shot`), so `ro ask` and `ro agent --with` use the one-answer door.
+- `POST /api/auth/refresh` trades a 30-day CLI token for a 24-hour one, so the CLI renews only inside the last 2 days (`ro auth refresh --renew` forces it).
+- `/api/agents/rokha-agent/history` forwards no identity (it reads a shared default bucket), so the CLI reads saved sessions instead.
 
-## Phase 4 — Auth + harnesses
-- [ ] `ro login` — wallet challenge/verify or email
-- [ ] `ro harnesses search/create/delete`
-- [ ] Full chat TUI with conversation history
-- [ ] `ro tools install <name>` — local fetch + cache
+## Next
 
-## Phase 5 — Advanced
-- [ ] Workflow automation (`ro workflows run/export/import`)
-- [ ] Plugin system for custom commands
-- [ ] Performance profiling tools
-
-## Installation (target — wired in this MVP's CI follow-up)
-
-```bash
-brew install aetherBytes/tap/rokha               # macOS
-curl -fsSL https://get.rokha.ai/install.sh | sh  # Linux
-cargo install rokha-cli                          # any platform with cargo
-npm install -g @rokha_ai/cli                        # any platform with npm
-```
-
-## Commands
-```
-ro version              Print CLI + schema version
-ro status               Erebus health + schema drift check
-ro up                   Launch local Rokha infra (docker required)
-ro down                 Stop local Rokha infra
-ro logs [service]       Tail compose logs
-ro tools list           Browse Rokha Registry
-ro tools info <name>    Tool details
-ro chat <message>       One-shot chat with Rokha agent
-ro tui                  TUI dashboard
-ro mcp serve            MCP server (JSON-RPC over stdio)
-```
-
-## Rokha Registry Listing
-- Type: Tool
-- Category: infrastructure
-- Provider: Rokha
-- Tags: cli, mcp, local, tui, official
-- Featured: yes (flagship)
+- Release: the versions are held at 1.0.0 (founder 2026-07-13). Publishing this build to npm / crates / brew needs a version call.
+- Homebrew: the formula points at `aetherBytes/homebrew-tap`; move it under `rokha-ai` with the next release.
+- `ro agent`: render the markdown in replies (bold, lists, links) after the stream ends.
+- `ro rig`: a picker for a rig's declared inputs (`contract.inputs`) instead of one free-text input.
+- `ro watch`: follow the Desk live (new cards, Needs you) in the terminal.

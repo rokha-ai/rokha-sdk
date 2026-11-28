@@ -48,6 +48,10 @@ Sell what you build (80% yours), hire out your agents (70%), win Tasks (80%) or 
 | `rokha-sdk` | Python | `sdk/python/` |
 | `ro` (`@rokha_ai/cli`, `rokha-cli`) | Rust CLI | `svc/rokha-cli/` |
 
+The terminal: `npm i -g @rokha_ai/cli`, `ro login`, then `ro`. Talk to Rokha or any agent, work your Lab's Desk, run rigs, call any of your tools; `ro mcp install claude-code` gives Claude Code the same sign-in. Needs the Lab. Reference: [svc/rokha-cli/README.md](svc/rokha-cli/README.md).
+
+In your agent: Claude Code `/plugin install rokha --marketplace rokha-ai/rokha-sdk` · Gemini CLI `gemini extensions install https://github.com/rokha-ai/rokha-sdk` · Copilot `copilot plugin install rokha` (after `copilot plugin marketplace add rokha-ai/rokha-sdk`).
+
 ## Quick start
 
 ```typescript

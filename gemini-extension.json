@@ -1,10 +1,11 @@
 {
   "name": "rokha",
   "version": "1.0.0",
-  "description": "Search the Rokha registry of agent skills and MCP servers, then run them for real in an isolated sandbox or over remote MCP \u2014 no install, a trace on every run.",
+  "description": "Rokha, the Agent Lab: search the Market, run rigs for real with a trace, work your Lab's Desk and Crew, and talk to any agent on Rokha. Sign in once; the Lab unlocks everything.",
   "mcpServers": {
     "rokha": {
       "httpUrl": "https://rokha.ai/mcp/jsonrpc"
     }
-  }
+  },
+  "contextFileName": "GEMINI.md"
 }

@@ -1,9 +1,14 @@
 pub mod agent;
 pub mod agents;
 pub mod auth;
+pub mod common;
 pub mod config_cmd;
+pub mod home;
+pub mod lab;
 pub mod run;
+pub mod session;
 pub mod status;
 pub mod tools;
 #[cfg(feature = "voice")]
 pub mod voice;
+pub mod work;

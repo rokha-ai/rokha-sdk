@@ -60,15 +60,15 @@ pub async fn stream_chat<F: FnMut(ChatEvent)>(
     http: &reqwest::Client,
     base_url: &str,
     jwt: Option<&str>,
+    agent: &str,
     message: &str,
     mut on_event: F,
 ) -> Result<(), String> {
-    let path = if jwt.is_some() {
-        "/api/agents/rokha-agent/chat/stream"
-    } else {
-        "/api/agents/rokha-agent/chat/stream/public"
-    };
-    let url = format!("{}{}", base_url.trim_end_matches('/'), path);
+    let url = format!(
+        "{}{}",
+        base_url.trim_end_matches('/'),
+        stream_path(agent, jwt.is_some())
+    );
 
     let mut req = http
         .post(&url)
@@ -119,6 +119,26 @@ pub async fn stream_chat<F: FnMut(ChatEvent)>(
         }
     }
     Ok(())
+}
+
+/// The streaming door for an agent: Rokha's own, or any published agent's
+/// (`@handle` or `handle`), which streams the same event shapes.
+pub fn stream_path(agent: &str, authed: bool) -> String {
+    let h = agent.trim_start_matches('@');
+    let h = if h.is_empty() || h == "rokha" || h == "rokha_agent" {
+        "rokha-agent"
+    } else {
+        h
+    };
+    let h: String = h
+        .chars()
+        .filter(|c| c.is_ascii_alphanumeric() || *c == '-' || *c == '_')
+        .collect();
+    if h == "rokha-agent" && !authed {
+        "/api/agents/rokha-agent/chat/stream/public".into()
+    } else {
+        format!("/api/agents/{h}/chat/stream")
+    }
 }
 
 /// Parse one SSE record (already split on the blank-line boundary) into a
@@ -178,5 +198,35 @@ fn parse_record(record: &str) -> Option<ChatEvent> {
         }),
         "done" => Some(ChatEvent::Done),
         _ => None,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn agent_handles_map_to_their_stream_door() {
+        assert_eq!(
+            stream_path("rokha", true),
+            "/api/agents/rokha-agent/chat/stream"
+        );
+        assert_eq!(
+            stream_path("@openindex", true),
+            "/api/agents/openindex/chat/stream"
+        );
+        assert_eq!(
+            stream_path("../admin", true),
+            "/api/agents/admin/chat/stream"
+        );
+    }
+
+    #[test]
+    fn sse_records_parse() {
+        match parse_record("event: content_delta\ndata: {\"text\":\"hi\"}") {
+            Some(ChatEvent::ContentDelta { text }) => assert_eq!(text, "hi"),
+            other => panic!("{other:?}"),
+        }
+        assert!(parse_record(": keep-alive").is_none());
     }
 }

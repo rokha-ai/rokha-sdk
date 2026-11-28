@@ -23,11 +23,20 @@ fn ro_path() -> String {
         .unwrap_or_else(|| "ro".to_string())
 }
 
-fn stanza(ro: &str) -> Value {
-    json!({ "command": ro, "args": ["mcp", "serve"] })
+fn serve_args(toolset: Option<&str>) -> Vec<String> {
+    let mut a = vec!["mcp".to_string(), "serve".to_string()];
+    if let Some(ts) = toolset.filter(|t| !t.is_empty()) {
+        a.push("--toolset".into());
+        a.push(ts.to_string());
+    }
+    a
 }
 
-pub fn install(host: &str) -> i32 {
+fn stanza(ro: &str, toolset: Option<&str>) -> Value {
+    json!({ "command": ro, "args": serve_args(toolset) })
+}
+
+pub fn install(host: &str, toolset: Option<&str>) -> i32 {
     let t = Theme::detect();
     let ro = ro_path();
     match host {
@@ -37,7 +46,10 @@ pub fn install(host: &str) -> i32 {
             );
             println!();
             println!("{}", t.ice("Claude Code:"));
-            println!("  claude mcp add --scope user rokha -- {ro} mcp serve");
+            println!(
+                "  claude mcp add --scope user rokha -- {ro} {}",
+                serve_args(toolset).join(" ")
+            );
             println!();
             println!(
                 "{}",
@@ -45,7 +57,8 @@ pub fn install(host: &str) -> i32 {
             );
             println!(
                 "{}",
-                serde_json::to_string_pretty(&json!({ "rokha": stanza(&ro) })).unwrap_or_default()
+                serde_json::to_string_pretty(&json!({ "rokha": stanza(&ro, toolset) }))
+                    .unwrap_or_default()
             );
             println!();
             println!("{}", t.ice("Or let ro do it:"));
@@ -54,37 +67,54 @@ pub fn install(host: &str) -> i32 {
             println!();
             println!(
                 "{}",
-                t.faint("Logged in (`ro login`), the bridge serves your authed toolkit; anonymous gets the public set.")
+                t.faint("The bridge runs as your `ro login` (the Lab needed): one sign-in for the CLI and the host. `ro doctor` shows what each host uses.")
             );
             0
         }
         "claude-code" => {
-            let status = Command::new("claude")
-                .args([
-                    "mcp", "add", "--scope", "user", "rokha", "--", &ro, "mcp", "serve",
-                ])
+            // Idempotent: replace an older registration instead of failing on it.
+            let _ = Command::new("claude")
+                .args(["mcp", "remove", "--scope", "user", "rokha"])
+                .stdout(std::process::Stdio::null())
+                .stderr(std::process::Stdio::null())
                 .status();
+            let mut args: Vec<String> =
+                ["mcp", "add", "--scope", "user", "rokha", "--", ro.as_str()]
+                    .iter()
+                    .map(|s| s.to_string())
+                    .collect();
+            args.extend(serve_args(toolset));
+            let status = Command::new("claude").args(&args).status();
             match status {
                 Ok(s) if s.success() => {
                     println!("{} rokha added to Claude Code (user scope).", t.ok("✓"));
-                    println!("{}", t.faint("Verify: claude mcp list"));
+                    println!(
+                        "{}",
+                        t.faint("It runs as your `ro login`: no second sign-in. Check: ro doctor")
+                    );
                     0
                 }
                 Ok(s) => {
                     eprintln!("`claude mcp add` exited with {s} — run it by hand:");
-                    eprintln!("  claude mcp add --scope user rokha -- {ro} mcp serve");
+                    eprintln!(
+                        "  claude mcp add --scope user rokha -- {ro} {}",
+                        serve_args(toolset).join(" ")
+                    );
                     1
                 }
                 Err(_) => {
                     eprintln!(
                         "The `claude` CLI isn't on PATH. Install Claude Code, or add by hand:"
                     );
-                    eprintln!("  claude mcp add --scope user rokha -- {ro} mcp serve");
+                    eprintln!(
+                        "  claude mcp add --scope user rokha -- {ro} {}",
+                        serve_args(toolset).join(" ")
+                    );
                     1
                 }
             }
         }
-        "claude-desktop" => match install_desktop(&ro) {
+        "claude-desktop" => match install_desktop(&ro, toolset) {
             Ok(path) => {
                 println!(
                     "{} rokha added to Claude Desktop ({}).",
@@ -99,7 +129,7 @@ pub fn install(host: &str) -> i32 {
                 eprintln!("Add this to claude_desktop_config.json → mcpServers by hand:");
                 eprintln!(
                     "{}",
-                    serde_json::to_string_pretty(&json!({ "rokha": stanza(&ro) }))
+                    serde_json::to_string_pretty(&json!({ "rokha": stanza(&ro, toolset) }))
                         .unwrap_or_default()
                 );
                 1
@@ -110,6 +140,11 @@ pub fn install(host: &str) -> i32 {
             1
         }
     }
+}
+
+/// Claude Desktop's config file on this platform, if it has one.
+pub fn desktop_config() -> Option<PathBuf> {
+    desktop_config_path()
 }
 
 fn desktop_config_path() -> Option<PathBuf> {
@@ -134,7 +169,7 @@ fn desktop_config_path() -> Option<PathBuf> {
 
 /// Merge `mcpServers.rokha` into the desktop config, preserving everything
 /// else. The previous file survives beside it as `.bak`.
-fn install_desktop(ro: &str) -> Result<PathBuf, String> {
+fn install_desktop(ro: &str, toolset: Option<&str>) -> Result<PathBuf, String> {
     let path = desktop_config_path().ok_or("unsupported platform")?;
     let mut root: Value = match std::fs::read_to_string(&path) {
         Ok(body) => serde_json::from_str(&body).map_err(|e| {
@@ -160,7 +195,7 @@ fn install_desktop(ro: &str) -> Result<PathBuf, String> {
     servers
         .as_object_mut()
         .unwrap()
-        .insert("rokha".into(), stanza(ro));
+        .insert("rokha".into(), stanza(ro, toolset));
     if let Some(parent) = path.parent() {
         std::fs::create_dir_all(parent).map_err(|e| e.to_string())?;
     }
@@ -178,8 +213,10 @@ mod tests {
 
     #[test]
     fn stanza_is_the_bridge_invocation() {
-        let s = stanza("/usr/local/bin/ro");
+        let s = stanza("/usr/local/bin/ro", None);
         assert_eq!(s["command"], "/usr/local/bin/ro");
         assert_eq!(s["args"], json!(["mcp", "serve"]));
+        let s = stanza("ro", Some("lab"));
+        assert_eq!(s["args"], json!(["mcp", "serve", "--toolset", "lab"]));
     }
 }

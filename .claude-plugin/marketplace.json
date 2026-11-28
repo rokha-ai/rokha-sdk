@@ -1,0 +1,16 @@
+{
+  "name": "rokha",
+  "owner": { "name": "Rokha", "email": "admin@rokha.ai" },
+  "metadata": {
+    "description": "Rokha, the Agent Lab: build agents, give them tools, run them for real with a trace.",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "rokha",
+      "source": "./plugins/rokha",
+      "description": "The Rokha MCP server plus the first-party skills. Sign in once; the Lab unlocks everything.",
+      "version": "1.0.0"
+    }
+  ]
+}

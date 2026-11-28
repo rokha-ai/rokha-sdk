@@ -188,7 +188,7 @@ fn status_lines(d: &Dash) -> String {
     }
     match &d.login {
         Some(id) => out.push_str(&format!("Login:    {id}\n")),
-        None => out.push_str("Login:    anonymous — run `ro login`\n"),
+        None => out.push_str("Login:    not signed in — run `ro login`\n"),
     }
     out.push_str("\nThe local agent is a thin interface; runs, search, and\ntools all execute on the platform. Press r to refresh.");
     out
