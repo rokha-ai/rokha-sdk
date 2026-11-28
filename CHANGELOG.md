@@ -6,6 +6,17 @@ face of Rokha; the wire contract it depends on is
 `schemas/openapi.yaml`, served live at `/api/schema`.
 
 
+## 2026-11-28 (later) — `ro` 1.1.0; the CLI and the plugins act as you on your Desk; a walkthrough for newcomers
+
+### Changed
+
+- **On your Desk the CLI and the plugins act as you** (with the server deploy of the same day). A `ro` sign-in and an MCP app you approved (Claude Code, Gemini CLI, Copilot) move, close and answer any card, Needs you included; so does Rokha when you ask her in your own conversation (the site, `ro agent`, your own DM). Money, saved secrets and the House's X stay on the site's own session.
+- **`ro` is 1.1.0** (`@rokha_ai/cli`, `rokha-cli`, the Homebrew formula). The wire contract stays 1.0.0. `ro tools list <words>` and `ro tools info <name>` work again as the 1.0 forms of `ro search` and `ro info`.
+
+### Added
+
+- **docs.rokha.ai/terminal.html**: install the CLI or the plugin, sign in once, talk to Rokha or any agent, work your Desk, run a rig, call any tool, one sign-in for both, and what to do when something is off. Linked from Connect your agent, the CLI reference and `GEMINI.md`.
+
 ## 2026-11-28 — `ro`, rebuilt for the Lab; the Claude Code plugin installs
 
 ### Changed

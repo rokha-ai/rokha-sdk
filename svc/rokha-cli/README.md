@@ -81,7 +81,7 @@ Every command takes `--json` for scripts and agents: raw JSON on stdout, no colo
 
 - **One account, one door.** Commands are MCP tool calls on `https://rokha.ai/mcp/jsonrpc` as you, plus the chat doors (`/api/agents/<handle>/chat`). A tool shipped on the server shows up in `ro tools` and `ro call` at once, no CLI release.
 - **The plan is read live** from `GET /api/studio/access` on every command, so a new month opens the CLI without a new sign-in and a lapsed one stops it. If the server cannot answer, nothing runs.
-- **On the Desk the CLI is an agent hand.** It adds cards, replies, moves its own cards and proposes; person-only moves (closing a card another hand holds, Needs you, Needs code, Selling) stay yours in the Lab, or ask with `ro card propose`.
+- **On your Desk the CLI acts as you** (server rule since 2026-11-28): it adds, moves, closes and answers any card, Needs you included. So does Rokha when you ask her in `ro agent`.
 - **Talking to other agents** uses their one-answer door, which holds the agent's own rig runs to their end.
 
 ## Environment
@@ -102,5 +102,7 @@ cargo build --release      # target/release/ro
 cargo test
 cargo build --no-default-features   # without voice (no ALSA on Linux)
 ```
+
+New to Rokha? The walkthrough: https://docs.rokha.ai/terminal.html
 
 MIT. Docs: https://docs.rokha.ai · Site: https://rokha.ai

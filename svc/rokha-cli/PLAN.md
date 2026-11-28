@@ -2,7 +2,7 @@
 
 The command reference is [README.md](README.md). This file is where the CLI stands.
 
-## Where it is (2026-11-28)
+## Where it is (2026-11-28, 1.1.0)
 
 - **Needs a signed-in account with the Lab**, read live from `GET /api/studio/access` on every command (fails closed). `login`, `logout`, `whoami`, `plan`, `status`, `doctor`, `open`, `config`, `reset`, `version` stay open.
 - **Everything is the platform's.** Value commands are MCP tool calls on `/mcp/jsonrpc` as the account, plus the chat doors. `ro tools` / `ro call` reach all 229 tools with no CLI release.
@@ -14,7 +14,7 @@ The command reference is [README.md](README.md). This file is where the CLI stan
 
 ## Server rules the CLI lives with
 
-- A `cli`-scoped token is a **machine hand** on the Desk (`lab_board::claim_kind`): it adds, replies, moves its own cards and proposes; person-only moves stay in the Lab. `ro card propose` is the way to ask.
+- On the Desk a `cli`-scoped token and an approved MCP OAuth app ACT AS THE PERSON (founder 2026-11-28; `lab_board::hand_of`), and so does Rokha on the person's own private turn (the bridge's `person_turn` scope). Before that deploy the server treated the CLI as a machine hand.
 - Another agent's **stream** door does not hold its rig runs to the end (only the one-answer door is stamped `one_shot`), so `ro ask` and `ro agent --with` use the one-answer door.
 - `POST /api/auth/refresh` trades a 30-day CLI token for a 24-hour one, so the CLI renews only inside the last 2 days (`ro auth refresh --renew` forces it).
 - `/api/agents/rokha-agent/history` forwards no identity (it reads a shared default bucket), so the CLI reads saved sessions instead.

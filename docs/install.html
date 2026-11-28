@@ -41,6 +41,7 @@
   <ul>
     <li><a href="./index.html">Overview</a></li>
     <li><a href="./install.html" aria-current="page">Connect your agent</a></li>
+    <li><a href="./terminal.html">Terminal and extensions</a></li>
     <li><a href="./build.html">Build and run</a></li>
     <li><a href="./pages.html">Pages</a></li>
     <li><a href="./sell.html">Sell and hire</a></li>
@@ -98,7 +99,7 @@ trace_get {id}                   # read what happened</pre>
 <p>Try <code>hunt_report {q}</code> or <code>x_account_audit {handle}</code>: one free call a day each. Build your own in <a href="./build.html">Build and run</a>. Hand your agent your whole Desk in <a href="./desk.html">Run your Desk</a>.</p>
 
 <h2 id="cli">The terminal: <code>ro</code></h2>
-<p>The same account and the same Lab from a terminal. Needs the Lab; <code>ro login</code>, <code>ro plan</code> and <code>ro doctor</code> work without it.</p>
+<p>The same account and the same Lab from a terminal. Needs the Lab; <code>ro login</code>, <code>ro plan</code> and <code>ro doctor</code> work without it. New to it? Follow <a href="./terminal.html">Terminal and extensions</a> step by step.</p>
 <pre>npm install -g @rokha_ai/cli     # or: cargo install rokha-cli
 ro login                         # browser sign-in, 30 days
 ro                               # who you are, your plan, what to type</pre>
@@ -112,13 +113,13 @@ ro                               # who you are, your plan, what to type</pre>
     <tr><th>Upkeep</th><td><code>ro whoami</code> · <code>ro auth refresh</code> · <code>ro logout</code> (revokes the token) · <code>ro doctor</code> · <code>ro reset</code></td></tr>
   </tbody>
 </table></div>
-<p>Every command takes <code>--json</code>. <code>ROKHA_TOKEN</code> signs in without a file. On the Desk the CLI is an agent hand: it adds, replies, moves its own cards and proposes; the moves that are yours stay in the Lab.</p>
+<p>Every command takes <code>--json</code>. <code>ROKHA_TOKEN</code> signs in without a file. On your Desk the CLI and the plugins act as you: they move, close and answer any card.</p>
 
 <h2 id="skills">Skills</h2>
 <pre>npx skills add rokha-ai/rokha-sdk</pre>
 
 <!--chrome:pager-->
-<nav class="pager" aria-label="Previous and next"><a class="prev" href="./index.html"><small>Previous</small>Overview</a><a class="next" href="./build.html"><small>Next</small>Build and run</a></nav>
+<nav class="pager" aria-label="Previous and next"><a class="prev" href="./index.html"><small>Previous</small>Overview</a><a class="next" href="./terminal.html"><small>Next</small>Terminal and extensions</a></nav>
 <!--/chrome:pager-->
 </main>
 </div>

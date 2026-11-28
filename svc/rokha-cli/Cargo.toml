@@ -1,6 +1,6 @@
 [package]
 name = "rokha-cli"
-version = "1.0.0"
+version = "1.1.0"
 edition = "2021"
 description = "Rokha CLI — thin client for rokha.ai"
 license = "MIT"

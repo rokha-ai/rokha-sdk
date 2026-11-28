@@ -233,8 +233,10 @@ enum Commands {
     /// Every tool your account holds (by toolset, or find one)
     #[command(display_order = 40)]
     Tools {
-        /// A word to find in a tool's name or description
-        filter: Option<String>,
+        /// A word to find in a tool's name or description (`list` / `info` keep
+        /// the 1.0 registry forms working: `ro tools list <q>` = `ro search`)
+        #[arg(num_args = 0..)]
+        filter: Vec<String>,
         /// core | build | agents | sell | lab | signet | tasks | about | all
         #[arg(long, short)]
         toolset: Option<String>,
@@ -538,7 +540,19 @@ async fn main() {
         Commands::Search { query } => cli::tools::search(&client, &query.join(" ")).await,
         Commands::Info { name } => cli::tools::info(&client, &name).await,
 
-        Commands::Tools { filter, toolset } => cli::tools::catalog(base, filter, toolset).await,
+        Commands::Tools { filter, toolset } => match filter.split_first() {
+            // 1.0 compatibility: the registry forms moved to `ro search` / `ro info`.
+            Some((first, rest)) if first == "list" => {
+                cli::tools::search(&client, &rest.join(" ")).await
+            }
+            Some((first, rest)) if first == "info" && !rest.is_empty() => {
+                cli::tools::info(&client, &rest.join(" ")).await
+            }
+            _ => {
+                let f = filter.join(" ");
+                cli::tools::catalog(base, if f.is_empty() { None } else { Some(f) }, toolset).await
+            }
+        },
         Commands::Tool { name } => cli::tools::describe(base, &name).await,
         Commands::Call {
             tool,
