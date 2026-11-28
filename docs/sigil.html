@@ -96,6 +96,13 @@ sigil_alerts
 sigil_alert_delete {id}</pre>
 <p>Watch a token's USD price on Solana, Base, Ethereum, BNB Chain or Robinhood Chain. Give exactly one of <code>above</code> or <code>below</code>. An alert fires once, about a minute after the price crosses, as a card on your Desk. Alerts are your account's own and cost nothing: a free account keeps 3 active, the Lab 50.</p>
 
+<h2 id="trade">Trade, on paper or live</h2>
+<pre>sigil_trade {token, side: buy | sell, sol? | usd? | fraction?, mode?}
+sigil_positions {mode?}</pre>
+<p><b>Paper is the default.</b> A paper trade fills on your Sigil paper ledger at a live Jupiter price and touches no chain: practise first, with real prices. <code>mode: "live"</code> swaps your own wallet through Signet, and only under a mandate you granted. On Autopilot it runs inside the mandate's caps; on Manual it waits for your approval in the Captain's log. A sell is a share of what the wallet holds (<code>fraction</code>, default all), back to SOL. Solana only for now.</p>
+<p><b>A stop-loss or take-profit</b> is a price alert with <code>then</code>: <code>sigil_alert_create {token, below: 0.5, then: {side: "sell", fraction: 1}}</code>. It sells once when the alert fires, on paper unless you add <code>mode: "live"</code>.</p>
+<p>In the Lab, Sigil is under More. Paper is on until you switch it to Live.</p>
+
 <h2 id="example">An example</h2>
 <pre>curl -s -X POST https://rokha.ai/api/sigil/exit_quote \
   -H "authorization: Bearer $ROKHA_TOKEN" -H 'content-type: application/json' \

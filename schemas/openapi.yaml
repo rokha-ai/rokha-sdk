@@ -4913,6 +4913,16 @@ paths:
           of `above` / `below`, a USD price), `sigil_alerts` (yours, active and fired),
           `sigil_alert_delete {id}`. An alert fires once, about a minute after the price crosses, as a
           card on your Desk. Refusals: `sign_in`, `bad_line`, `alert_cap`, `bad_id`, `not_found`.
+          Add `then: {side: sell, fraction?, mode?}` (Solana) for a stop-loss or take-profit: the trade
+          runs once when the alert fires, and `sigil_alerts` shows `then_result`.
+        - TRADING, your account's own (a bearer is required; never an agent key or an `rk_` key; no
+          charge): `sigil_trade {token, side: buy | sell, sol? | usd? | fraction?, mode?, ledger?}` and
+          `sigil_positions {mode?, ledger?}`. `mode` `paper` (the default) fills on your Sigil paper
+          ledger (`ledger`, default `sigil`) at a live Jupiter quote and touches no chain. `mode` `live`
+          swaps your own wallet through Signet, only under a mandate you granted to actor `self`: an
+          Autopilot mandate runs inside its caps, a Manual one answers `status: pending` with an approval
+          link. A sell is `fraction` (default 1) of what the wallet holds, back to SOL. A live answer is
+          Signet's: read `status` (`pending`, `denied` with `code`, or done), not the HTTP code. Solana only.
         Every read carries `tool`, `as_of` and `by`. A read of public data, never advice.
         READS ARE PRICED LIKE HUNT: the Lab includes 300 reads a day; a signed-in account gets one free read a
         day, then $0.02 a read sold as a pack of 50 for $1 (House product `rokha-sigil`:
@@ -4928,7 +4938,7 @@ paths:
           required: true
           schema:
             type: string
-            enum: [token, token_holders, token_launch, exit_quote, wallet, wallet_trades, wallet_pnl, traders, smart_money, coordinated, alert_create, alerts, alert_delete, sigil_token, sigil_token_holders, sigil_token_launch, sigil_exit_quote, sigil_wallet, sigil_wallet_trades, sigil_wallet_pnl, sigil_traders, sigil_smart_money, sigil_coordinated, sigil_alert_create, sigil_alerts, sigil_alert_delete]
+            enum: [token, token_holders, token_launch, exit_quote, wallet, wallet_trades, wallet_pnl, traders, smart_money, coordinated, alert_create, alerts, alert_delete, trade, positions, sigil_token, sigil_token_holders, sigil_token_launch, sigil_exit_quote, sigil_wallet, sigil_wallet_trades, sigil_wallet_pnl, sigil_traders, sigil_smart_money, sigil_coordinated, sigil_alert_create, sigil_alerts, sigil_alert_delete, sigil_trade, sigil_positions]
       requestBody:
         required: false
         content:
@@ -4952,6 +4962,20 @@ paths:
                 below: { type: number, exclusiveMinimum: 0 }
                 note: { type: string, maxLength: 140 }
                 id: { type: string, format: uuid, description: "An alert id (sigil_alert_delete)" }
+                side: { type: string, enum: [buy, sell] }
+                mode: { type: string, enum: [paper, live], description: "sigil_trade / sigil_positions: paper (default) or live" }
+                sol: { type: number, exclusiveMinimum: 0, maximum: 100 }
+                fraction: { type: number, exclusiveMinimum: 0, maximum: 1 }
+                ledger: { type: string, description: "Paper ledger name (default sigil)" }
+                then:
+                  type: object
+                  description: "sigil_alert_create: a trade to run when it fires (Solana)"
+                  properties:
+                    side: { type: string, enum: [buy, sell] }
+                    mode: { type: string, enum: [paper, live] }
+                    sol: { type: number }
+                    usd: { type: number }
+                    fraction: { type: number }
       responses:
         '200':
           description: The read
@@ -4966,7 +4990,7 @@ paths:
                   as_of: { type: string, format: date-time }
                   by: { type: string }
         '400':
-          description: "Refused before the gate, nothing spent: `bad_address`, `bad_chain`, `bad_usd`, `bad_sort`, `solana_only`; alerts: `bad_line`, `alert_cap`, `bad_id`, `not_found`"
+          description: "Refused before the gate, nothing spent: `bad_address`, `bad_chain`, `bad_usd`, `bad_sort`, `solana_only`; alerts: `bad_line`, `alert_cap`, `bad_id`, `not_found`, `bad_then`; trades: `bad_mode`, `bad_side`, `bad_size`, `bad_fraction`"
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SigilRefusal' }

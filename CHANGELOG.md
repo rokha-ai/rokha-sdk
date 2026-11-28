@@ -6,7 +6,7 @@ face of Rokha; the wire contract it depends on is
 `schemas/openapi.yaml`, served live at `/api/schema`.
 
 
-## 2026-11-28 — Sigil traders and price alerts
+## 2026-11-28 — Sigil traders, price alerts and trading
 
 ### Added
 
@@ -16,6 +16,8 @@ face of Rokha; the wire contract it depends on is
   - `sigil_coordinated {minutes?, min_wallets?}`: Solana tokens several of those wallets bought inside a short window.
   - `sigil_wallet` now carries `record`, Rokha's computed record for a wallet it tracks.
 - **Price alerts.** `sigil_alert_create {token, chain?, above | below, note?}`, `sigil_alerts`, `sigil_alert_delete {id}` (also on `POST /api/sigil/{tool}` with a bearer). An alert watches a token's USD price on Solana, Base, Ethereum, BNB Chain or Robinhood Chain and fires once, about a minute after the price crosses, as a card on your Desk. Your account's own; no charge; a free account keeps 3 active, the Lab 50. Refusals: `401 sign_in`, `bad_line`, `alert_cap`, `bad_id`, `not_found`.
+- **Trading, paper or live.** `sigil_trade {token, side, sol? | usd? | fraction?, mode?, ledger?}` and `sigil_positions {mode?}` (Solana). `mode` `paper`, the default, fills on your Sigil paper ledger at a live Jupiter quote. `mode` `live` swaps your own wallet through Signet, only under a mandate you granted to actor `self`: Autopilot runs inside its caps, Manual answers `status: pending` with an approval link. Your own credential only, never an agent key or an `rk_` key; no charge. Refusals: `bad_mode`, `bad_side`, `bad_size`, `bad_fraction`; a live refusal is Signet's own `status: denied` with its `code`.
+- **Stop-loss and take-profit.** `sigil_alert_create` takes `then: {side: sell, fraction?, mode?}`: the trade runs once when the alert fires, and `sigil_alerts` shows `then` and `then_result`.
 
 ## 2026-11-28 — Sigil, Rokha's blockchain tooling
 
