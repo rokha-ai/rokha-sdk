@@ -6,6 +6,17 @@ face of Rokha; the wire contract it depends on is
 `schemas/openapi.yaml`, served live at `/api/schema`.
 
 
+## 2026-11-28 — Sigil traders and price alerts
+
+### Added
+
+- **The traders Rokha tracks**, three more Sigil reads (MCP toolset `sigil`, REST `POST /api/sigil/{tool}`), priced like the other Sigil reads:
+  - `sigil_traders {sort?, limit?, min_positions?}`: the wallets Rokha tracks (its watched list and the crews it found trading together), ranked by PnL and win rate Rokha computes from their own swaps. `sort` is `pnl`, `win_rate` or `volume`.
+  - `sigil_smart_money {token, hours?}`: which of those wallets traded a Solana token in the window, net buyers first, each with its computed `record`.
+  - `sigil_coordinated {minutes?, min_wallets?}`: Solana tokens several of those wallets bought inside a short window.
+  - `sigil_wallet` now carries `record`, Rokha's computed record for a wallet it tracks.
+- **Price alerts.** `sigil_alert_create {token, chain?, above | below, note?}`, `sigil_alerts`, `sigil_alert_delete {id}` (also on `POST /api/sigil/{tool}` with a bearer). An alert watches a token's USD price on Solana, Base, Ethereum, BNB Chain or Robinhood Chain and fires once, about a minute after the price crosses, as a card on your Desk. Your account's own; no charge; a free account keeps 3 active, the Lab 50. Refusals: `401 sign_in`, `bad_line`, `alert_cap`, `bad_id`, `not_found`.
+
 ## 2026-11-28 — Sigil, Rokha's blockchain tooling
 
 ### Added

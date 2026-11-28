@@ -4901,8 +4901,20 @@ paths:
         - `sigil_wallet_pnl {wallet, pages?}` — realised PnL, win rate and median hold time,
           computed by Rokha from up to `pages` × 50 recent swaps (average cost, in SOL; USD at
           today's SOL price). A sell of tokens bought before the window never counts as profit.
-        Every answer carries `tool`, `as_of` and `by`. A read of public data, never advice.
-        PRICED LIKE HUNT: the Lab includes 300 reads a day; a signed-in account gets one free read a
+        - `sigil_traders {sort?, limit?, min_positions?}` — the wallets Rokha tracks (its watched list
+          and the crews it found trading together), ranked by the PnL and win rate Rokha computes from
+          their swaps. `sort`: `pnl` (default), `win_rate`, `volume`.
+        - `sigil_smart_money {token, hours?}` — which tracked wallets traded a Solana token in the last
+          `hours` (default 24, at most 168), net buyers first, each with its computed `record`.
+        - `sigil_coordinated {minutes?, min_wallets?}` — Solana tokens that at least `min_wallets`
+          (default 3) tracked wallets bought within `minutes` (default 60).
+        - PRICE ALERTS, your account's own (a bearer is required; no charge; a free account keeps 3
+          active, the Lab 50): `sigil_alert_create {token, chain?, above | below, note?}` (exactly one
+          of `above` / `below`, a USD price), `sigil_alerts` (yours, active and fired),
+          `sigil_alert_delete {id}`. An alert fires once, about a minute after the price crosses, as a
+          card on your Desk. Refusals: `sign_in`, `bad_line`, `alert_cap`, `bad_id`, `not_found`.
+        Every read carries `tool`, `as_of` and `by`. A read of public data, never advice.
+        READS ARE PRICED LIKE HUNT: the Lab includes 300 reads a day; a signed-in account gets one free read a
         day, then $0.02 a read sold as a pack of 50 for $1 (House product `rokha-sigil`:
         `GET /api/products?kind=runs&ref=rokha-sigil`, bought with `product_checkout`). The gate runs
         before any read; a read that did no work hands its run back.
@@ -4916,7 +4928,7 @@ paths:
           required: true
           schema:
             type: string
-            enum: [token, token_holders, token_launch, exit_quote, wallet, wallet_trades, wallet_pnl, sigil_token, sigil_token_holders, sigil_token_launch, sigil_exit_quote, sigil_wallet, sigil_wallet_trades, sigil_wallet_pnl]
+            enum: [token, token_holders, token_launch, exit_quote, wallet, wallet_trades, wallet_pnl, traders, smart_money, coordinated, alert_create, alerts, alert_delete, sigil_token, sigil_token_holders, sigil_token_launch, sigil_exit_quote, sigil_wallet, sigil_wallet_trades, sigil_wallet_pnl, sigil_traders, sigil_smart_money, sigil_coordinated, sigil_alert_create, sigil_alerts, sigil_alert_delete]
       requestBody:
         required: false
         content:
@@ -4931,6 +4943,15 @@ paths:
                 usd: { type: number, exclusiveMinimum: 0, maximum: 1000000 }
                 limit: { type: integer, minimum: 1, maximum: 50 }
                 pages: { type: integer, minimum: 1, maximum: 4 }
+                sort: { type: string, enum: [pnl, win_rate, volume] }
+                min_positions: { type: integer, minimum: 0 }
+                hours: { type: integer, minimum: 1, maximum: 168 }
+                minutes: { type: integer, minimum: 5, maximum: 1440 }
+                min_wallets: { type: integer, minimum: 2, maximum: 50 }
+                above: { type: number, exclusiveMinimum: 0 }
+                below: { type: number, exclusiveMinimum: 0 }
+                note: { type: string, maxLength: 140 }
+                id: { type: string, format: uuid, description: "An alert id (sigil_alert_delete)" }
       responses:
         '200':
           description: The read
@@ -4945,10 +4966,11 @@ paths:
                   as_of: { type: string, format: date-time }
                   by: { type: string }
         '400':
-          description: "Refused before the gate, nothing spent: `bad_address`, `bad_chain`, `bad_usd`, `solana_only`"
+          description: "Refused before the gate, nothing spent: `bad_address`, `bad_chain`, `bad_usd`, `bad_sort`, `solana_only`; alerts: `bad_line`, `alert_cap`, `bad_id`, `not_found`"
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SigilRefusal' }
+        '401': { description: "`sign_in` — price alerts need a bearer" }
         '402':
           description: "`purchase_required` — the price, `free_trial`, `per_call` and `buy` (`product_checkout` with the `rokha-sigil` product id). A Lab account never meets it."
           content:

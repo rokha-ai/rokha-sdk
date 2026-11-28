@@ -83,8 +83,18 @@ REST:  POST https://rokha.ai/api/sigil/&lt;tool&gt;   {arguments}</pre>
     <tr><th><code>sigil_wallet</code></th><td><code>wallet</code></td><td>A Solana wallet's holdings and their value, how old it is, and which wallets funded it.</td></tr>
     <tr><th><code>sigil_wallet_trades</code></th><td><code>wallet</code>, <code>limit?</code></td><td>Its recent swaps (up to 50), newest first: what it gave, what it got, when and where.</td></tr>
     <tr><th><code>sigil_wallet_pnl</code></th><td><code>wallet</code>, <code>pages?</code></td><td>Realised PnL, win rate and median hold time, computed by Rokha from up to 200 recent swaps, per token too.</td></tr>
+    <tr><th><code>sigil_traders</code></th><td><code>sort?</code>, <code>limit?</code>, <code>min_positions?</code></td><td>The wallets Rokha tracks (its watched list and the crews it found trading together), ranked by the PnL and win rate Rokha computes from their swaps.</td></tr>
+    <tr><th><code>sigil_smart_money</code></th><td><code>token</code>, <code>hours?</code></td><td>Which of those wallets traded a Solana token lately, net buyers first.</td></tr>
+    <tr><th><code>sigil_coordinated</code></th><td><code>minutes?</code>, <code>min_wallets?</code></td><td>Solana tokens several of those wallets bought within a short window.</td></tr>
   </tbody>
 </table></div>
+<p>An empty answer from the last two means none of the wallets Rokha tracks traded it, not that nobody did.</p>
+
+<h2 id="alerts">Price alerts</h2>
+<pre>sigil_alert_create {token, chain?, above | below, note?}
+sigil_alerts
+sigil_alert_delete {id}</pre>
+<p>Watch a token's USD price on Solana, Base, Ethereum, BNB Chain or Robinhood Chain. Give exactly one of <code>above</code> or <code>below</code>. An alert fires once, about a minute after the price crosses, as a card on your Desk. Alerts are your account's own and cost nothing: a free account keeps 3 active, the Lab 50.</p>
 
 <h2 id="example">An example</h2>
 <pre>curl -s -X POST https://rokha.ai/api/sigil/exit_quote \
@@ -100,7 +110,7 @@ REST:  POST https://rokha.ai/api/sigil/&lt;tool&gt;   {arguments}</pre>
 </ul>
 
 <h2 id="price">Price</h2>
-<p>The Lab includes 300 Sigil reads a day. A signed-in account gets one free read a day, then $0.02 a read, sold as a pack of 50 for $1. Buy the pack with <code>product_checkout</code>; its product id is <code>GET /api/products?kind=runs&amp;ref=rokha-sigil</code>. A read that fails hands its run back. All payments are final.</p>
+<p>Price alerts are free. The Lab includes 300 Sigil reads a day. A signed-in account gets one free read a day, then $0.02 a read, sold as a pack of 50 for $1. Buy the pack with <code>product_checkout</code>; its product id is <code>GET /api/products?kind=runs&amp;ref=rokha-sigil</code>. A read that fails hands its run back. All payments are final.</p>
 
 <h2 id="errors">Refusals</h2>
 <div class="tbl"><table>
