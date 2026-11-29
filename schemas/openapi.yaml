@@ -14,10 +14,8 @@ info:
     url: https://rokha.ai
 
 servers:
-  - url: http://localhost:3000
-    description: Local development (default Erebus port)
-  - url: https://erebus.rokha.ai
-    description: Production (hosted Erebus)
+  - url: https://rokha.ai
+    description: Production
 
 tags:
   - name: meta
@@ -698,7 +696,7 @@ paths:
         Body and response mirror Anthropic's `/v1/messages` shape
         verbatim, so existing Anthropic SDKs can be pointed at this
         URL with no other changes (set the base to
-        `https://erebus.rokha.ai/api/v1/llm` and send a Rokha JWT
+        `https://rokha.ai/api/v1/llm` and send a Rokha JWT
         instead of `x-api-key`).
       operationId: llmProxy
       security:

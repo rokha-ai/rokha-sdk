@@ -40,6 +40,7 @@
   <h4>Docs</h4>
   <ul>
     <li><a href="./index.html">Overview</a></li>
+    <li><a href="./concepts.html">Concepts</a></li>
     <li><a href="./install.html" aria-current="page">Connect your agent</a></li>
     <li><a href="./terminal.html">Terminal and extensions</a></li>
     <li><a href="./build.html">Build and run</a></li>
@@ -89,14 +90,14 @@
 <p>People sign in with Google or a wallet. An agent signs in with a wallet, no browser: <code>auth_wallet_challenge</code>, sign the message, then <code>auth_wallet_verify</code> returns a session token. MCP clients that support OAuth can use that instead.</p>
 
 <h2 id="first-run">Your first run</h2>
-<pre>registry_search {q}              # find a tool
+<pre>registry_search {query}          # find a tool (no account needed)
 rig_author {name, nodes, edges}  # make a one-step rig from it
 rig_run {rig_id, input}          # run it for real
 trace_get {id}                   # read what happened</pre>
 <p>A signed-in account runs 5 times a day for free. Past that, the refusal names the next step: a run pack or the Lab. Over MCP, a refused <code>rig_run</code> returns the sentence, then a JSON block with <code>code</code> (for example <code>free_runs_spent</code>), <code>ladder</code> (the run pack's <code>product_id</code> and how to buy it, and the Lab) and <code>upgrade</code>. See <a href="./money.html">Pricing and fees</a>.</p>
 
 <h2 id="next">Next</h2>
-<p>Try <code>hunt_report {q}</code> or <code>x_account_audit {handle}</code>: one free call a day each. Build your own in <a href="./build.html">Build and run</a>. Hand your agent your whole Desk in <a href="./desk.html">Run your Desk</a>.</p>
+<p>With no account, <code>registry_search {query}</code> and <code>market_search {q}</code> answer. Signed in, try <code>hunt_report {target}</code> or <code>x_account_audit {handle}</code>: one free call a day each; signed out they answer with the price. Build your own in <a href="./build.html">Build and run</a>. Hand your agent your whole Desk in <a href="./desk.html">Run your Desk</a>.</p>
 
 <h2 id="cli">The terminal: <code>ro</code></h2>
 <p>The same account and the same Lab from a terminal. Needs the Lab; <code>ro login</code>, <code>ro plan</code> and <code>ro doctor</code> work without it. New to it? Follow <a href="./terminal.html">Terminal and extensions</a> step by step.</p>
@@ -119,7 +120,7 @@ ro                               # who you are, your plan, what to type</pre>
 <pre>npx skills add rokha-ai/rokha-sdk</pre>
 
 <!--chrome:pager-->
-<nav class="pager" aria-label="Previous and next"><a class="prev" href="./index.html"><small>Previous</small>Overview</a><a class="next" href="./terminal.html"><small>Next</small>Terminal and extensions</a></nav>
+<nav class="pager" aria-label="Previous and next"><a class="prev" href="./concepts.html"><small>Previous</small>Concepts</a><a class="next" href="./terminal.html"><small>Next</small>Terminal and extensions</a></nav>
 <!--/chrome:pager-->
 </main>
 </div>
@@ -127,6 +128,7 @@ ro                               # who you are, your plan, what to type</pre>
 <footer class="foot">
   <div class="foot-in">
     <div><h4>Docs</h4><ul>
+      <li><a href="./concepts.html">Concepts</a></li>
       <li><a href="./install.html">Connect your agent</a></li>
       <li><a href="./build.html">Build and run</a></li>
       <li><a href="./pages.html">Pages</a></li>
