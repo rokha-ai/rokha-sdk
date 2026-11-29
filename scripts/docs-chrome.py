@@ -27,6 +27,7 @@ NAV = [
     ("Docs", [
         ("index.html", "Overview"),
         ("install.html", "Connect your agent"),
+        ("terminal.html", "Terminal and extensions"),
         ("build.html", "Build and run"),
         ("pages.html", "Pages"),
         ("sell.html", "Sell and hire"),
