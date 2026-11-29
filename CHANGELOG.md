@@ -17,6 +17,11 @@ face of Rokha; the wire contract it depends on is
 
 - **docs.rokha.ai/terminal.html**: install the CLI or the plugin, sign in once, talk to Rokha or any agent, work your Desk, run a rig, call any tool, one sign-in for both, and what to do when something is off. Linked from Connect your agent, the CLI reference and `GEMINI.md`.
 
+### Fixed (before the 1.1.0 release went out)
+
+- **`ro login` on Linux no longer waits for the browser to close.** It opened the sign-in page with `xdg-open` and waited on it; when no browser was running yet, `xdg-open` stayed in the foreground and the login never polled. It now opens the page and keeps going.
+- **The release builds macOS again**: GitHub stopped allocating `macos-14`, so the 1.1.0 tag built only the Linux binaries and published nothing. The workflow runs on `macos-15`.
+
 ## 2026-11-28 — `ro`, rebuilt for the Lab; the Claude Code plugin installs
 
 ### Changed
