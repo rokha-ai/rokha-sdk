@@ -483,7 +483,9 @@ pub fn open_browser(url: &str) -> bool {
         .stderr(Stdio::null())
         .spawn()
         .map(|mut c| {
-            let _ = c.wait();
+            std::thread::spawn(move || {
+                let _ = c.wait();
+            });
             true
         })
         .unwrap_or(false)
