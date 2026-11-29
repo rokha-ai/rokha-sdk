@@ -6,6 +6,18 @@ face of Rokha; the wire contract it depends on is
 `schemas/openapi.yaml`, served live at `/api/schema`.
 
 
+## 2026-11-29 — the first calls work, and the words are written down
+
+### Changed
+
+- **`schemas/openapi.yaml` lists one server, `https://rokha.ai`.** It listed `http://localhost:3000` and `https://erebus.rokha.ai`, which does not resolve. The LLM proxy's base is `https://rokha.ai/api/v1/llm`.
+- **Connect your agent** uses the live field names: `registry_search {query}`, `market_search {q}`, `hunt_report {target}`; it says which calls need no account.
+- **Server side (no SDK change):** a wrong or missing argument on the gateway tools answers `-32602` naming the field and the fields the tool takes (it was `-32603 "Failed to call tool"`); `registry_search` takes `q` as an alias for `query`, `hunt_report` takes `q` for `target` and refuses a missing one as `missing_target`, `market_search` takes `query` for `q`; `tools_catalog {query}` ranks by how many words match; a tool behind the sign-in says so in its description; the `/api/marketplace/{listings,search,featured,stats}` and `/mcp/tools` stubs answer `410` naming the live door; `/api/info?topic=<key>` answers one part, and `/api/info` and llms.txt carry the words below.
+
+### Added
+
+- **[Concepts](https://docs.rokha.ai/concepts.html)**: skill, harness, rig, trace, the Lab, the Desk, the Crew, wallet crews, Signet, Sigil, one or two lines each.
+
 ## 2026-11-28 (later) — `ro` 1.1.0; the CLI and the plugins act as you on your Desk; a walkthrough for newcomers
 
 ### Changed

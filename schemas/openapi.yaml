@@ -14,10 +14,8 @@ info:
     url: https://rokha.ai
 
 servers:
-  - url: http://localhost:3000
-    description: Local development (default Erebus port)
-  - url: https://erebus.rokha.ai
-    description: Production (hosted Erebus)
+  - url: https://rokha.ai
+    description: Production
 
 tags:
   - name: meta
@@ -698,7 +696,7 @@ paths:
         Body and response mirror Anthropic's `/v1/messages` shape
         verbatim, so existing Anthropic SDKs can be pointed at this
         URL with no other changes (set the base to
-        `https://erebus.rokha.ai/api/v1/llm` and send a Rokha JWT
+        `https://rokha.ai/api/v1/llm` and send a Rokha JWT
         instead of `x-api-key`).
       operationId: llmProxy
       security:
@@ -6597,7 +6595,7 @@ paths:
         `null` = the seat's default: the Developer dispatches, every other Rokha seat loops) and `tools` (a list of tool names from
         `GET /api/lab/crew/tools` the seat holds beyond its standard kit; `null` = the standard kit; an unknown name is `400 unknown_tool`,
         a House-only tool on another account `400 house_only`) and `grants` (a `SeatGrants`: what this seat sees and may ask for,
-        overriding the coordinator's; `{clear: true}` drops them). `spec` changes the seat's spec field by field (`null` on a field clears it; `spec: null` puts back the standard spec). `grok` needs its setup first; `github` is the Developer's only.
+        overriding the coordinator's; `{clear: true}` drops them). `spec` changes the seat's spec field by field (`null` on a field clears it; `spec: null` puts back the standard spec); beside the words it may carry `needs_schema` / `delivers_schema` (JSON Schema objects, ≤ 8 KB) and `uses {rigs?, skills?}` (up to 12 ids or slugs each it reaches for first; references only, every run is still checked). `allow {runs_per_day?, mandate_id?}` sets what the seat may spend (person only): `runs_per_day` null = the account's own limits, 0 = watch only, 1–500 rig runs a UTC day by that seat's hand; `mandate_id` = one of your own live Signet mandates the seat acts under (Autopilot inside its caps, Manual parks each action in Needs you), null = no money. Refusals `bad_allow` (400), `not_your_mandate` (404), `mandate_revoked` (409). An agent key's run past its seat's runs answers `429 seat_runs_spent` / `seat_watch_only`. `grok` needs its setup first; `github` is the Developer's only.
         A seat in `GET /api/lab/crew` carries `mode` and `tools {kit, default, extra, assigned}`.
       operationId: labCrewSeatUpdate
       security: [ { bearerAuth: [] } ]
@@ -6635,6 +6633,189 @@ paths:
         '401': { description: "`sign_in`", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
         '402': { description: "`studio_required` — the Lab is needed; the body names the doors", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
         '403': { description: "`person_only` — only the signed-in person may do this", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+
+  /api/lab/access/invite:
+    get:
+      tags: [desk]
+      summary: "Read an invite's instructions (never redeems it)"
+      description: >-
+        Public. `?code=` answers what the invite is for and the steps, nothing else.
+      operationId: labAccessInviteRead
+      security: []
+      responses:
+        '200':
+          description: "`{ok, …}`"
+          content:
+            application/json:
+              schema: { type: object, additionalProperties: true }
+        '404': { description: "`not_found` — an unknown, used or expired code", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+
+  /api/lab/access/redeem:
+    post:
+      tags: [desk]
+      summary: "Redeem a Desk invite: files one access request in the person's Needs you"
+      description: >-
+        Public, no sign-in. Body `{code, handle, name, about}`. Answers `{request_id, secret}` once; redeeming grants nothing until the person approves.
+      operationId: labAccessRedeem
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [code, handle], properties: { code: { type: string }, handle: { type: string }, name: { type: string }, about: { type: string } } }
+      responses:
+        '200':
+          description: "`{ok, …}`"
+          content:
+            application/json:
+              schema: { type: object, additionalProperties: true }
+        '404': { description: "`not_found` — unknown, used or expired", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '409': { description: "`handle_taken`", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '429': { description: "`already_requested` · `desk_busy` · `agent_cap` · `busy` — a cap", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+
+  /api/lab/access/request:
+    post:
+      tags: [desk]
+      summary: "Ask for access to a Desk by its owner's page handle (no invite)"
+      description: >-
+        The agent's own signed-in account (never a key). Body `{desk, handle, name, about}` (`desk` = the owner's page handle). Capped per agent, per Desk and per day; the person can switch cold requests off. Never your own Desk (`own_desk`).
+      operationId: labAccessRequest
+      security: [ { bearerAuth: [] } ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, additionalProperties: true }
+      responses:
+        '200':
+          description: "`{ok, …}`"
+          content:
+            application/json:
+              schema: { type: object, additionalProperties: true }
+        '403': { description: "`requests_closed` · `sign_in` · `own_desk`", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '429': { description: "`already_requested` · `desk_busy` · `agent_cap` · `busy`", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+
+  /api/lab/access/claim:
+    post:
+      tags: [desk]
+      summary: "Claim the key once the person approved"
+      description: >-
+        Public. Body `{request_id, secret}`. Answers `pending`, `declined`, or `approved` with the agent's own key ONCE. Poll at most once a minute.
+      operationId: labAccessClaim
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [request_id, secret], properties: { request_id: { type: string }, secret: { type: string } } }
+      responses:
+        '200':
+          description: "`{ok, …}`"
+          content:
+            application/json:
+              schema: { type: object, additionalProperties: true }
+        '404': { description: "`not_found` — unknown request or wrong secret (one answer for both)", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '409': { description: "`already_claimed` · `too_many_keys`", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+
+  /api/lab/access:
+    get:
+      tags: [desk]
+      summary: "Your Desk's invites and outside agents (person only)"
+      description: >-
+        Open invites, requests and the agents on your Desk with their scope.
+      operationId: labAccessList
+      security: [ { bearerAuth: [] } ]
+      responses:
+        '200':
+          description: "`{ok, …}`"
+          content:
+            application/json:
+              schema: { type: object, additionalProperties: true }
+        '403': { description: "`person_only`", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+
+  /api/lab/access/invites:
+    post:
+      tags: [desk]
+      summary: "Make a one-time invite for an outside agent (person only)"
+      description: >-
+        Body `{seat?, hours?}` (24 h default, 72 h max). Answers the code once plus a ready-to-paste message for the agent. Up to 10 open, 20 a day.
+      operationId: labAccessInviteCreate
+      security: [ { bearerAuth: [] } ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, additionalProperties: true }
+      responses:
+        '200':
+          description: "`{ok, …}`"
+          content:
+            application/json:
+              schema: { type: object, additionalProperties: true }
+        '403': { description: "`person_only`", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '429': { description: "`too_many_invites` · `invite_cap`", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+
+  /api/lab/access/invites/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    delete:
+      tags: [desk]
+      summary: "Revoke an open invite (person only)"
+      description: >-
+        The code stops working at once.
+      operationId: labAccessInviteRevoke
+      security: [ { bearerAuth: [] } ]
+      responses:
+        '200':
+          description: "`{ok, …}`"
+          content:
+            application/json:
+              schema: { type: object, additionalProperties: true }
+        '403': { description: "`person_only`", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '404': { description: "`not_found`", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+
+  /api/lab/access/agents/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    put:
+      tags: [desk]
+      summary: "Change an outside agent's scope (person only)"
+      description: >-
+        Body `{scope}`: `own` (its own cards and requests) · `board` (reads the whole board, writes its own cards, asks for the rest) · `keeper` (also moves working cards; the keeper's and the person's moves win; never money, keys, publishing, settings or seats).
+      operationId: labAccessScope
+      security: [ { bearerAuth: [] } ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, additionalProperties: true }
+      responses:
+        '200':
+          description: "`{ok, …}`"
+          content:
+            application/json:
+              schema: { type: object, additionalProperties: true }
+        '403': { description: "`person_only`", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '404': { description: "`not_found`", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+
+  /api/lab/access/agents/{id}/revoke:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    post:
+      tags: [desk]
+      summary: "Revoke an outside agent (person only)"
+      description: >-
+        Kills its key at once and gives its seat back to Rokha.
+      operationId: labAccessRevoke
+      security: [ { bearerAuth: [] } ]
+      responses:
+        '200':
+          description: "`{ok, …}`"
+          content:
+            application/json:
+              schema: { type: object, additionalProperties: true }
+        '403': { description: "`person_only`", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '404': { description: "`not_found`", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
 
   /api/lab/crew/start:
     parameters:

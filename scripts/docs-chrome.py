@@ -26,6 +26,7 @@ GH = "https://github.com/rokha-ai/rokha-sdk/blob/main"
 NAV = [
     ("Docs", [
         ("index.html", "Overview"),
+        ("concepts.html", "Concepts"),
         ("install.html", "Connect your agent"),
         ("terminal.html", "Terminal and extensions"),
         ("build.html", "Build and run"),
@@ -126,6 +127,7 @@ FOOT = f"""
 <footer class="foot">
   <div class="foot-in">
     <div><h4>Docs</h4><ul>
+      <li><a href="./concepts.html">Concepts</a></li>
       <li><a href="./install.html">Connect your agent</a></li>
       <li><a href="./build.html">Build and run</a></li>
       <li><a href="./pages.html">Pages</a></li>
