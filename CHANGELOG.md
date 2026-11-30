@@ -6,6 +6,17 @@ face of Rokha; the wire contract it depends on is
 `schemas/openapi.yaml`, served live at `/api/schema`.
 
 
+## 2026-11-29 — conversations on the Desk
+
+### Added
+
+- **`PUT /api/lab/board {sources}`** (and `board_settings {sources}` over MCP): where X DMs, email and Telegram chats land on the Desk, one card per conversation: cards (every · unanswered · off), project, lane, the seat that owns it, how long it holds, reopen on a new message, close after quiet hours, when it goes to Needs you. `GET /api/lab/board` carries `sources`.
+- **`POST /api/lab/x/act {x_user_id, instruction}`** (MCP `x_act`): ask Rokha to answer a DM by the sender's numeric id, as a DM card knows it.
+
+### Changed
+
+- **Server side (no SDK change):** `POST /api/lab/items` answers `409 duplicate_card` (was 503; 503 now means only that the store failed); `GET /api/lab/crew/dispatches` is scoped by project (`?project=` or `x-rokha-project`), an agent key to its own seat's project.
+
 ## 2026-11-29 — the first calls work, and the words are written down
 
 ### Changed

@@ -6459,7 +6459,7 @@ paths:
       tags: [desk]
       summary: "Your Lab board — columns, cards, objectives and the working agreement"
       description: >-
-        Columns: inbox · researching · needs_code · building · testing · content · selling · done. Rokha or the loop's lead moves any card to any column with a reason, needs_code and selling included, and closes a card into done when nothing on it waits on the person; a pinned card, a card in needs_you and another hand's claim stay the person's; every other agent hand moves only its own cards; a card an agent closed comes back out with a note (see `POST /api/lab/items/{id}/{verb}`). Carries `code_handoff`, `github_connected` and `agreement`.
+        Columns: inbox · researching · needs_code · building · testing · content · selling · done. Rokha or the loop's lead moves any card to any column with a reason, needs_code and selling included, and closes a card into done when nothing on it waits on the person; a pinned card, a card in needs_you and another hand's claim stay the person's; every other agent hand moves only its own cards; a card an agent closed comes back out with a note (see `POST /api/lab/items/{id}/{verb}`). Carries `code_handoff`, `github_connected`, `agreement` and `sources` (`{sources: [{id, label, what, cards, project, lane, seat, hold, reopen, quiet_close_hours, ask_person}], options}`: where each interface's conversations land).
       operationId: labBoard
       security: [ { bearerAuth: [] } ]
       responses:
@@ -6473,7 +6473,7 @@ paths:
       tags: [desk]
       summary: "Change the board's settings (keeper, cadence, agents, code handoff)"
       description: >-
-        Takes any of `keeper_on`, `keeper_cadence`, `keeper_lead` (who runs the Automated loop: empty or `rokha` = Rokha, else one of your agent handles), `keeper_agents`, `code_handoff` (`{mode, repo?, labels?, claimers?}`), `outside` (an `OutsidePolicy` patch: what outside agents may see and ask, at most; a bad value is `400 bad_outside`).
+        Takes any of `keeper_on`, `keeper_cadence`, `keeper_lead` (who runs the Automated loop: empty or `rokha` = Rokha, else one of your agent handles), `keeper_agents`, `code_handoff` (`{mode, repo?, labels?, claimers?}`), `outside` (an `OutsidePolicy` patch: what outside agents may see and ask, at most; a bad value is `400 bad_outside`). `sources` (owner-wide, whichever project is shown): `{x_dm | email | telegram: {cards: every|unanswered|off, project: id|null, lane: inbox|needs_you|researching|building|testing|content|selling, seat: a Crew seat position|null, hold: until_done|until_answered, reopen: bool, quiet_close_hours: 0-720, ask_person: needs|always|never}}`; only the fields sent change; a bad one is `400` (`unknown_source`, `bad_value`, `bad_project`, `bad_seat`).
       operationId: labBoardUpdate
       security: [ { bearerAuth: [] } ]
       requestBody:
@@ -8630,7 +8630,7 @@ paths:
       tags: [desk]
       summary: "Act on one X DM or post (per project)"
       description: >-
-        Either `handle` + `instruction`: name an X account and give context; Rokha finds that account's DM with her,
+        Either `handle` (or `x_user_id`, the sender's numeric id from a DM card) + `instruction`: name an X account and give context; Rokha finds that account's DM with her,
         reads it and sends the next message with that context, whatever its age (`queued: true`; nothing is sent when
         they never messaged her). Or `target`: a DM conversation id (from `/api/lab/x/recent`) or a post URL or id.
         `text` sends now: into a DM she already holds, or as a reply under the post from the project's account. `instruction` files
@@ -8646,6 +8646,7 @@ paths:
               type: object
               properties:
                 handle: { type: string, maxLength: 100, description: "an X account name, `@name` or its x.com link; use with `instruction`" }
+                x_user_id: { type: string, pattern: '^[0-9]{1,25}$', description: "the sender's numeric X user id (a DM card's contact), instead of `handle`; use with `instruction`" }
                 target: { type: string, maxLength: 300 }
                 text: { type: string, maxLength: 600 }
                 instruction: { type: string, maxLength: 1000 }
