@@ -1,13 +1,16 @@
-from rokha.client import RokhaClient, RokhaError, SchemaCompatReport
+from rokha.client import RokhaClient, RokhaError, SchemaCompatReport, tool_json
 from rokha.types import (
     BudgetRefusal,
     ChatRequest,
     ChatResponse,
+    CurrentSession,
     Harness,
     HarnessCreateRequest,
     MCPToolInfo,
     MarketplaceListing,
     PageStyle,
+    RokhaAskResult,
+    RokhaConversation,
     RunLadder,
     RunPack,
     RunStep,
@@ -22,6 +25,10 @@ __all__ = [
     "RokhaClient",
     "RokhaError",
     "SchemaCompatReport",
+    "tool_json",
+    "CurrentSession",
+    "RokhaAskResult",
+    "RokhaConversation",
     "BudgetRefusal",
     "ChatRequest",
     "ChatResponse",
