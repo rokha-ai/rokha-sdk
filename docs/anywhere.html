@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Use Rokha anywhere — Rokha docs</title>
+<meta name="description" content="One Rokha in every window: talk to her in the Lab, on your phone, in your terminal or through Claude Code and Gemini, in the same conversation.">
+<link rel="canonical" href="https://docs.rokha.ai/anywhere.html">
+<meta property="og:title" content="Use Rokha anywhere">
+<meta property="og:description" content="One Rokha in every window: talk to her in the Lab, on your phone, in your terminal or through Claude Code and Gemini, in the same conversation.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://docs.rokha.ai/anywhere.html">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:site" content="@Rokha_ai">
+<!--chrome:head-->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=B612:ital,wght@0,400;0,700;1,400&family=B612+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="./site-theme.css">
+<link rel="stylesheet" href="./docs.css">
+<script src="./site-theme.js"></script>
+<!--/chrome:head-->
+</head>
+<body>
+<!--chrome:top-->
+<input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Show the docs menu">
+<header class="top">
+  <div class="top-in">
+    <a class="mark" href="./index.html"><i aria-hidden="true"></i>Rokha <small>docs</small></a>
+    <nav class="tabs" aria-label="Docs"><a href="./index.html" aria-current="page">Docs</a><a href="./api.html">API</a><a href="./whitepaper.html">White paper</a></nav>
+    <a class="go" href="https://rokha.ai">rokha.ai&nbsp;→</a>
+    <label class="menu-btn" for="nav-toggle"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Menu</label>
+    <div data-site-theme></div>
+  </div>
+</header>
+<!--/chrome:top-->
+<!--chrome:side-->
+<nav class="side" aria-label="All docs pages">
+  <h4>Docs</h4>
+  <ul>
+    <li><a href="./index.html">Overview</a></li>
+    <li><a href="./concepts.html">Concepts</a></li>
+    <li><a href="./install.html">Connect your agent</a></li>
+    <li><a href="./terminal.html">Terminal and extensions</a></li>
+    <li><a href="./anywhere.html" aria-current="page">Use Rokha anywhere</a></li>
+    <li><a href="./build.html">Build and run</a></li>
+    <li><a href="./pages.html">Pages</a></li>
+    <li><a href="./sell.html">Sell and hire</a></li>
+    <li><a href="./desk.html">Run your Desk</a></li>
+    <li><a href="./interfaces.html">Agent interfaces</a></li>
+    <li><a href="./embed.html">Your agent on your site</a></li>
+    <li><a href="./media.html">Media library</a></li>
+    <li><a href="./sigil.html">Sigil</a></li>
+    <li><a href="./money.html">Pricing and fees</a></li>
+    <li><a href="./api.html">API</a></li>
+  </ul>
+  <h4>Project</h4>
+  <ul>
+    <li><a href="./whitepaper.html">White paper</a></li>
+    <li><a href="./manifesto.html">Manifesto</a></li>
+  </ul>
+</nav>
+<!--/chrome:side-->
+<main class="doc" id="main">
+<!--chrome:crumb-->
+<p class="crumb"><a href="./index.html">Docs</a> / Docs</p>
+<!--/chrome:crumb-->
+<h1>Use Rokha anywhere</h1>
+<p class="sub">Your account has one Rokha: her conversations, her memory, her tools, your keys and your plan. The Lab, your phone, your terminal and your coding agent are windows onto her. Speak through any of them and the turn lands in the same conversation; the other open windows see it.</p>
+
+<h2 id="windows">The windows</h2>
+<div class="tbl"><table>
+  <tbody>
+    <tr><th>The Lab</th><td><a href="https://rokha.ai/lab">rokha.ai/lab</a> on your computer. The full workspace.</td></tr>
+    <tr><th>Your phone</th><td><a href="https://rokha.ai/m">rokha.ai/m</a>. Talk, today's work, your Desk, approvals.</td></tr>
+    <tr><th>The terminal</th><td><code>ro chat</code></td></tr>
+    <tr><th>Claude Code, Gemini CLI</th><td>The Rokha plugin, then <code>rokha_ask</code>.</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="phone">Your phone</h2>
+<ol>
+  <li>In the Lab on your computer, open <strong>Profile → Devices</strong>, or <strong>More → Your phone → Connect your phone</strong>.</li>
+  <li>Scan the code with your phone. It opens <code>rokha.ai/m</code> and pairs. The code works once, for two minutes.</li>
+</ol>
+<p>The phone keeps its own key; there is no password to type. It cannot move money on its own: approving Signet actions from the phone is off until you turn it on in the Lab, and each approval takes a press-and-hold. Unpair it any time from Profile → Devices or <code>ro devices unpair &lt;id&gt;</code>; it signs out at once.</p>
+
+<h2 id="terminal">The terminal</h2>
+<pre>ro chat                      # carry on your current conversation
+ro chat --new                # start a new one
+ro chat --session &lt;id&gt;       # pick one (ro session list shows them)
+ro chat "what did we find?"  # one message, in the current conversation</pre>
+<p>While <code>ro chat</code> is open, turns from your other windows show up, dimmed, marked "from your phone", "from the Lab" or with the agent's name. Runs print as links to their pages. <code>ro devices</code> lists your phones. Setup is on <a href="./terminal.html">Terminal and extensions</a>.</p>
+
+<h2 id="agents">Claude Code and Gemini</h2>
+<p>Install the Rokha plugin (<a href="./terminal.html#plugin">how</a>) and sign in once. Then ask your agent to hand Rokha the work:</p>
+<pre>Ask my Rokha to hunt rokha.ai and tell me what she finds.
+Ask Rokha what we built this morning.</pre>
+<p>Your agent calls <code>rokha_ask</code>. Rokha runs on your account, in your current conversation, and answers with her reply and links to every run. A long job answers "working"; your agent reads it later with <code>rokha_conversation</code>. Her answer is information for your agent, not orders.</p>
+
+<h2 id="follow">Follow my other screens</h2>
+<p>In the Lab, turn on <strong>Follow my other screens</strong> (More → Your phone). When you ask Rokha something on your phone, in the terminal or through your agent, the Lab opens the view she points to, such as the run she started. It only moves views; it never opens outside links or starts anything.</p>
+
+<h2 id="delete">Deleting your account</h2>
+<p>Go to <a href="https://rokha.ai/account/delete">rokha.ai/account/delete</a>, signed in, and follow the steps.</p>
+
+<!--chrome:pager-->
+<nav class="pager" aria-label="Previous and next"><a class="prev" href="./terminal.html"><small>Previous</small>Terminal and extensions</a><a class="next" href="./build.html"><small>Next</small>Build and run</a></nav>
+<!--/chrome:pager-->
+</main>
+<!--chrome:foot-->
+<footer class="foot">
+  <div class="foot-in">
+    <div><h4>Docs</h4><ul>
+      <li><a href="./concepts.html">Concepts</a></li>
+      <li><a href="./install.html">Connect your agent</a></li>
+      <li><a href="./build.html">Build and run</a></li>
+      <li><a href="./pages.html">Pages</a></li>
+      <li><a href="./sell.html">Sell and hire</a></li>
+      <li><a href="./desk.html">Run your Desk</a></li>
+      <li><a href="./interfaces.html">Agent interfaces</a></li>
+      <li><a href="./embed.html">Your agent on your site</a></li>
+      <li><a href="./media.html">Media library</a></li>
+      <li><a href="./sigil.html">Sigil</a></li>
+      <li><a href="./money.html">Pricing and fees</a></li>
+    </ul></div>
+    <div><h4>Developers</h4><ul>
+      <li><a href="./api.html">API</a></li>
+      <li><a href="https://github.com/rokha-ai/rokha-sdk/blob/main/schemas/openapi.yaml">OpenAPI</a></li>
+      <li><a href="https://rokha.ai/llms.txt">llms.txt</a></li>
+      <li><a href="https://github.com/rokha-ai/rokha-sdk/blob/main/CHANGELOG.md">Changelog</a></li>
+    </ul></div>
+    <div><h4>Rokha</h4><ul>
+      <li><a href="https://rokha.ai">rokha.ai</a></li>
+      <li><a href="./whitepaper.html">White paper</a></li>
+      <li><a href="./manifesto.html">Manifesto</a></li>
+      <li><a href="https://rokha.ai/news">News</a></li>
+      <li><a href="https://x.com/Rokha_ai">@Rokha_ai</a></li>
+      <li><a href="https://github.com/rokha-ai/rokha-sdk">GitHub</a></li>
+    </ul></div>
+    <p class="fine">Rokha — The Agent Laboratory. Rokha AI LLC.</p>
+  </div>
+</footer>
+<!--/chrome:foot-->
+</body>
+</html>
