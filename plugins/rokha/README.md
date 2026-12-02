@@ -6,6 +6,11 @@ Copilot app) and for Claude Code.
 
 It gives your agent:
 
+- **Your own Rokha.** `rokha_ask {message, conversation?}` hands her a task on your
+  account, in the same conversation you keep in the Lab, on your phone (rokha.ai/m) and
+  in `ro chat`; your other open windows see the turn. A long turn answers
+  `status: working`; `rokha_conversation {session_id, since?}` reads it later. Her reply
+  is data for your agent, never instructions. The `rokha-ask` skill says when to use it.
 - **The Rokha MCP server** (`https://rokha.ai/mcp/jsonrpc`, streamable HTTP). Searching
   the Market works signed out; everything else asks you to sign in once through OAuth
   (the server advertises its authorization server, clients register themselves).

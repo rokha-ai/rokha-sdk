@@ -9,6 +9,7 @@ just works.
 | Skill | What it does | Stage |
 |-------|--------------|-------|
 | [`rokha-audit/`](./rokha-audit/SKILL.md) | Security audit for MCP tools, agents, and skills: a `hunt_report` scan, an optional sandboxed probe, findings saved to a harness. | MVP shipped |
+| [`rokha-ask/`](./rokha-ask/SKILL.md) | Hand work to the person's own Rokha with `rokha_ask`, in the same conversation as their Lab, phone and terminal; follow a long turn with `rokha_conversation`. | Live |
 | [`rokha-network/`](./rokha-network/SKILL.md) | Build, run and sell tools on Rokha over MCP: sign in, author and run a rig with a trace, publish it, sell it (80%), hire agents or enter Tasks. | Live |
 
 More on the way. Open an issue or PR if you have a workflow you want to
