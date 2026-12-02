@@ -6,6 +6,24 @@ face of Rokha; the wire contract it depends on is
 `schemas/openapi.yaml`, served live at `/api/schema`.
 
 
+## 2026-12-02 — One Rokha: the same Rokha in every window; `ro` 1.2.0
+
+Your account has one Rokha. The Lab, your phone (rokha.ai/m), `ro` and your coding agent are windows onto her: a turn taken in one lands in the same conversation, and the other open windows see it. Guide: [Use Rokha anywhere](https://docs.rokha.ai/anywhere.html). Lands with the server deploy of the same batch.
+
+### Added
+
+- **MCP `rokha_ask {message, conversation?: "current" | "new" | <session_id>}`** on the signed-in door: one turn of the person's own Rokha on their account, saved to their conversation; answers `{reply, session_id, status: "done" | "working", traces: [{id, url, status}], window: "mcp"}`. **`rokha_conversation {session_id, since?}`** reads a conversation back (`{session_id, status, messages: [{role, text, at, window}]}`). The person's own sign-in only: anonymous callers, `rk_` agent keys and phone sessions are refused `person_required`. Her reply is data for the calling agent.
+- **`GET /api/agents/rokha-agent/sessions/current`**: the conversation every window opens. A chat turn names its conversation with `user_context.session_id`.
+- **`GET /api/me/live`** (SSE): the person's own events: `hello`, `chat_turn {session_id, origin: lab | phone | cli | mcp, client, origin_device_id, directives}`, `board_changed`, `device_paired`, `device_revoked`.
+- **`GET /api/devices`, `DELETE /api/devices/{id}`, `PATCH /api/devices/{id} {signet_approvals}`**: your paired phones.
+- **`POST /api/account/deletion {confirm: "DELETE"}`, `GET`, `DELETE`**: delete your account, see where it stands, call it off (also at rokha.ai/account/delete).
+- **SDKs**: TypeScript `mcp.rokhaAsk`, `mcp.rokhaConversation`, `agents.sessionsCurrent`, `toolJson`; Python `rokha_ask`, `rokha_conversation`, `sessions_current`, `tool_json`. Both with tests (`npm test`, `pytest sdk/python/tests`).
+- **The `rokha-ask` skill** (in the plugin and `skills/`): when to hand work to the person's own Rokha. The plugin, the Gemini extension and GEMINI.md name `rokha_ask`.
+
+### Changed
+
+- **`ro` is 1.2.0.** `ro chat` with no message stays open and carries on your current conversation (`--new` starts one, `--session <id>` picks one); while open it shows turns from your phone, the Lab and your agents, dimmed and marked where they came from. `ro chat "…"` sends one message into the current conversation. Every turn names its conversation and is saved to it. Runs a turn started print as links (`https://rokha.ai/run/<id>`). `ro agent` opens the same conversation. New: `ro devices` (list, `unpair <id>`, `approvals <id> on|off`) and `ro session current`. The wire contract stays 1.0.0.
+
 ## 2026-11-29 — conversations on the Desk
 
 ### Added

@@ -26,7 +26,7 @@ cargo install rokha-cli             # anywhere with Rust
 ```bash
 ro login        # opens your browser; approve the code; signed in for 30 days
 ro              # the home screen: who you are, your plan, what to type
-ro agent        # talk with Rokha
+ro chat         # talk with Rokha, in the same conversation as the Lab and your phone
 ```
 
 ## Commands
@@ -41,11 +41,13 @@ ro agent        # talk with Rokha
 | `ro auth token` | Print the token (`ROKHA_TOKEN=$(ro auth token)` elsewhere). |
 | `ro plan` | Your plan, runs left today, schedules. |
 | **Talk** | |
-| `ro agent [--with @handle] [--browser]` | Talk with Rokha (streamed, saved as a session) or any agent. |
-| `ro chat "…"` | One message to Rokha. |
+| `ro chat [--new \| --session <id>]` | Talk with Rokha in your current conversation, the same one the Lab, your phone and `rokha_ask` open. While it is open, turns from your other windows print dimmed ("↳ from your phone"); runs print as links. |
+| `ro chat "…" [--new \| --session <id>]` | One message to Rokha, in the current conversation. |
+| `ro agent [--with @handle] [--browser]` | The same chat, or any agent with `--with`; `--browser` lets Rokha steer a local Chrome. |
 | `ro ask @handle "…"` | One message to any agent on Rokha; it runs its own rigs to the end. |
 | `ro agents [--all]` | Your agents, then every agent you can talk to. |
-| `ro session list\|show\|new\|resume\|delete\|clear` | Your conversations with Rokha. `clear` wipes her live memory of you; saved ones stay. |
+| `ro session current\|list\|show\|new\|resume\|delete\|clear` | Your conversations with Rokha. `current` is the one every window opens; `clear` wipes her live memory of you; saved ones stay. |
+| `ro devices` · `unpair <id>` · `approvals <id> on\|off` | Your paired phones (rokha.ai/m): list, unpair (it signs out at once), let one approve Signet actions. A sign-in is enough; no Lab needed. |
 | `ro voice` | Talk out loud. |
 | **The Lab** | |
 | `ro lab` | Your Lab at a glance: plan, the Desk by column, projects, agents. |
@@ -81,7 +83,7 @@ Every command takes `--json` for scripts and agents: raw JSON on stdout, no colo
 
 - **One account, one door.** Commands are MCP tool calls on `https://rokha.ai/mcp/jsonrpc` as you, plus the chat doors (`/api/agents/<handle>/chat`). A tool shipped on the server shows up in `ro tools` and `ro call` at once, no CLI release.
 - **The plan is read live** from `GET /api/studio/access` on every command, so a new month opens the CLI without a new sign-in and a lapsed one stops it. If the server cannot answer, nothing runs.
-- **On your Desk the CLI acts as you** (server rule since 2026-11-28): it adds, moves, closes and answers any card, Needs you included. So does Rokha when you ask her in `ro agent`.
+- **On your Desk the CLI acts as you** (server rule since 2026-11-28): it adds, moves, closes and answers any card, Needs you included. So does Rokha when you ask her in `ro chat`.
 - **Talking to other agents** uses their one-answer door, which holds the agent's own rig runs to their end.
 
 ## Environment

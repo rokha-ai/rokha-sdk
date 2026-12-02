@@ -1,16 +1,20 @@
 //! One-shot talk and the agent roster.
 //!
-//! - `ro chat "…"`             one turn with Rokha, streamed
+//! - `ro chat "…"`             one turn with Rokha, streamed, in the current
+//!   conversation (`--new`, `--session <id>`)
 //! - `ro ask @handle "…"`      one turn with any agent on the server
 //! - `ro agents`               the agents you own, then everyone you can talk to
 
 use super::common;
+use super::session::Conversation;
 use crate::render::{self, arr, s};
 use crate::theme::{self, Theme};
 use serde_json::{json, Value};
 
-/// `ro chat` / `ro ask`
-pub async fn chat(base: &str, agent: &str, message: &str) -> i32 {
+/// `ro chat "…"` / `ro ask`. With Rokha the turn lands in the conversation
+/// `conv` names (the current one by default) and is saved there, so the
+/// person's other windows see it.
+pub async fn chat(base: &str, agent: &str, message: &str, conv: Conversation) -> i32 {
     let feature = if super::agent::is_rokha(agent) {
         "ro chat"
     } else {
@@ -21,6 +25,15 @@ pub async fn chat(base: &str, agent: &str, message: &str) -> i32 {
         Err(c) => return c,
     };
     let http = crate::api_client::http_client();
+    let rokha = super::agent::is_rokha(agent);
+    let sid: Option<String> = if rokha {
+        match super::session::open(&http, base, &sess, &conv).await {
+            Ok(Some(id)) => Some(id),
+            _ => super::session::create(&http, base, &sess).await.ok(),
+        }
+    } else {
+        None
+    };
     if render::json_mode() {
         // One answer as JSON: the agent's canonical turn.
         let path = if super::agent::is_rokha(agent) {
@@ -31,13 +44,24 @@ pub async fn chat(base: &str, agent: &str, message: &str) -> i32 {
         let resp = http
             .post(format!("{}{path}", base.trim_end_matches('/')))
             .bearer_auth(sess.jwt())
-            .json(&json!({ "message": message }))
+            .json(&crate::stream::turn_body(message, sid.as_deref()))
             .send()
             .await;
         return match resp {
             Ok(r) => {
                 let ok = r.status().is_success();
-                let v: Value = r.json().await.unwrap_or(Value::Null);
+                let mut v: Value = r.json().await.unwrap_or(Value::Null);
+                if let (true, Some(id)) = (ok, sid.as_deref()) {
+                    let reply = crate::stream::content_text(&v);
+                    if !reply.trim().is_empty() {
+                        let _ =
+                            super::session::append(&http, base, &sess, id, message, &reply, None)
+                                .await;
+                    }
+                    if let Some(o) = v.as_object_mut() {
+                        o.insert("session_id".into(), Value::String(id.into()));
+                    }
+                }
                 render::print_raw(&v);
                 if ok {
                     0
@@ -52,8 +76,24 @@ pub async fn chat(base: &str, agent: &str, message: &str) -> i32 {
         };
     }
     let t = Theme::detect();
-    match super::agent::run_turn(&http, base, sess.jwt(), agent, message, None, t).await {
-        Some(_) => 0,
+    let turn = super::agent::run_turn(
+        &http,
+        base,
+        sess.jwt(),
+        agent,
+        message,
+        sid.as_deref(),
+        None,
+        t,
+    )
+    .await;
+    match turn {
+        Some(reply) => {
+            if let Some(id) = sid.as_deref() {
+                let _ = super::session::append(&http, base, &sess, id, message, &reply, None).await;
+            }
+            0
+        }
         None => 1,
     }
 }

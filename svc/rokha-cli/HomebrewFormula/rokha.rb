@@ -18,7 +18,7 @@
 class Rokha < Formula
   desc "Rokha CLI — picks and shovels for the agentic economy"
   homepage "https://rokha.ai"
-  version "1.1.0"
+  version "1.2.0"
   license "MIT"
 
   on_macos do

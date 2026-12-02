@@ -6,9 +6,18 @@
 //! `/with` switches mid-session. Slash commands reach the Lab without leaving
 //! the conversation. Conversations with Rokha are saved as sessions, so they
 //! show in your history on the site too.
+//!
+//! One Rokha, every window: `ro chat` (and `ro agent`) open the account's
+//! current conversation, the same one the Lab and the phone open, and every
+//! turn names it (`user_context.session_id`). While the chat is open it
+//! listens on `/api/me/live`, so a turn taken on the phone, in the Lab or by
+//! an outside agent prints here, dimmed, with where it came from. Runs a turn
+//! started print as links to their pages.
 
+use super::session::Conversation;
 use crate::api_client::RokhaClient;
 use crate::gate::Session;
+use crate::live::LiveEvent;
 use crate::stream::{self, ChatEvent};
 use crate::theme::{self, Theme};
 use std::cell::{Cell, RefCell};
@@ -30,11 +39,17 @@ pub fn display_name(agent: &str) -> String {
     }
 }
 
-pub async fn repl(client: &RokhaClient, use_browser: bool, with: Option<String>) -> i32 {
+pub async fn repl(
+    client: &RokhaClient,
+    use_browser: bool,
+    with: Option<String>,
+    conv: Conversation,
+    feature: &str,
+) -> i32 {
     let base = client.base_url().to_string();
     let mut agent = with.unwrap_or_else(|| "rokha".into());
     let t = Theme::detect();
-    let sess = match crate::gate::require_lab(&base, "ro agent").await {
+    let sess = match crate::gate::require_lab(&base, feature).await {
         Ok(s) => s,
         Err(code) => return code,
     };
@@ -61,14 +76,34 @@ pub async fn repl(client: &RokhaClient, use_browser: bool, with: Option<String>)
 
     println!("{}", super::home::account_card(&t, &sess));
     println!();
+
+    // One Rokha, every window: open the conversation the person's other
+    // windows share (best effort; a failure starts a new one on the first turn).
+    let mut chat = Thread::default();
+    match super::session::open(&http, &base, &sess, &conv).await {
+        Ok(Some(id)) => {
+            chat.known = recap(&http, &base, &sess, &id, conv != Conversation::New, &t).await;
+            chat.id = Some(id);
+        }
+        Ok(None) => {}
+        Err(e) => eprintln!(
+            "  {}",
+            t.dim(&format!(
+                "could not open the conversation ({e}); starting a new one"
+            ))
+        ),
+    }
+
     println!(
         "  {}",
         t.faint("Talk, or type /help. /with @handle talks to another agent · /exit leaves")
     );
     println!();
 
-    // Rokha's conversations are saved as sessions (best effort, never blocks chat).
-    let mut saved: Option<String> = None;
+    // Turns from the person's other windows (phone, Lab, outside agents).
+    let mut live = crate::live::spawn(&base, sess.jwt());
+    let mut live_on = true;
+    let mut my_device: Option<String> = None;
 
     let mut lines = BufReader::new(tokio::io::stdin()).lines();
     loop {
@@ -80,7 +115,21 @@ pub async fn repl(client: &RokhaClient, use_browser: bool, with: Option<String>)
         print!("{who}{}", t.prompt());
         let _ = std::io::stdout().flush();
 
-        let line = match lines.next_line().await {
+        let line = loop {
+            tokio::select! {
+                l = lines.next_line() => break l,
+                evt = live.recv(), if live_on => match evt {
+                    Some(evt) => {
+                        if on_live(evt, &mut chat, &mut my_device, &http, &base, &sess, &t).await {
+                            print!("{who}{}", t.prompt());
+                            let _ = std::io::stdout().flush();
+                        }
+                    }
+                    None => live_on = false,
+                },
+            }
+        };
+        let line = match line {
             Ok(Some(l)) => l,
             Ok(None) => break,
             Err(e) => {
@@ -93,26 +142,170 @@ pub async fn repl(client: &RokhaClient, use_browser: bool, with: Option<String>)
             continue;
         }
         if let Some(cmd) = msg.strip_prefix('/') {
-            match slash(cmd, &base, &sess, &http, &mut agent, &mut saved, &t).await {
+            match slash(cmd, &base, &sess, &http, &mut agent, &mut chat, &t).await {
                 Flow::Exit => break,
                 Flow::Next => continue,
             }
         }
-        let turn = run_turn(&http, &base, sess.jwt(), &agent, msg, browser.as_mut(), t).await;
-        if is_rokha(&agent) {
-            if let Some(reply) = turn {
-                if saved.is_none() {
-                    saved = super::session::create(&http, &base, &sess).await.ok();
-                }
-                if let Some(id) = &saved {
-                    let _ =
-                        super::session::append(&http, &base, &sess, id, msg, &reply, None).await;
-                }
+        let rokha = is_rokha(&agent);
+        if rokha && chat.id.is_none() {
+            chat.id = super::session::create(&http, &base, &sess).await.ok();
+            chat.known = 0;
+        }
+        let sid = if rokha { chat.id.clone() } else { None };
+        let turn = run_turn(
+            &http,
+            &base,
+            sess.jwt(),
+            &agent,
+            msg,
+            sid.as_deref(),
+            browser.as_mut(),
+            t,
+        )
+        .await;
+        if let (Some(reply), Some(id)) = (turn, sid) {
+            if super::session::append(&http, &base, &sess, &id, msg, &reply, None)
+                .await
+                .is_ok()
+            {
+                chat.known += 2;
             }
         }
     }
+    drop(live);
     println!("{}", t.dim("seeds away."));
     0
+}
+
+/// The conversation the chat has open, and how many of its saved messages
+/// are already on screen.
+#[derive(Default)]
+struct Thread {
+    id: Option<String>,
+    known: usize,
+}
+
+/// Print the last few messages of a resumed conversation. Returns how many
+/// messages it holds.
+async fn recap(
+    http: &reqwest::Client,
+    base: &str,
+    sess: &Session,
+    id: &str,
+    show: bool,
+    t: &Theme,
+) -> usize {
+    let msgs = match super::session::messages(http, base, sess, id).await {
+        Ok(m) => m,
+        Err(_) => return 0,
+    };
+    if show && !msgs.is_empty() {
+        println!(
+            "  {}",
+            t.faint(&format!(
+                "carrying on your conversation ({} messages) · ro chat --new starts another",
+                msgs.len()
+            ))
+        );
+        for m in msgs.iter().skip(msgs.len().saturating_sub(4)) {
+            let text = crate::live::clean(&m.text, 240, false);
+            let who = if m.from_person { "you" } else { "Rokha" };
+            println!("  {} {}", t.faint(&format!("{who:>5}")), t.dim(&text));
+        }
+        println!();
+    }
+    msgs.len()
+}
+
+/// Handle one live event. Returns true when it printed (so the prompt is
+/// drawn again).
+async fn on_live(
+    evt: LiveEvent,
+    chat: &mut Thread,
+    my_device: &mut Option<String>,
+    http: &reqwest::Client,
+    base: &str,
+    sess: &Session,
+    t: &Theme,
+) -> bool {
+    match evt {
+        LiveEvent::Hello { device_id } => {
+            *my_device = device_id;
+            false
+        }
+        LiveEvent::BoardChanged => false,
+        LiveEvent::ChatTurn {
+            session_id,
+            origin,
+            client,
+            origin_device_id,
+        } => {
+            if crate::live::is_own_turn(&origin, origin_device_id.as_deref(), my_device.as_deref())
+            {
+                return false;
+            }
+            let from = crate::live::origin_label(&origin, client.as_deref());
+            let open = chat.id.is_some() && session_id == chat.id;
+            if !open {
+                let hint = match &session_id {
+                    Some(id) => {
+                        format!(" · ro chat --session {}", crate::live::clean(id, 64, false))
+                    }
+                    None => String::new(),
+                };
+                println!();
+                println!(
+                    "  {}",
+                    t.faint(&format!(
+                        "· {from} spoke with Rokha in another conversation{hint}"
+                    ))
+                );
+                return true;
+            }
+            let id = chat.id.clone().unwrap_or_default();
+            let msgs = match super::session::messages(http, base, sess, &id).await {
+                Ok(m) => m,
+                Err(_) => return false,
+            };
+            // The turn is announced when it finishes and again once saved;
+            // only the saved messages past what is on screen print.
+            if msgs.len() <= chat.known {
+                chat.known = msgs.len();
+                return false;
+            }
+            println!();
+            println!("  {}", t.faint(&format!("↳ from {from}")));
+            for m in &msgs[chat.known..] {
+                let text = crate::live::clean(&m.text, 4000, true);
+                let who = if m.from_person { "you" } else { "Rokha" };
+                for (i, l) in text.lines().enumerate() {
+                    let tag = if i == 0 { who } else { "" };
+                    println!("  {} {}", t.faint(&format!("{tag:>5}")), t.dim(l));
+                }
+            }
+            chat.known = msgs.len();
+            true
+        }
+        LiveEvent::DevicePaired { label, .. } => {
+            let label = label
+                .map(|l| crate::live::clean(&l, 40, false))
+                .unwrap_or_else(|| "a phone".into());
+            println!();
+            println!(
+                "  {}",
+                t.faint(&format!(
+                    "· {label} was paired with your account · ro devices"
+                ))
+            );
+            true
+        }
+        LiveEvent::DeviceRevoked { .. } => {
+            println!();
+            println!("  {}", t.faint("· a phone was unpaired · ro devices"));
+            true
+        }
+    }
 }
 
 enum Flow {
@@ -126,7 +319,7 @@ async fn slash(
     sess: &Session,
     http: &reqwest::Client,
     agent: &mut String,
-    saved: &mut Option<String>,
+    chat: &mut Thread,
     t: &Theme,
 ) -> Flow {
     let mut parts = cmd.splitn(2, ' ');
@@ -163,8 +356,16 @@ async fn slash(
                 ),
                 Err(e) => println!("  {} {e}", t.warn()),
             }
-            *saved = None;
+            chat.id = None;
+            chat.known = 0;
         }
+        "session" => match &chat.id {
+            Some(id) => println!("  {} {}", t.dim("conversation"), t.faint(id)),
+            None => println!(
+                "  {}",
+                t.dim("no conversation yet: the next turn starts one")
+            ),
+        },
         "agents" => {
             super::agents::list(base, true).await;
         }
@@ -218,18 +419,21 @@ async fn slash(
 
 /// Stream one turn and render it live. Returns the reply text when the turn
 /// produced one.
+#[allow(clippy::too_many_arguments)]
 pub async fn run_turn(
     http: &reqwest::Client,
     base: &str,
     jwt: &str,
     agent: &str,
     message: &str,
+    session_id: Option<&str>,
     browser: Option<&mut crate::browser::Browser>,
     t: Theme,
 ) -> Option<String> {
     if !is_rokha(agent) {
         return one_shot_turn(http, base, jwt, agent, message, t).await;
     }
+    let final_json: RefCell<serde_json::Value> = RefCell::new(serde_json::Value::Null);
     let header_shown = Cell::new(false);
     let reply = RefCell::new(String::new());
     let directives: RefCell<Option<serde_json::Value>> = RefCell::new(None);
@@ -292,6 +496,7 @@ pub async fn run_turn(
             if let Some(d) = stream::ui_directives(&json) {
                 *directives.borrow_mut() = Some(d);
             }
+            *final_json.borrow_mut() = json;
         }
         ChatEvent::Error { message, status } => {
             stop_spin();
@@ -302,9 +507,10 @@ pub async fn run_turn(
         ChatEvent::Done => stop_spin(),
     };
 
-    let res = stream::stream_chat(http, base, Some(jwt), agent, message, render).await;
+    let res = stream::stream_chat(http, base, Some(jwt), agent, message, session_id, render).await;
     stop_spin();
     println!();
+    print_traces(base, &final_json.into_inner(), &reply.borrow(), t);
     println!();
 
     if let (Some(b), Some(dirs)) = (browser, directives.into_inner()) {
@@ -391,6 +597,7 @@ async fn one_shot_turn(
                 }
             }
             println!("{mark}  {}", t.text(&text));
+            print_traces(base, &v, &text, t);
             println!();
             if text.trim().is_empty() {
                 None
@@ -402,6 +609,17 @@ async fn one_shot_turn(
             eprintln!("{} {e}", t.warn());
             None
         }
+    }
+}
+
+/// Every run a turn started, as a link to its page.
+fn print_traces(base: &str, payload: &serde_json::Value, reply: &str, t: Theme) {
+    for id in stream::trace_ids(payload, reply) {
+        println!(
+            "   {} {}",
+            t.dim("↳ trace"),
+            t.ice(&stream::run_link(base, &id))
+        );
     }
 }
 
@@ -431,6 +649,7 @@ fn print_help(t: &Theme) {
             "talk to another agent (/rokha to come back)",
         ),
         ("/new", "fresh start: clear her live memory"),
+        ("/session", "the conversation this chat is in"),
         ("/agents", "agents you can talk to"),
         ("/lab · /board", "your Lab at a glance · the Desk"),
         ("/market <q>", "search the Market"),

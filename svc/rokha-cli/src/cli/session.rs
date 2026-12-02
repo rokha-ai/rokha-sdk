@@ -7,6 +7,7 @@
 //! - `ro session resume <id>`     carry an old conversation on
 //! - `ro session delete <id>`     remove one
 //! - `ro session clear`           wipe her live memory of you; saved ones stay
+//! - `ro session current`         the conversation every window opens
 //!
 //! Every door is owner-checked on the server against the verified token: the
 //! owner scope we send must equal the token's own, or the server refuses.
@@ -81,6 +82,101 @@ pub async fn append(
     .map(|_| ())
 }
 
+/// The account's current conversation: the one most recently touched in any
+/// window (the Lab, the phone, `ro`, an outside agent). `None` when there is
+/// none yet.
+pub async fn current(
+    http: &reqwest::Client,
+    base: &str,
+    sess: &Session,
+) -> Result<Option<String>, String> {
+    let v = send(
+        http.get(format!("{}/current", base_sessions(base)))
+            .bearer_auth(sess.jwt()),
+    )
+    .await?;
+    Ok(current_id(&v))
+}
+
+/// The id in a `sessions/current` answer, if any.
+pub fn current_id(v: &Value) -> Option<String> {
+    let id = s(v, &["data.session_id"]);
+    (!id.is_empty()).then_some(id)
+}
+
+/// One saved message: who said it and what.
+pub struct Message {
+    pub from_person: bool,
+    pub text: String,
+}
+
+/// The saved messages of one conversation, oldest first.
+pub async fn messages(
+    http: &reqwest::Client,
+    base: &str,
+    sess: &Session,
+    id: &str,
+) -> Result<Vec<Message>, String> {
+    let v = send(
+        http.get(format!("{}/{id}", base_sessions(base)))
+            .bearer_auth(sess.jwt())
+            .query(&[("wallet_address", sess.creds.owner_scope().as_str())]),
+    )
+    .await?;
+    Ok(parse_messages(&v))
+}
+
+pub fn parse_messages(v: &Value) -> Vec<Message> {
+    let data = v.get("data").unwrap_or(v);
+    arr(data, &["messages"])
+        .iter()
+        .map(|m| Message {
+            from_person: s(m, &["role", "message_type"]).contains("user"),
+            text: s(m, &["content", "text"]),
+        })
+        .collect()
+}
+
+/// Which conversation a chat opens.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Conversation {
+    /// The account's current one (the default in every window).
+    Current,
+    /// A fresh one; it becomes current.
+    New,
+    /// This one.
+    Id(String),
+}
+
+impl Conversation {
+    pub fn from_flags(new: bool, session: Option<String>) -> Self {
+        match (new, session) {
+            (_, Some(id)) if !id.trim().is_empty() => Conversation::Id(id.trim().to_string()),
+            (true, _) => Conversation::New,
+            _ => Conversation::Current,
+        }
+    }
+}
+
+/// Resolve the conversation to an id. `Current` with none yet answers `None`
+/// (the first turn starts one). `New` clears her live memory and starts one,
+/// the same fresh start as `ro session new`.
+pub async fn open(
+    http: &reqwest::Client,
+    base: &str,
+    sess: &Session,
+    conv: &Conversation,
+) -> Result<Option<String>, String> {
+    match conv {
+        Conversation::Id(id) => Ok(Some(id.clone())),
+        Conversation::Current => current(http, base, sess).await,
+        Conversation::New => {
+            clear_live(http, base, sess).await?;
+            create(http, base, sess).await.map(Some)
+        }
+    }
+}
+
 /// Wipe Rokha's live conversation memory for this account.
 pub async fn clear_live(http: &reqwest::Client, base: &str, sess: &Session) -> Result<i64, String> {
     let v = send(
@@ -98,6 +194,7 @@ pub async fn clear_live(http: &reqwest::Client, base: &str, sess: &Session) -> R
 }
 
 pub enum Action {
+    Current,
     List,
     Show(String),
     New,
@@ -116,6 +213,13 @@ pub async fn run(base: &str, action: Action) -> i32 {
     let t = Theme::detect();
     let spin = theme::Spinner::start("working");
     let result: Result<Value, String> = match &action {
+        Action::Current => {
+            send(
+                http.get(format!("{}/current", base_sessions(base)))
+                    .bearer_auth(sess.jwt()),
+            )
+            .await
+        }
         Action::List => {
             send(
                 http.get(base_sessions(base))
@@ -171,6 +275,23 @@ pub async fn run(base: &str, action: Action) -> i32 {
         return 0;
     }
     match action {
+        Action::Current => match current_id(&v) {
+            Some(id) => {
+                let title = s(&v, &["data.title"]);
+                println!(
+                    "{} {} {}",
+                    t.check(),
+                    t.text(if title.is_empty() {
+                        "(untitled)"
+                    } else {
+                        title.as_str()
+                    }),
+                    t.faint(&format!("{} · {}", when(&s(&v, &["data.updated_at"])), id))
+                );
+                println!("  {}", t.faint("ro chat carries it on, in any window"));
+            }
+            None => println!("  {}", t.dim("No conversation yet. Start one: ro chat")),
+        },
         Action::List => {
             let list = arr(&v, &["data"]);
             println!();
@@ -232,7 +353,7 @@ pub async fn run(base: &str, action: Action) -> i32 {
             t.faint(&s(&v, &["session_id"]))
         ),
         Action::Resume(id) => println!(
-            "{} resumed {} · carry on with: ro agent",
+            "{} resumed {} · carry on with: ro chat --session <id>",
             t.check(),
             t.faint(&id)
         ),
@@ -244,4 +365,48 @@ pub async fn run(base: &str, action: Action) -> i32 {
         ),
     }
     0
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn the_current_conversation_reads_or_is_none() {
+        assert_eq!(
+            current_id(&json!({"success": true, "data": {"session_id": "s1", "title": "t"}})),
+            Some("s1".into())
+        );
+        assert_eq!(
+            current_id(&json!({"success": true, "data": {"session_id": null}})),
+            None
+        );
+        assert_eq!(current_id(&json!({})), None);
+    }
+
+    #[test]
+    fn flags_pick_the_conversation() {
+        assert_eq!(Conversation::from_flags(false, None), Conversation::Current);
+        assert_eq!(Conversation::from_flags(true, None), Conversation::New);
+        assert_eq!(
+            Conversation::from_flags(true, Some(" s2 ".into())),
+            Conversation::Id("s2".into())
+        );
+        assert_eq!(
+            Conversation::from_flags(false, Some("".into())),
+            Conversation::Current
+        );
+    }
+
+    #[test]
+    fn saved_messages_parse_in_order() {
+        let m = parse_messages(&json!({"data": {"messages": [
+            {"role": "user", "content": "hunt rokha.ai"},
+            {"role": "assistant", "content": "Clean."}
+        ]}}));
+        assert_eq!(m.len(), 2);
+        assert!(m[0].from_person && !m[1].from_person);
+        assert_eq!(m[1].text, "Clean.");
+    }
 }

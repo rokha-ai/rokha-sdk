@@ -3,6 +3,7 @@ pub mod agents;
 pub mod auth;
 pub mod common;
 pub mod config_cmd;
+pub mod devices;
 pub mod home;
 pub mod lab;
 pub mod run;

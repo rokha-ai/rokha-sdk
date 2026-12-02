@@ -6,6 +6,7 @@ mod cli;
 mod config;
 mod credentials;
 mod gate;
+mod live;
 mod mcp;
 mod render;
 mod stream;
@@ -67,12 +68,27 @@ enum Commands {
         /// Also drive a local Chrome at rokha.ai that Rokha can steer
         #[arg(long)]
         browser: bool,
+        /// Start a new conversation instead of carrying on the current one
+        #[arg(long, conflicts_with = "session")]
+        new: bool,
+        /// Carry on this conversation
+        #[arg(long)]
+        session: Option<String>,
     },
-    /// One message to Rokha
+    /// Talk with Rokha in your current conversation, the same one as the Lab
+    /// and your phone. With no message it stays open and shows turns from
+    /// your other windows.
     #[command(display_order = 11)]
     Chat {
-        #[arg(required = true, num_args = 1..)]
+        /// One message (leave out to keep the chat open)
+        #[arg(num_args = 0..)]
         message: Vec<String>,
+        /// Start a new conversation (it becomes the current one)
+        #[arg(long, conflicts_with = "session")]
+        new: bool,
+        /// Carry on this conversation (ro session list shows them)
+        #[arg(long)]
+        session: Option<String>,
     },
     /// One message to any agent on Rokha: ro ask @handle "…"
     #[command(display_order = 12)]
@@ -93,6 +109,12 @@ enum Commands {
     Session {
         #[command(subcommand)]
         action: SessionAction,
+    },
+    /// Your paired phones: list, unpair, approvals on|off
+    #[command(display_order = 16)]
+    Devices {
+        #[command(subcommand)]
+        action: Option<DevicesAction>,
     },
     /// Talk to Rokha out loud
     #[command(display_order = 15)]
@@ -315,7 +337,23 @@ enum AuthAction {
 }
 
 #[derive(Subcommand)]
+enum DevicesAction {
+    /// Every phone paired with your account (the default)
+    List,
+    /// Unpair a phone: its sessions end at once
+    Unpair { id: String },
+    /// Let a phone approve Signet actions, or stop it: approvals <id> on|off
+    Approvals {
+        id: String,
+        #[arg(value_parser = ["on", "off"])]
+        state: String,
+    },
+}
+
+#[derive(Subcommand)]
 enum SessionAction {
+    /// The conversation every window opens (the most recent)
+    Current,
     /// Saved conversations, newest first
     List,
     /// Read one back
@@ -422,15 +460,48 @@ async fn main() {
         },
         Commands::Plan => cli::home::plan(base).await,
 
-        Commands::Agent { with, browser } => cli::agent::repl(&client, browser, with).await,
-        Commands::Chat { message } => cli::agents::chat(base, "rokha", &message.join(" ")).await,
-        Commands::Ask { handle, message } => {
-            cli::agents::chat(base, &handle, &message.join(" ")).await
+        Commands::Agent {
+            with,
+            browser,
+            new,
+            session,
+        } => {
+            let conv = cli::session::Conversation::from_flags(new, session);
+            cli::agent::repl(&client, browser, with, conv, "ro agent").await
         }
+        Commands::Chat {
+            message,
+            new,
+            session,
+        } => {
+            let conv = cli::session::Conversation::from_flags(new, session);
+            if message.is_empty() {
+                cli::agent::repl(&client, false, None, conv, "ro chat").await
+            } else {
+                cli::agents::chat(base, "rokha", &message.join(" "), conv).await
+            }
+        }
+        Commands::Ask { handle, message } => {
+            cli::agents::chat(
+                base,
+                &handle,
+                &message.join(" "),
+                cli::session::Conversation::Current,
+            )
+            .await
+        }
+        Commands::Devices { action } => match action.unwrap_or(DevicesAction::List) {
+            DevicesAction::List => cli::devices::list(base).await,
+            DevicesAction::Unpair { id } => cli::devices::unpair(base, &id).await,
+            DevicesAction::Approvals { id, state } => {
+                cli::devices::approvals(base, &id, state == "on").await
+            }
+        },
         Commands::Agents { all } => cli::agents::list(base, all).await,
         Commands::Session { action } => {
             use cli::session::Action;
             let a = match action {
+                SessionAction::Current => Action::Current,
                 SessionAction::List => Action::List,
                 SessionAction::Show { id } => Action::Show(id),
                 SessionAction::New => Action::New,
