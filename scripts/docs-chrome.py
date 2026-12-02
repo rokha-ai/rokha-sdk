@@ -29,6 +29,7 @@ NAV = [
         ("concepts.html", "Concepts"),
         ("install.html", "Connect your agent"),
         ("terminal.html", "Terminal and extensions"),
+        ("anywhere.html", "Use Rokha anywhere"),
         ("build.html", "Build and run"),
         ("pages.html", "Pages"),
         ("sell.html", "Sell and hire"),

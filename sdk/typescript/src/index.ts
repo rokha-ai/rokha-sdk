@@ -15,7 +15,7 @@ export type {
   AnthropicMessagesResponse,
 } from './llm.js';
 export { HarnessesClient } from './harnesses.js';
-export { MCPClient } from './mcp.js';
+export { MCPClient, toolJson } from './mcp.js';
 export { MarketplaceClient } from './marketplace.js';
 export { RigsClient } from './rigs.js';
 export type { TraceRecord, TraceFilters, RigRunRequest, RigRunAck, RigRunStep, RigRunView } from './rigs.js';
@@ -57,4 +57,10 @@ export type {
   SubscribeRequest,
   StudioAccess,
   LabStatus,
+  RokhaAskRequest,
+  RokhaAskResult,
+  RokhaTrace,
+  RokhaConversation,
+  RokhaConversationMessage,
+  CurrentSession,
 } from './types.js';

@@ -3,6 +3,7 @@ import type {
   AgentStatus,
   ChatRequest,
   ChatResponse,
+  CurrentSession,
   ModelInfo,
   Task,
   TaskCreateRequest,
@@ -32,6 +33,18 @@ export class AgentsClient {
 
   async rokhaAgentChat(request: ChatRequest): Promise<ChatResponse> {
     return this.chat('rokha-agent', request);
+  }
+
+  /**
+   * The conversation every window opens (the Lab, the phone, `ro chat`,
+   * `rokha_ask`): the caller's most recently updated one, or nulls. Send its id
+   * as `user_context.session_id` on a chat turn to keep the turn in it.
+   */
+  async sessionsCurrent(): Promise<CurrentSession> {
+    const res = await this.client.get<{ success: boolean; data: CurrentSession }>(
+      '/api/agents/rokha-agent/sessions/current',
+    );
+    return res.data ?? { session_id: null, title: null, updated_at: null };
   }
 
   async clearHistory(agent = 'rokha-agent'): Promise<void> {

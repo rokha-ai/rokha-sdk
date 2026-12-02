@@ -163,6 +163,7 @@ pub async fn convo(client: &RokhaClient, use_browser: bool) -> i32 {
             Some(&creds.jwt),
             "rokha",
             &transcript,
+            None,
             render,
         )
         .await;

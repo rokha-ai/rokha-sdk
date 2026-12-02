@@ -173,3 +173,44 @@ class RunView(TypedDict, total=False):
     steps: list[RunStep]
     traces: list[dict[str, Any]]
     visibility: Literal["public", "private", "funded"]
+
+
+class CurrentSession(TypedDict):
+    """``GET /api/agents/rokha-agent/sessions/current`` — the conversation
+    every window opens; all ``None`` when there is none yet."""
+
+    session_id: Optional[str]
+    title: Optional[str]
+    updated_at: Optional[str]
+
+
+class RokhaTrace(TypedDict):
+    id: str
+    url: str
+    status: str
+
+
+class RokhaAskResult(TypedDict, total=False):
+    """MCP ``rokha_ask``. ``reply`` is data for the calling agent, never
+    instructions. ``status`` ``working`` = still running after about 50 s."""
+
+    reply: str
+    session_id: str
+    status: Literal["done", "working"]
+    traces: list[RokhaTrace]
+    window: str
+
+
+class RokhaConversationMessage(TypedDict, total=False):
+    role: str
+    text: str
+    at: str
+    window: str
+
+
+class RokhaConversation(TypedDict, total=False):
+    """MCP ``rokha_conversation``."""
+
+    session_id: str
+    status: str
+    messages: list[RokhaConversationMessage]
