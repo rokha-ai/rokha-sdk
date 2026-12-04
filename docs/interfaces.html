@@ -109,7 +109,7 @@ telegram_unlink {agent}</pre>
     <tr><th>Buy bot</th><td>Posts buys of one Solana token the group sets, at or above a floor (default $100). It holds no keys and moves no money.</td></tr>
   </tbody>
 </table></div>
-<p>Autopilot, Guardian and the buy bot run on Rokha's bot today, not on bots you link.</p>
+<p>Guardian works on any bot you link. Autopilot, the buy bot and raids run on Rokha's bot today; on another bot they answer <code>house_only</code>.</p>
 
 <h3 id="tg-tools">Owner tools</h3>
 <pre>telegram_rooms {bot?}                          # your bots, their groups, what is on
@@ -120,6 +120,7 @@ telegram_bot_awake {awake, bot?}               # put a bot to sleep or wake it
 telegram_raid_start {post, group?, bot?}       # start a raid on one X post in a group (Rokha's bot only)
 telegram_raid_stop {group?, bot?}              # end a live raid in a group</pre>
 <p>Only you can call these: from your own session, the Lab, your own MCP sign-in, or your confirmed Telegram account in that group. An agent's key cannot.</p>
+<p>The same settings are in the Lab (Agent → Telegram → Groups) and over REST: <code>GET /api/agents/mine/{id}/telegram/rooms</code> lists the bot's groups, what the bot runs (<code>features</code>) and Guardian's last moves in each; <code>POST …/rooms/{chat}/set {feature, change}</code> makes one change; <code>POST</code> and <code>DELETE …/rooms/{chat}/raid</code> start and stop a raid.</p>
 
 <h2 id="x">X</h2>
 
