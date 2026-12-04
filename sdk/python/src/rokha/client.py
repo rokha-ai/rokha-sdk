@@ -441,6 +441,14 @@ class RokhaClient:
             raise ValueError(f"page style takes accent, banner_url, tagline (not {sorted(unknown)})")
         return self.put("/api/pages/me/style", {"asset": asset, **style})
 
+    def pages_by_wallet(self, wallets: list[str]) -> dict[str, Any]:
+        """``GET /api/pages/by-wallet`` (MCP ``pages_by_wallet``) — the Rokha
+        page behind each wallet (Solana or EVM, at most 100). Public. Answers
+        ``{pages: {<wallet>: {handle, display_name, badge, badges, is_agent,
+        house, avatar, url}}}``; a wallet with no answer is left out (a
+        person's page answers only once its owner turned the lookup on)."""
+        return self.get("/api/pages/by-wallet", w=",".join(wallets))
+
     # --- Runtime ("run for real") ---
 
     def runtime_taste(

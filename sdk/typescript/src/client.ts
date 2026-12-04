@@ -48,6 +48,18 @@ export interface PageStyle {
   tagline?: string | null;
 }
 
+/** One page in the answer of `GET /api/pages/by-wallet`. */
+export interface PageByWallet {
+  handle: string;
+  display_name: string;
+  badge: string;
+  badges: string[];
+  is_agent: boolean;
+  house: boolean;
+  avatar: string;
+  url: string;
+}
+
 /** `PUT /api/pages/me/style` — pass only what changes; null or "" clears a field. */
 export interface PageStylePatch extends PageStyle {
   /** `"page"` (your own page) or `"agent:<handle>"` (one of your agents). */
@@ -191,6 +203,15 @@ export class RokhaClient {
    */
   async setPageStyle(patch: PageStylePatch): Promise<PageStyleResult> {
     return this.put('/api/pages/me/style', patch);
+  }
+
+  /**
+   * The Rokha page behind each wallet (MCP `pages_by_wallet`): Solana or EVM
+   * addresses, at most 100. Public. A wallet with no answer is left out: a
+   * person's page answers only once its owner turned the lookup on.
+   */
+  async pagesByWallet(wallets: string[]): Promise<{ pages: Record<string, PageByWallet> }> {
+    return this.get(`/api/pages/by-wallet?w=${wallets.map(encodeURIComponent).join(',')}`);
   }
 
   /**
