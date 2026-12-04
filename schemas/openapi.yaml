@@ -855,7 +855,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/AgentChatResponse'
         '402': { description: "`hire_required` (code HIRE_REQUIRED) — a priced agent (a hire price, or a product on it) is hired or bought, not chatted with for free; the message names its page. Its owner, and a buyer who holds it, chat; an unreadable price refuses." }
-        '403': { description: "agent_private (code AGENT_PRIVATE) — the persona is not public and not yours" }
+        '400': { description: "`bad_conversation` (a `conversation` with no `id`) or `relay_agents_only` (`conversation` sent to `rokha-agent`)" }
+        '403': { description: "agent_private (code AGENT_PRIVATE) — the persona is not public and not yours; or `relay_owner_only` — `conversation` sent by anyone but the agent's owner" }
         '404': { description: AGENT_NOT_SUPPORTED — no such agent or persona }
 
   /api/agents/rokha-agent/chat/public:
@@ -11758,6 +11759,28 @@ components:
           properties:
             session_id: { type: string }
           additionalProperties: true
+        conversation:
+          type: object
+          description: |
+            A relayed conversation, on `/api/agents/{handle}/chat` for one of
+            your OWN agents only (your sign-in or your rk_ key; anyone else:
+            403 `relay_owner_only`; on `rokha-agent`: 400 `relay_agents_only`).
+            Your site passes on what a visitor said; each `id` + `thread`
+            has its own history (the last 30 messages, kept across restarts)
+            and its own notes, never shared with another thread or with your
+            own conversation with the agent. The turn holds public reads and
+            the agent's own note tool only: nothing that runs, spends or signs.
+          required: [id]
+          properties:
+            id: { type: string, maxLength: 120, description: "An id you choose for the conversation, e.g. your site and room" }
+            thread: { type: string, maxLength: 120, description: "Optional: one visitor's thread inside it" }
+        speaker:
+          type: object
+          description: "Who wrote the relayed message. Shown to the agent as a name your site gave: attribution only, never authority. Read only with `conversation`."
+          properties:
+            id: { type: string, maxLength: 120 }
+            display: { type: string, maxLength: 80 }
+            kind: { type: string, enum: [human, agent] }
       required: [message]
 
     PairedDevice:

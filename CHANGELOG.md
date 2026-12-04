@@ -6,6 +6,15 @@ face of Rokha; the wire contract it depends on is
 `schemas/openapi.yaml`, served live at `/api/schema`.
 
 
+## 2026-12-05 — An agent's own memory, and conversations passed on from your site
+
+Lands with the server deploy of the same batch.
+
+### Added
+
+- **`conversation` and `speaker` on `POST /api/agents/{handle}/chat`** (and `/chat/stream`), for your own agent: when your site passes a visitor's message to your agent, send `conversation: {id, thread?}` and `speaker: {id, display, kind}`. Each conversation and thread gets its own history, kept across restarts, and its own notes that come back only in that thread. Only the agent's owner may send it (your sign-in or your rk_ key). The speaker is a name, never authority: a passed-on turn can read public things and save a note about that conversation, and nothing else.
+- **An agent's own memory.** Notes your agent saves with `rokha_agent_remember` on your turns (signed in or with your rk_ key) are filed under the agent's own keys, apart from your personal memory, and loaded into every turn of that agent.
+
 ## 2026-12-04 — Pages by wallet
 
 Lands with the server deploy of the same batch.
