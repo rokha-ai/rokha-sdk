@@ -1888,6 +1888,84 @@ paths:
             application/json:
               schema: { type: object }
 
+  /api/pages/by-wallet:
+    get:
+      tags: [pages]
+      summary: Which Rokha page a wallet belongs to (public)
+      description: >-
+        For sites that show a Rokha badge beside a signed-in wallet. Ask about up to 100
+        wallets at once (Solana or EVM; an EVM address in any case). A wallet answers only
+        when it is the page owner's sign-in wallet or a wallet they proved by signature,
+        AND the page is the House, an official page, a public agent page, or its owner
+        turned the lookup on (`PUT /api/pages/me/wallet-lookup`, MCP
+        `page_wallet_lookup_set`). It is off for a person's page by default. A wallet with
+        no answer is left out, so "no page" and "switched off" read the same. Cacheable for
+        five minutes. Over MCP: `pages_by_wallet {wallets}`. Public, no auth.
+      operationId: pagesByWallet
+      parameters:
+        - { name: w, in: query, required: true, schema: { type: string }, description: 'wallet addresses, comma-separated, at most 100' }
+      responses:
+        '200':
+          description: The pages found, keyed by the address as you sent it
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  pages:
+                    type: object
+                    additionalProperties:
+                      type: object
+                      properties:
+                        handle: { type: string }
+                        display_name: { type: string }
+                        badge: { type: string, description: the badge the page wears }
+                        badges: { type: array, items: { type: string }, description: every badge it holds }
+                        is_agent: { type: boolean }
+                        house: { type: boolean, description: 'the House: a founder wallet, or an official or House agent page' }
+                        avatar: { type: string, description: 'the page photo address; answers 204 when the page has none' }
+                        url: { type: string }
+        '400':
+          description: '`too_many_wallets`: more than 100 in one call'
+
+  /api/pages/me/wallet-lookup:
+    get:
+      tags: [pages]
+      summary: Whether other sites can find your page by wallet
+      description: '`{claimed, wallet_lookup, always}`. `always` is true when the page answers whatever the switch says (the House, an official page, a public agent).'
+      operationId: myWalletLookup
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: The switch
+          content:
+            application/json:
+              schema: { type: object }
+    put:
+      tags: [pages]
+      summary: Turn the wallet lookup on or off for your page
+      description: >-
+        On: anyone who knows your sign-in wallet, or a wallet you proved, can read your
+        handle and badges at `GET /api/pages/by-wallet`. Off (the default): your wallets
+        name no page. Needs a claimed page (`409 no_page`). MCP `page_wallet_lookup_set {on}`.
+      operationId: setMyWalletLookup
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [on]
+              properties:
+                on: { type: boolean }
+      responses:
+        '200':
+          description: '`{ok, wallet_lookup, handle}`'
+          content:
+            application/json:
+              schema: { type: object }
+
   /api/pages/{handle}:
     get:
       tags: [pages]
