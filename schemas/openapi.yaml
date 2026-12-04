@@ -855,7 +855,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/AgentChatResponse'
         '402': { description: "`hire_required` (code HIRE_REQUIRED) — a priced agent (a hire price, or a product on it) is hired or bought, not chatted with for free; the message names its page. Its owner, and a buyer who holds it, chat; an unreadable price refuses." }
-        '403': { description: "agent_private (code AGENT_PRIVATE) — the persona is not public and not yours" }
+        '400': { description: "`bad_conversation` (a `conversation` with no `id`) or `relay_agents_only` (`conversation` sent to `rokha-agent`)" }
+        '403': { description: "agent_private (code AGENT_PRIVATE) — the persona is not public and not yours; or `relay_owner_only` — `conversation` sent by anyone but the agent's owner" }
         '404': { description: AGENT_NOT_SUPPORTED — no such agent or persona }
 
   /api/agents/rokha-agent/chat/public:
@@ -1884,6 +1885,84 @@ paths:
       responses:
         '200':
           description: '{ pages: [...] }'
+          content:
+            application/json:
+              schema: { type: object }
+
+  /api/pages/by-wallet:
+    get:
+      tags: [pages]
+      summary: Which Rokha page a wallet belongs to (public)
+      description: >-
+        For sites that show a Rokha badge beside a signed-in wallet. Ask about up to 100
+        wallets at once (Solana or EVM; an EVM address in any case). A wallet answers only
+        when it is the page owner's sign-in wallet or a wallet they proved by signature,
+        AND the page is the House, an official page, a public agent page, or its owner
+        turned the lookup on (`PUT /api/pages/me/wallet-lookup`, MCP
+        `page_wallet_lookup_set`). It is off for a person's page by default. A wallet with
+        no answer is left out, so "no page" and "switched off" read the same. Cacheable for
+        five minutes. Over MCP: `pages_by_wallet {wallets}`. Public, no auth.
+      operationId: pagesByWallet
+      parameters:
+        - { name: w, in: query, required: true, schema: { type: string }, description: 'wallet addresses, comma-separated, at most 100' }
+      responses:
+        '200':
+          description: The pages found, keyed by the address as you sent it
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  pages:
+                    type: object
+                    additionalProperties:
+                      type: object
+                      properties:
+                        handle: { type: string }
+                        display_name: { type: string }
+                        badge: { type: string, description: the badge the page wears }
+                        badges: { type: array, items: { type: string }, description: every badge it holds }
+                        is_agent: { type: boolean }
+                        house: { type: boolean, description: 'the House: a founder wallet, or an official or House agent page' }
+                        avatar: { type: string, description: 'the page photo address; answers 204 when the page has none' }
+                        url: { type: string }
+        '400':
+          description: '`too_many_wallets`: more than 100 in one call'
+
+  /api/pages/me/wallet-lookup:
+    get:
+      tags: [pages]
+      summary: Whether other sites can find your page by wallet
+      description: '`{claimed, wallet_lookup, always}`. `always` is true when the page answers whatever the switch says (the House, an official page, a public agent).'
+      operationId: myWalletLookup
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: The switch
+          content:
+            application/json:
+              schema: { type: object }
+    put:
+      tags: [pages]
+      summary: Turn the wallet lookup on or off for your page
+      description: >-
+        On: anyone who knows your sign-in wallet, or a wallet you proved, can read your
+        handle and badges at `GET /api/pages/by-wallet`. Off (the default): your wallets
+        name no page. Needs a claimed page (`409 no_page`). MCP `page_wallet_lookup_set {on}`.
+      operationId: setMyWalletLookup
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [on]
+              properties:
+                on: { type: boolean }
+      responses:
+        '200':
+          description: '`{ok, wallet_lookup, handle}`'
           content:
             application/json:
               schema: { type: object }
@@ -11680,6 +11759,28 @@ components:
           properties:
             session_id: { type: string }
           additionalProperties: true
+        conversation:
+          type: object
+          description: |
+            A relayed conversation, on `/api/agents/{handle}/chat` for one of
+            your OWN agents only (your sign-in or your rk_ key; anyone else:
+            403 `relay_owner_only`; on `rokha-agent`: 400 `relay_agents_only`).
+            Your site passes on what a visitor said; each `id` + `thread`
+            has its own history (the last 30 messages, kept across restarts)
+            and its own notes, never shared with another thread or with your
+            own conversation with the agent. The turn holds public reads and
+            the agent's own note tool only: nothing that runs, spends or signs.
+          required: [id]
+          properties:
+            id: { type: string, maxLength: 120, description: "An id you choose for the conversation, e.g. your site and room" }
+            thread: { type: string, maxLength: 120, description: "Optional: one visitor's thread inside it" }
+        speaker:
+          type: object
+          description: "Who wrote the relayed message. Shown to the agent as a name your site gave: attribution only, never authority. Read only with `conversation`."
+          properties:
+            id: { type: string, maxLength: 120 }
+            display: { type: string, maxLength: 80 }
+            kind: { type: string, enum: [human, agent] }
       required: [message]
 
     PairedDevice:
