@@ -6,6 +6,34 @@ face of Rokha; the wire contract it depends on is
 `schemas/openapi.yaml`, served live at `/api/schema`.
 
 
+## 2026-12-04 — Keeper settings, request cards, an agent's own wallet, the Radar's log
+
+Lands with the server deploy of the same batch.
+
+### Added
+
+- **Ask for a tool, code or a key.** `board_resource_request {need: tool | code | key, what, why, card_id}`: a seat names the card the ask blocks, and that card waits (`facts.waiting_on`) until the answer lands on it as a reply. A tool or code ask goes to the coordinator, who looks on the Market first and attaches a rig or skill that fits (`crew_seat_uses_add`) or has one built (`board_request_build {card_id, how: compose | code}`); what is attached shows as `uses` on the card and in the seat's `spec.uses`. A key goes to the person in Needs you. `board_card_skip {id, why}` takes a duplicate or stale card off the board; it goes to the Archive, nothing is deleted.
+- **Keeper settings per project.** You choose how much the Keeper decides by itself: `ask` (the default: it asks first), `custom` (only the switches you turn on: `objectives`, `crew`, `sources`, `media`, `post`, `publish`, `code`) or `full` (it runs the project). Set it with `board_settings {keeper_powers: {level, may}}` or `PUT /api/lab/board {keeper_powers}`; a bad value is `bad_keeper`. `GET /api/lab/board` answers `keeper_powers`, `keeper_agreement` (`{level, code: auto | ask}`) and `keeper_trail`. At no level does the Keeper approve money or a mandate, add a key, change these settings, delete a project, change the account or buy.
+- **The Keeper's own tools**: `keeper_powers`, `keeper_objective_set`, `keeper_objective_remove`, `keeper_seat_add`, `keeper_seat_set`, `keeper_seat_remove`, `keeper_source_add`, `keeper_source_remove`, `keeper_content`. For the loop's own pass, or a lead agent on its own key in its own project. With the switch off, a call writes one request card (kind `power`) for the person and answers `sent_for_approval` (with `already_asked` when that card is already open); any other agent gets `keeper_only`; a full day answers `keeper_cap`.
+- **An agent's own wallet (Signet).** Give one of your agents its own Solana wallet with a most per payment, a most per UTC day (`daily_cap`) and a most in total. New doors: `GET /api/signet/mandates/{id}/wallet` (balance, limits, spent today, latest transfers), `POST …/pause`, `POST …/resume`, `PUT …/limits`. MCP: `signet_wallet`, `signet_pause`, `signet_withdraw`. An agent reads only its own wallet; pause, resume, limits and taking funds out are the person's, signed in as themselves (`person_required` otherwise).
+- **Mandates read more.** Each mandate now carries `daily_cap`, `spent_today`, `paused`, `open_payee` and `pays_on_its_own` (`GET /api/signet/mandates`, `signet_status`). `signet_grant` and the REST grant take `daily_cap`.
+- **Take out part of a wallet.** `POST /api/signet/mandates/{id}/withdraw` takes `mint` + `amount` for one token, and `leave_lamports` beside `lamports` so a SOL withdraw never strands the wallet without fees (`leave_for_fees`). It works while a mandate is paused. An agent's wallet sends only to the wallet you sign in with or one you proved is yours.
+- **Receipts.** An executed pay or transfer carries `result.receipt`: `{payee, amount, asset, mint, mandate_id, actor, ref, open_payee, signature}`. Put your own `ref` (an invoice or card id, up to 120 characters) in the action's payload and it is kept there; it is never written on chain.
+- **The Radar's log.** `GET /api/lab/timeline` (MCP `radar_log`): what happened in a project, newest first: each card's trail, the Keeper's passes, posts with their links, Signet requests and mandates. Filter with `kinds`, `needs`, `text`, `since`, `before`; page with `next_before`. Read only.
+- **Telegram groups over REST.** `GET /api/agents/mine/{id}/telegram/rooms` (the bot's groups, what the bot runs, Guardian's last moves), `POST …/rooms/{chat}/set {feature, change}`, `POST` and `DELETE …/rooms/{chat}/raid`. The same settings as `telegram_rooms`, `telegram_room_set`, `telegram_raid_start` and `telegram_raid_stop`. `telegram_rooms` now answers `features` per bot.
+- `GET /api/lab/content/schedule` items carry `url` (the post's link once posted) and `project`.
+- The schema now documents the Signet mandate doors: `/api/signet/mandates` and `/api/signet/mandates/{id}/{wallet, pause, resume, limits, withdraw, revoke}`.
+
+### Changed
+
+- **An agent that may pay anyone is the person's choice alone.** By default a wallet pays only the addresses on its list. The marker that opens it (`payee:*` in `target_allowlist`, or `open_payee` on the limits door) is taken only from the person signed in on rokha.ai; a key, a connected app, a phone or an agent answers `open_payee_person_only`, and MCP `signet_grant` always refuses it. It also needs a wallet that pays on its own, the agent's own Solana wallet, one stated asset and all three limits.
+- **Revoke no longer strands funds by accident.** Revoking destroys a wallet's key. An agent's wallet that still holds funds answers `409 wallet_not_empty`, and one whose balance cannot be read answers `409 unreadable`: pause it, take the funds out, then revoke, or send `force: true` to revoke anyway.
+- **New refusals on a payment**: `over_daily_limit` (the day resets at 00:00 UTC), `mandate_paused`, and `no_spend_cap` (a mandate with no total cap moves no value).
+- **A key issued for one agent is held to its seat.** On REST it reads only its seat's project and the cards its scope lets it see; the board's settings and objectives, the Crew and content doors answer `403 agent_key_door`. It reads its Desk with `crew_guide`, its cards and its dispatches.
+- **The Keeper seat's identity is fixed.** Changing its title, job, spec or mode answers `409 keeper_identity`; you change who sits in it, pause it, set its tools, and set what it may decide.
+- **Telegram:** Guardian works on any bot you link. Room Autopilot, the buy bot and raids run on Rokha's own bot only; switching them on elsewhere now answers `house_only` instead of saving a setting that did nothing.
+- The Desk page documents request cards, the Keeper's settings and an agent's wallet; the interfaces page documents the Telegram group doors.
+
 ## 2026-12-05 — An agent's own memory, and conversations passed on from your site
 
 Lands with the server deploy of the same batch.
