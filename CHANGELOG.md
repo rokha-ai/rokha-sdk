@@ -6,6 +6,13 @@ face of Rokha; the wire contract it depends on is
 `schemas/openapi.yaml`, served live at `/api/schema`.
 
 
+## 2026-12-05 — Sigil reads prediction markets
+
+- `sigil_outcomes {venue?, query?, category?, sort?, limit?}` and `sigil_outcome {id, venue?}`: open prediction markets on Hyperliquid and Solana, each side's price, 24 h volume, closing time, rules and order book. Priced like every Sigil read.
+- `sigil_outcome_trade` and `sigil_outcome_positions`: paper trades at the venue's live price, signed in, no charge. Live outcome orders are not open (`live_not_open_yet`).
+- `sigil_alert_create` takes `chain: hyperliquid` with an outcome side's coin as `token`.
+- Nothing existing changed.
+
 ## 2026-12-04 — Keeper settings, request cards, an agent's own wallet, the Radar's log
 
 Lands with the server deploy of the same batch.

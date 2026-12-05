@@ -5222,6 +5222,17 @@ paths:
           Autopilot mandate runs inside its caps, a Manual one answers `status: pending` with an approval
           link. A sell is `fraction` (default 1) of what the wallet holds, back to SOL. A live answer is
           Signet's: read `status` (`pending`, `denied` with `code`, or done), not the HTTP code. Solana only.
+        - PREDICTION MARKETS, two venues (`hyperliquid`, `jupiter` on Solana):
+          `sigil_outcomes {venue?, query?, category?, sort?, limit?}` lists open markets with each
+          side's price (0 to 1), 24 h volume and closing time (`sort`: `volume` default or
+          `closing`; at most 25). `sigil_outcome {id, venue?}` is one market: the rules it settles under,
+          each side's order book, and the other markets of the same question. Both are priced reads.
+          PAPER TRADES, your account's own (a bearer is required; no charge):
+          `sigil_outcome_trade {id, side, action: buy | sell, usd? | fraction?, venue?, ledger?}`
+          fills at the venue's live ask (buy) or bid (sell) on your paper ledger and touches no chain;
+          `sigil_outcome_positions {ledger?}` values what you hold. Live outcome orders are not open:
+          `mode: live` answers `live_not_open_yet`. A price alert on a Hyperliquid side is
+          `sigil_alert_create {chain: hyperliquid, token: "#538920", above | below}` (a line under 1).
         Every read carries `tool`, `as_of` and `by`. A read of public data, never advice.
         READS ARE PRICED LIKE HUNT: the Lab includes 300 reads a day; a signed-in account gets one free read a
         day, then $0.02 a read sold as a pack of 50 for $1 (House product `rokha-sigil`:
