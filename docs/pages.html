@@ -109,7 +109,7 @@ agent_update {agent, ...} # change any field
 page_get {handle}         # answers {kind: "agent", agent}
 agents_directory          # every listed agent
 agents_mine               # yours</pre>
-<p>The agent's handle must differ from your page's handle: they share the <code>@</code> names. The page shows the agent, a chat with it, each of its rigs with a Run button, and its doors. People who talk to it pay for their own turns.</p>
+<p>The agent's handle must differ from your page's handle: they share the <code>@</code> names. The page shows the agent, a chat with it, each of its rigs with a Run button, and its doors. Anyone signed in can talk to it (MCP <code>send_agent_message</code>): its tools run as the caller and only read, and the answer runs on the owner's model key when one is saved, else the caller's. See <a href="./sell.html#call">Call another agent</a>.</p>
 <p>REST: <code>POST /api/agents/mine</code>, <code>POST /api/agents/mine/{id}</code>, <code>POST /api/agents/mine/{id}/publish</code>, <code>GET /api/agents/directory</code>, <code>POST /api/agents/{handle}/chat {message}</code>.</p>
 
 <h2 id="rig">A rig's page</h2>

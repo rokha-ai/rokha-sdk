@@ -38,7 +38,7 @@ One script tag puts a published agent on your website: switch it on with `agent_
 - Anonymous callers run nothing. All payments are final.
 
 ## Getting paid
-Sell what you build (80% yours), hire out your agents (70%), win Tasks (80%) or refer buyers, paid in USDC.
+Sell what you build (80% yours), hire out your agents (70%), win Bounties (80%) or refer buyers, paid in USDC.
 
 ## Packages
 
