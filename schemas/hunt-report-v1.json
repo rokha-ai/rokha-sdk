@@ -678,6 +678,65 @@
                 "integer",
                 "null"
               ]
+            },
+            "balance_pct_onchain": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "description": "Percent of supply the deployer's own token accounts hold now, read on-chain."
+            },
+            "pct_sold_since_launch": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "description": "How much of the deployer's launch allocation has left its wallet since launch."
+            },
+            "funded_by": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "wallet": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "kind": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "cex",
+                        "fresh",
+                        "known_launcher",
+                        "wallet",
+                        "unknown",
+                        null
+                      ]
+                    },
+                    "label": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "age_days": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              ],
+              "description": "Where the deployer's first SOL came from. A label, never an accusation."
             }
           }
         },
@@ -687,6 +746,151 @@
             "type": "string"
           },
           "description": "What this engine does not read at all (EVM: holder concentration, sell simulation)."
+        },
+        "sell": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/sell"
+            }
+          ],
+          "description": "A real sell, quoted and simulated (Solana, Solwatch 0.1.24+). null = not run by this engine: read it as not checked, never as a clean sell."
+        },
+        "lp_pools": {
+          "type": "array",
+          "description": "The LP read for every pool holding at least a fifth of the liquidity (at most 3).",
+          "items": {
+            "type": "object",
+            "properties": {
+              "pool": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "dex": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "liquidity_usd": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "pool_share_pct": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "burned_pct": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "locked_pct": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "unlocked_pct": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "decoded": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              }
+            }
+          }
+        },
+        "hook_program": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "program_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "upgradeable": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "upgrade_authority": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          ],
+          "description": "A Token-2022 transfer hook's program, and whether its owner can still change it."
+        },
+        "metadata": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "is_mutable": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "update_authority": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "uri_kind": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "ipfs",
+                    "arweave",
+                    "https",
+                    "http",
+                    "other",
+                    "none",
+                    null
+                  ]
+                },
+                "uri_host": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          ],
+          "description": "Where the token's metadata lives and whether it can still be changed. The URI is never fetched."
         }
       }
     },
@@ -807,6 +1011,72 @@
               }
             }
           }
+        }
+      }
+    },
+    "sell": {
+      "type": "object",
+      "required": [
+        "checked"
+      ],
+      "properties": {
+        "checked": {
+          "type": "boolean",
+          "description": "false = the sell test did not run (see note)."
+        },
+        "route_found": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "A DEX route to sell the token for SOL exists."
+        },
+        "price_impact_pct_1k": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Price impact of a sell worth about $1,000."
+        },
+        "price_impact_pct_10k": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Price impact of a sell worth about $10,000."
+        },
+        "simulated": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "A real sell transaction was simulated on-chain from a holder's wallet."
+        },
+        "simulation_ok": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "false = the token's own program refused the sell (a honeypot signal)."
+        },
+        "simulation_error": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "effective_tax_pct": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "What the sell lost to the token's own fee or hook, beyond the quote."
+        },
+        "note": {
+          "type": [
+            "string",
+            "null"
+          ]
         }
       }
     }

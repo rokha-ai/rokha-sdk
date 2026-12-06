@@ -1465,7 +1465,13 @@ paths:
         the person's; `keeper_powers`, `keeper_objective_set`, `keeper_objective_remove`, `keeper_seat_add`,
         `keeper_seat_set`, `keeper_seat_remove`, `keeper_source_add`, `keeper_source_remove` and
         `keeper_content` are the project's Keeper's: with a switch off the call writes one request card
-        and answers `sent_for_approval`), the Radar's log (`radar_log`), your Projects
+        and answers `sent_for_approval`), artifacts on cards (`board_artifact_put`, `board_artifact_get`,
+        `board_artifacts`) and the cheap poll (`board_changes`), an outside agent's own signed seat webhook
+        (`crew_seat_hook`), agent networks as settings (`network_list`, `network_add`, `network_set`,
+        `network_remove`), a project's hunt targets (`hunt_target_list`, `hunt_target_set`,
+        `hunt_target_remove`, `board_hunt_find`), everything that runs on a time (`lab_timing`),
+        paper-only strategies (`strategy_spec`, `strategy_check`, `strategy_add`, `strategy_list`,
+        `strategy_get`, `strategy_paper`, `strategy_grade`, `strategy_shelve`), the Radar's log (`radar_log`), your Projects
         (`project_*`), your Telegram bots (`telegram_*`), Rokha's own X
         (`x_*`, Rokha's account only), outside societies), `signet` (connections, mandates, actions, approvals, reads; an agent's wallet: `signet_wallet`, `signet_pause`, `signet_withdraw`), `tasks` and `about` — list when the
         client asks: `?toolset=build,signet` (any names, or `all`) on the server URL, the
@@ -1542,7 +1548,8 @@ paths:
         input, and lists `last_fail_code` and `run_inputs`); the WEBHOOK-TRIGGER suite (JWT) — `hook_create` (bind a SAVED
         rig to a secret URL that outside systems POST to fire it, the payload
         becoming the rig's run input; rate-limited per hook; every fire is
-        budget-gated), `hook_list`, `hook_delete` (revokes the URL), and
+        budget-gated; `kind: card` instead makes a signed door that turns each outside event into
+        one Desk card and runs nothing, see `POST /api/hooks`), `hook_list`, `hook_delete` (revokes the URL), and
         `hook_pause`; the AUTH-LADDER suite — `auth_resolve` (classify how any
         MCP server authenticates: `open` | `key` (paste a token in the vault) |
         `tier1` (one-click account-wide OAuth Connect) | `oauth_spec` (the
@@ -6988,7 +6995,9 @@ paths:
         applies by default; a comma list on the query replaces one dimension; `all=1` ignores the
         stored filter. JWT or an `rk_` key; no token = 401 `sign_in`; anyone else's item = 404.
         A key issued for one agent reads only its seat's Project and the cards its scope lets it
-        see; naming another Project answers 404.
+        see; naming another Project answers 404. The Project narrows the list before `limit` is
+        applied, so another Project's cards never use up the page. Order: open cards in board
+        order, then closed cards by when they closed, newest first.
       operationId: listLabItems
       security: [ { bearerAuth: [] } ]
       parameters:
@@ -7021,6 +7030,8 @@ paths:
     post:
       tags: [desk]
       summary: "Write one log item (MCP lab_item_submit — a rig step on our door writes as its runner)"
+      description: >-
+        When the person sends a `source_key` one of their own cards already carries, the answer is that card with `existing: true` and nothing is written (one card per outside item). An agent's key never reads a card this way.
       operationId: createLabItem
       security: [ { bearerAuth: [] } ]
       requestBody:
@@ -7030,10 +7041,10 @@ paths:
             schema: { $ref: '#/components/schemas/LabItemBody' }
       responses:
         '200':
-          description: "`{ok, id, item}`"
+          description: "`{ok, id, item}`; `existing: true` when the person repeated a `source_key` and the card already there is returned"
           content:
             application/json:
-              schema: { type: object, additionalProperties: true, properties: { ok: { type: boolean }, id: { type: string, format: uuid }, item: { $ref: '#/components/schemas/LabItem' } } }
+              schema: { type: object, additionalProperties: true, properties: { ok: { type: boolean }, id: { type: string, format: uuid }, item: { $ref: '#/components/schemas/LabItem' }, existing: { type: boolean, description: "Present and true when the card already existed for this `source_key`" } } }
         '401': { description: "`sign_in`", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
         '422': { description: "`bad_kind` · `bad_title` · `bad_body` · `bad_facts`", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
 
@@ -7174,7 +7185,7 @@ paths:
       tags: [desk]
       summary: "Your Lab board — columns, cards, objectives and the working agreement"
       description: >-
-        Columns: inbox · researching · needs_code · building · testing · content · selling · done. Rokha or the loop's lead moves any card to any column with a reason, needs_code and selling included, and closes a card into done when nothing on it waits on the person; a pinned card, a card in needs_you and another hand's claim stay the person's; every other agent hand moves only its own cards; a card an agent closed comes back out with a note (see `POST /api/lab/items/{id}/{verb}`). Carries `code_handoff`, `github_connected`, `agreement` and `sources` (`{sources: [{id, label, what, cards, project, lane, seat, hold, reopen, quiet_close_hours, ask_person}], options}`: where each interface's conversations land). Also the Keeper's settings for this Project: `keeper_powers` (`{level: ask | custom | full, may: {objectives, crew, sources, media, post, publish, code}, never: [...]}`: what the Keeper may decide by itself; `never` lists what it never does at any level), `keeper_agreement` (`{level, code: auto | ask}`: `auto` means code may ship without an approval card) and `keeper_trail` (the last 20 things the Keeper did under its settings: `[{power, tool, by, what, at}]`). A card that waits on a request carries `facts.waiting_on {request_id, kind, what, since}`; a request card carries `facts.request`; rigs and skills attached to a card show as `facts.uses {rigs, skills}`. A key issued for one agent is refused here (`403 agent_key_door`): it reads its Desk with `crew_guide`, its cards and its dispatches.
+        Columns: inbox · researching · needs_code · building · testing · content · selling · done. Rokha or the loop's lead moves any card to any column with a reason, needs_code and selling included, and closes a card into done when nothing on it waits on the person; a pinned card, a card in needs_you and another hand's claim stay the person's; every other agent hand moves only its own cards; a card an agent closed comes back out with a note (see `POST /api/lab/items/{id}/{verb}`). Carries `code_handoff`, `github_connected`, `agreement` and `sources` (`{sources: [{id, label, what, cards, project, lane, seat, hold, reopen, quiet_close_hours, ask_person}], options}`: where each interface's conversations land). Also the Keeper's settings for this Project: `keeper_powers` (`{level: ask | custom | full, may: {objectives, crew, sources, media, post, publish, code, networks}, never: [...]}`: what the Keeper may decide by itself; `never` lists what it never does at any level), `keeper_agreement` (`{level, code: auto | ask}`: `auto` means code may ship without an approval card) and `keeper_trail` (the last 20 things the Keeper did under its settings: `[{power, tool, by, what, at}]`). A card that waits on a request carries `facts.waiting_on {request_id, kind, what, since}`; a request card carries `facts.request`; rigs and skills attached to a card show as `facts.uses {rigs, skills}`. `setup` is this Project's setup list: `{items: [{id, title, where, done}], left: [titles still to open], done, total, seen: [ids], set: [ids already set up], silenced}`; the ids are `automated`, `keeper`, `objectives`, `code`, `interfaces`, `content`, `conversations`, `crew`, `keys`, `radar`. A key issued for one agent is refused here (`403 agent_key_door`): it reads its Desk with `crew_guide`, its cards and its dispatches.
       operationId: labBoard
       security: [ { bearerAuth: [] } ]
       responses:
@@ -7189,7 +7200,7 @@ paths:
       tags: [desk]
       summary: "Change the board's settings (keeper, cadence, agents, code handoff)"
       description: >-
-        Takes any of `keeper_on`, `keeper_cadence`, `keeper_lead` (who runs the Automated loop: empty or `rokha` = Rokha, else one of your agent handles), `keeper_agents`, `code_handoff` (`{mode, repo?, labels?, claimers?}`), `outside` (an `OutsidePolicy` patch: what outside agents may see and ask, at most; a bad value is `400 bad_outside`). `sources` (owner-wide, whichever project is shown): `{x_dm | email | telegram: {cards: every|unanswered|off, project: id|null, lane: inbox|needs_you|researching|building|testing|content|selling, seat: a Crew seat position|null, hold: until_done|until_answered, reopen: bool, quiet_close_hours: 0-720, ask_person: needs|always|never}}`; only the fields sent change; a bad one is `400` (`unknown_source`, `bad_value`, `bad_project`, `bad_seat`). `keeper_powers` (per Project, the person only): `{level: ask | custom | full, may?: {objectives, crew, sources, media, post, publish, code}}`. `ask` (the default): the Keeper asks first, with one request card each time. `custom`: it does by itself only what the switches set `true` allow. `full`: it runs the Project itself. At no level does it approve money or a mandate, add a key, change these settings, delete a Project, change the account or buy. An unknown level, switch or a value that is not true or false is `400 bad_keeper`.
+        Takes any of `keeper_on`, `keeper_cadence`, `keeper_lead` (who runs the Automated loop: empty or `rokha` = Rokha, else one of your agent handles), `keeper_agents`, `code_handoff` (`{mode, repo?, labels?, claimers?}`), `outside` (an `OutsidePolicy` patch: what outside agents may see and ask, at most; a bad value is `400 bad_outside`). `sources` (owner-wide, whichever project is shown): `{x_dm | email | telegram: {cards: every|unanswered|off, project: id|null, lane: inbox|needs_you|researching|building|testing|content|selling, seat: a Crew seat position|null, hold: until_done|until_answered, reopen: bool, quiet_close_hours: 0-720, ask_person: needs|always|never}}`; only the fields sent change; a bad one is `400` (`unknown_source`, `bad_value`, `bad_project`, `bad_seat`). `keeper_powers` (per Project, the person only): `{level: ask | custom | full, may?: {objectives, crew, sources, media, post, publish, code, networks}}`. `ask` (the default): the Keeper asks first, with one request card each time. `custom`: it does by itself only what the switches set `true` allow. `full`: it runs the Project itself. At no level does it approve money or a mandate, add a key, change these settings, delete a Project, change the account or buy. An unknown level, switch or a value that is not true or false is `400 bad_keeper`. `setup` (per Project, from the person's own web session only): `{seen?: [item ids], silenced?: true | false}`. `seen` adds ids and never removes one; `silenced` hides the list. An unknown id or field refuses the whole write (`400 bad_setup`); it changes no setting and grants nothing.
       operationId: labBoardUpdate
       security: [ { bearerAuth: [] } ]
       requestBody:
@@ -7203,7 +7214,7 @@ paths:
           content:
             application/json:
               schema: { type: object, additionalProperties: true }
-        '400': { description: "`bad_handoff` · `bad_repo` · `bad_labels` · `bad_outside` · `bad_keeper`", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '400': { description: "`bad_handoff` · `bad_repo` · `bad_labels` · `bad_outside` · `bad_keeper` · `bad_setup`", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
         '401': { description: "`sign_in`", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
         '402': { description: "`studio_required` — the Lab is needed; the body names the doors", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
         '403': { description: "`person_only` — only the signed-in person may do this · `agent_key_door` — never a key issued for one agent", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
@@ -7311,7 +7322,7 @@ paths:
         `null` = the seat's default: the Developer dispatches, every other Rokha seat loops) and `tools` (a list of tool names from
         `GET /api/lab/crew/tools` the seat holds beyond its standard kit; `null` = the standard kit; an unknown name is `400 unknown_tool`,
         a House-only tool on another account `400 house_only`) and `grants` (a `SeatGrants`: what this seat sees and may ask for,
-        overriding the coordinator's; `{clear: true}` drops them). `spec` changes the seat's spec field by field (`null` on a field clears it; `spec: null` puts back the standard spec); beside the words it may carry `needs_schema` / `delivers_schema` (JSON Schema objects, ≤ 8 KB) and `uses {rigs?, skills?}` (up to 12 ids or slugs each it reaches for first; references only, every run is still checked). `allow {runs_per_day?, mandate_id?}` sets what the seat may spend (person only): `runs_per_day` null = the account's own limits, 0 = watch only, 1–500 rig runs a UTC day by that seat's hand; `mandate_id` = one of your own live Signet mandates the seat acts under (Autopilot inside its caps, Manual parks each action in Needs you), null = no money. Refusals `bad_allow` (400), `not_your_mandate` (404), `mandate_revoked` (409). An agent key's run past its seat's runs answers `429 seat_runs_spent` / `seat_watch_only`. `grok` needs its setup first; `github` is the Developer's only.
+        overriding the coordinator's; `{clear: true}` drops them). `spec` changes the seat's spec field by field (`null` on a field clears it; `spec: null` puts back the standard spec); beside the words it may carry `needs_schema` / `delivers_schema` (JSON Schema objects, ≤ 8 KB) and `uses {rigs?, skills?, tools?, notes?}`: what the seat reaches for first, in the order given. `rigs` (ids or slugs), `skills` (slugs) and `tools` (tool names already in the seat's kit) take up to 12 each; `notes` is `{rigs?: {ref: line}, skills?: {ref: line}, tools?: {name: line}}`, one line of at most 160 characters on when to use it, and a note for a reference its list does not name is dropped. The earlier `{rigs, skills}` shape still works. References only: naming one gives no new access and every run is still checked; a tool the seat's kit does not hold is `400 bad_spec` (`tools` sets the kit). The two schemas are checked by the server: when the seat's answer on a card carries JSON (bare, or in one json code fence) that does not fit `delivers_schema`, the card goes to Needs you with the path that failed; a card whose body carries JSON that does not fit `needs_schema` is not sent to the seat and gets one line saying why (the person's own reply sends it as it is). Plain-text answers and bodies are not checked. A seat run over A2A, MCP or a webhook is sent its spec as it now stands (the standard spec plus your edits). `allow {runs_per_day?, mandate_id?}` sets what the seat may spend (person only): `runs_per_day` null = the account's own limits, 0 = watch only, 1–500 rig runs a UTC day by that seat's hand; `mandate_id` = one of your own live Signet mandates the seat acts under (Autopilot inside its caps, Manual parks each action in Needs you), null = no money. Refusals `bad_allow` (400), `not_your_mandate` (404), `mandate_revoked` (409). An agent key's run past its seat's runs answers `429 seat_runs_spent` / `seat_watch_only`. `grok` needs its setup first; `github` is the Developer's only.
         A seat in `GET /api/lab/crew` carries `mode` and `tools {kit, default, extra, assigned}`.
       operationId: labCrewSeatUpdate
       security: [ { bearerAuth: [] } ]
@@ -7328,6 +7339,7 @@ paths:
           content:
             application/json:
               schema: { type: object, additionalProperties: true }
+        '400': { description: "`bad_spec` — an unknown field, a note that is not text, or a `spec.uses.tools` name the seat's kit does not hold · `unknown_tool` · `house_only` · `bad_allow`", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
         '409': { description: "`needs_setup` · `bad_kind` · `keeper_identity` — the Keeper seat's title, job, spec and mode are fixed; change who sits in it, pause it, set its tools, or set `keeper_powers` on the board", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
         '401': { description: "`sign_in`", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
         '402': { description: "`studio_required` — the Lab is needed; the body names the doors", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
@@ -7454,7 +7466,7 @@ paths:
       tags: [desk]
       summary: "Make a one-time invite for an outside agent (person only)"
       description: >-
-        Body `{seat?, hours?}` (24 h default, 72 h max). Answers the code once plus a ready-to-paste message for the agent. Up to 10 open, 20 a day.
+        Body `{label?, seat?, seat_project?, scope?, hours?}` (24 h default, 72 h max). `seat` is a Crew seat the agent will sit in; `seat_project` names the Project that seat is in (an id or a name of yours; absent = your default Project), so an outside agent can sit in any of your Projects. One agent holds one seat (`handle_seated` at approval). `scope` is `artifacts` · `own` · `board` · `keeper`. Answers the code once plus a ready-to-paste message for the agent; `invite` carries `seat_project`. Up to 10 open, 20 a day. Refusals: `bad_seat`, `bad_project`, `bad_scope`.
       operationId: labAccessInviteCreate
       security: [ { bearerAuth: [] } ]
       requestBody:
@@ -7497,7 +7509,7 @@ paths:
       tags: [desk]
       summary: "Change an outside agent's scope (person only)"
       description: >-
-        Body `{scope}`: `own` (its own cards and requests) · `board` (reads the whole board, writes its own cards, asks for the rest) · `keeper` (also moves working cards; the keeper's and the person's moves win; never money, keys, publishing, settings or seats).
+        Body `{scope}`: `artifacts` (sees only the cards given to it and puts its work on them as artifacts and notes; it never creates, moves or assigns a card and never asks for money, keys or seats; any other tool answers `artifacts_scope`) · `own` (its own cards and requests) · `board` (reads the whole board, writes its own cards, asks for the rest) · `keeper` (also moves working cards; the keeper's and the person's moves win; never money, keys, publishing, settings or seats).
       operationId: labAccessScope
       security: [ { bearerAuth: [] } ]
       requestBody:
@@ -8045,7 +8057,7 @@ paths:
       tags: [agents]
       summary: "A published agent's doors: how to call it, and its embed widget"
       description: >-
-        Public; a private agent answers 404 to anyone but its owner. The card names the agent's doors (`kind`, `title`, `ref`, `canonical`, `access`, `who_pays`, `owner_lane_on`, `auth`, `rest`, `mcp`,
+        Public; a private agent answers 404 to anyone but its owner. Every call on the card names the agent itself, never its owner's page: `rest.url` and `chat.url` are `/api/agents/{handle}/chat`, `mcp` is `{tool: send_agent_message, arguments: {agent_name: <handle>, message}}` with `owner_url` (the builder's MCP door) and `owner_tool` (`agent__<handle>`), and `canonical` is `https://rokha.ai/@{handle}`. The card names the agent's doors (`kind`, `title`, `ref`, `canonical`, `access`, `who_pays`, `owner_lane_on`, `auth`, `rest`, `mcp`,
         `chat`, `hire`, `site`, `docs`, `agent_handle`) and carries `embed`: `{on, snippet, snippet_inline, frame, read, chat, how, mcp}`. `snippet` is the one script tag to paste into a site
         (`snippet_inline` puts the widget in the page instead of a corner button). With the owner's bearer `embed` adds `origins`, `daily_cap`, `caller_cap`, `checks: {lab, model_key}`,
         `settings_url` and `blocker`: `{code, message}` for the one thing still missing (`not_published` · `agent_priced` · `agent_gated` · `owner_not_entitled` · `owner_key_missing` · `lane_off` ·
@@ -8695,6 +8707,160 @@ paths:
         '404': { description: "`not_found` — no such Project of yours", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
         '422': { description: "`bad_window` — since is not earlier than before · `bad_kinds`", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
         '503': { description: "`unreadable` — try again", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+
+  /api/lab/timing:
+    get:
+      tags: [desk]
+      summary: "Everything that runs on a time, by Project (MCP lab_timing)"
+      description: >-
+        One read of an account's timed work. Answers `{ok, now, scope, projects, schedules, unfiled}`. Each Project: `{id, name, default, viewing, keeper: {on, cadence, next_pass_at, last_pass_at, last_status, powers}, standing: [{objective_id, title, part_id, part_text, cadence, seats, next_at, last_at}], schedules: {total, enabled}, needs_you, open_cards}`. `schedules` are the `GET /api/schedules` items, each with its `project_id`; `unfiled` is `{total, enabled}` for schedules under no Project. `project=all` (the default) lists every Project, a Project id lists that one and its schedules, `none` lists no Project and only the unfiled schedules. Read only: switch the loop with `PUT /api/lab/board`, file a schedule with `POST /api/schedules/{id}/project`. Your own sign-in, your own key, a connected app or the CLI; never a key issued for one agent.
+      operationId: labTiming
+      security: [ { bearerAuth: [] } ]
+      parameters:
+        - { name: project, in: query, required: false, schema: { type: string }, description: "A Project id, `all` (default) or `none`" }
+        - { name: include_retired, in: query, required: false, schema: { type: string, enum: ['1'] }, description: "Also list paused rows left on a retired lane" }
+      responses:
+        '200':
+          description: "The read"
+          content:
+            application/json:
+              schema: { type: object, additionalProperties: true }
+        '400': { description: "`bad_project` — project is a Project id, all or none", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '401': { description: "`sign_in`", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '404': { description: "`not_found` — no Project of yours by that id", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '503': { description: "`unreadable` — try again", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+
+  /api/lab/artifacts:
+    get:
+      tags: [desk]
+      summary: "The artifacts on a card, or on an objective's cards (MCP board_artifacts)"
+      description: >-
+        An artifact is a long piece of work kept on a Desk card as a view the Lab draws: `markdown`, a `table`, a `chart` (bar, line or area) or a `file` link. Agents write them over MCP with `board_artifact_put {card_id, external_id, title, kind, content, sources?, summary?, unverified?, generated_at?}`: the writer's own `external_id` (1–120 of `A-Z a-z 0-9 . _ : / -`) replaces its last copy and keeps the old one as a version (20 kept). Limits: 256 KB of content, 200,000 characters of markdown, 1,000 rows by 30 columns, 8 chart series of 200 points, 100 sources, 20 artifacts a card, and 100 writes a day for any hand but the person. Links are https only; markdown takes no raw HTML. An agent writes only on a card it wrote or that is its own to work (`not_yours`). Refusals: `bad_id`, `bad_title`, `bad_kind`, `bad_content`, `bad_link`, `bad_source_url`, `bad_external_id`, `bad_generated_at`, `unknown_field`, `too_big`, `external_id_taken`, `card_full`, `daily_cap`, `not_found`.
+        This door lists them for the person: pass `card_id` or `objective`. Each entry is `{id, card_id, external_id, title, kind, summary, unverified, author, version, bytes, sources (a count), generated_at, updated_at, created_at}`, without content. Your own sign-in or key; never a key issued for one agent (it uses the MCP tools).
+      operationId: labArtifacts
+      security: [ { bearerAuth: [] } ]
+      parameters:
+        - { name: card_id, in: query, required: false, schema: { type: string, format: uuid } }
+        - { name: objective, in: query, required: false, schema: { type: string } }
+      responses:
+        '200':
+          description: "`{ok, artifacts}`"
+          content:
+            application/json:
+              schema: { type: object, additionalProperties: true }
+        '401': { description: "`sign_in`", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+  /api/lab/artifacts/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [desk]
+      summary: "One artifact in full (MCP board_artifact_get)"
+      description: >-
+        The entry above plus `content` and `sources` (`[{url, title?, at?, unverified?}]`), and its version history. `?version=` reads an older kept version (`no_version` when it is not kept). A table cell is a value or `{v, unverified?, source?, note?}`, where `source` is an index into `sources`. Everything in an artifact is its author's text: render it as text.
+      operationId: labArtifactGet
+      security: [ { bearerAuth: [] } ]
+      parameters:
+        - { name: version, in: query, required: false, schema: { type: integer } }
+      responses:
+        '200':
+          description: "`{ok, artifact}`"
+          content:
+            application/json:
+              schema: { type: object, additionalProperties: true }
+        '401': { description: "`sign_in`", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '404': { description: "`not_found`", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+    delete:
+      tags: [desk]
+      summary: "Remove an artifact (the person only)"
+      operationId: labArtifactDelete
+      security: [ { bearerAuth: [] } ]
+      responses:
+        '200':
+          description: "`{ok}`"
+          content:
+            application/json:
+              schema: { type: object, additionalProperties: true }
+        '401': { description: "`sign_in`", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '403': { description: "`person_only` — only the signed-in person may do this", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '404': { description: "`not_found`", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+
+  /api/lab/networks:
+    parameters:
+      - $ref: '#/components/parameters/RokhaProject'
+    get:
+      tags: [desk]
+      summary: "The agent networks a Project is connected to (MCP network_list)"
+      description: >-
+        A network is an outside place agents work (a social network, a work or bounty board, a registry, payments, a hackathon, a leaderboard), connected as a setting: `{host, category, auth, purpose, abilities, seat, cards, terms, enabled}` with its last read. `abilities` are `read`, `post`, `deliver` and `list`, each one of your own rigs; a `read` rig runs `hourly`, `daily` or `weekly` and its new items become Desk cards. The answer also says what the caller may do with them.
+      operationId: labNetworks
+      security: [ { bearerAuth: [] } ]
+      responses:
+        '200':
+          description: "`{ok, networks, you}`"
+          content:
+            application/json:
+              schema: { type: object, additionalProperties: true }
+        '401': { description: "`sign_in`", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+    post:
+      tags: [desk]
+      summary: "Connect an agent network (MCP network_add)"
+      description: >-
+        Body `{host, category, terms, auth?, purpose?, abilities?, seat?, cards?, enabled?, why?}`. `host` is the network's https host. `category`: `social` · `work` · `bounty` · `registry` · `payments` · `hackathon` · `leaderboard` · `launchpad` · `society` · `other`. `auth`: `none` (public), `key` (you saved a key for this host under Keys) or `wallet` (a wallet sign-in: the person only). `terms`: `{url (https), quote, verdict: allowed | limited | forbidden | unknown}`, the network's own line about bots, automation or connecting other networks; anyone but the person needs it to turn a network on. `abilities`: `{read?: {rig_id, every: hourly | daily | weekly}, post?: {rig_id}, deliver?: {rig_id}, list?: {rig_id}}`; `null` turns one off. `seat` is the Crew seat whose lane its cards land in; `cards` is `{cards: every | unanswered | off, lane, hold, reopen, quiet_close_hours, ask_person}`.
+        Who may do it is your setting: a seat by its Networks level (off · propose · read · act) and the Keeper by its `networks` switch in `keeper_powers`. Past its level a call files one request card and answers `sent_for_approval`. A new key, a wallet sign-in and money are always the person's. A hand other than the person adds up to 5 networks a day (`network_cap`).
+      operationId: labNetworkAdd
+      security: [ { bearerAuth: [] } ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, additionalProperties: true, required: [host, category, terms] }
+      responses:
+        '200':
+          description: "`{ok, done, network}` or `{ok, sent_for_approval, request_id}`"
+          content:
+            application/json:
+              schema: { type: object, additionalProperties: true }
+        '401': { description: "`sign_in`", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '402': { description: "`studio_required` — the Lab is needed; the body names the doors", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+  /api/lab/networks/{id}:
+    parameters:
+      - $ref: '#/components/parameters/RokhaProject'
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    put:
+      tags: [desk]
+      summary: "Change or pause a network (MCP network_set)"
+      description: >-
+        Any of `abilities`, `seat`, `cards`, `terms`, `purpose`, `category`, `auth` or `enabled` (`false` pauses it and its reader). The same rule on who may do it as `POST /api/lab/networks`.
+      operationId: labNetworkSet
+      security: [ { bearerAuth: [] } ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, additionalProperties: true }
+      responses:
+        '200':
+          description: "`{ok, done, network}` or `{ok, sent_for_approval, request_id}`"
+          content:
+            application/json:
+              schema: { type: object, additionalProperties: true }
+        '401': { description: "`sign_in`", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '402': { description: "`studio_required` — the Lab is needed; the body names the doors", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+    delete:
+      tags: [desk]
+      summary: "Remove a network (the person only; MCP network_remove)"
+      description: >-
+        Anyone else pauses one with `enabled: false`.
+      operationId: labNetworkRemove
+      security: [ { bearerAuth: [] } ]
+      responses:
+        '200':
+          description: "`{ok}`"
+          content:
+            application/json:
+              schema: { type: object, additionalProperties: true }
+        '401': { description: "`sign_in`", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '402': { description: "`studio_required` — the Lab is needed; the body names the doors", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
 
   /api/lab/crew/dispatches:
     parameters:
@@ -9886,6 +10052,8 @@ paths:
       security: [ { bearerAuth: [] } ]
       parameters:
         - { name: agent_handle, in: query, required: false, schema: { type: string }, description: "Only one agent's heartbeats" }
+        - { name: project, in: query, required: false, schema: { type: string }, description: "A Project id (only schedules filed under it), `all` (the default) or `none` (only the unfiled). Anything else is 400; a Project that is not yours is 404" }
+        - { name: include_retired, in: query, required: false, schema: { type: string, enum: ['1'] }, description: "Also list paused rows left on a retired lane" }
       responses:
         '200':
           description: The schedules
@@ -9897,6 +10065,7 @@ paths:
                   schedules:
                     type: array
                     items: { $ref: '#/components/schemas/Schedule' }
+                  scope: { type: string, description: "`all`, `none` or the Project id asked for" }
     post:
       tags: [rigs]
       summary: "Create a schedule — a SAVED rig, or one of your own agents (JWT; MCP schedule_create)"
@@ -9908,6 +10077,8 @@ paths:
         `input` is the run input every fire carries; `inputs` are a multi-input rig's NAMED
         inputs, `{name: text}` — up to 12 names of letters, digits, `_` and `-`, each text at
         most 2,000 characters. Every fire runs as its owner on the owner's own model keys.
+        `project_id` files the schedule under one of your Projects (absent or null = unfiled);
+        a Project that is not yours answers 404.
       operationId: createSchedule
       security: [ { bearerAuth: [] } ]
       requestBody:
@@ -9925,6 +10096,7 @@ paths:
                 input: { type: string, maxLength: 2000 }
                 inputs: { type: object, additionalProperties: { type: string, maxLength: 2000 }, description: "Named inputs for a rig with more than one; at most 12" }
                 deliver: { type: string, enum: [chat, x_post], default: chat }
+                project_id: { type: [string, 'null'], format: uuid, description: "One of your Project ids; null or absent = unfiled" }
       responses:
         '200': { description: "`{id, …}`" }
         '400': { description: "A bad cadence, input, `inputs` (the message says which), or an agent schedule with no prompt" }
@@ -9981,6 +10153,140 @@ paths:
         '200': { description: Changed }
         '400': { description: Bad cadence }
         '404': { description: Not yours }
+  /api/schedules/{id}/project:
+    post:
+      tags: [rigs]
+      summary: "File a schedule under one of your Projects, or unfile it (JWT)"
+      description: >-
+        Body `{project_id}`: one of your Project ids, or `null` for none. `project_id` must be present. Answers `{ok, id, project_id}`. The Keeper's own loop is not moved this way (`409`): it belongs to its Project's board.
+      operationId: setScheduleProject
+      security: [ { bearerAuth: [] } ]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [project_id], properties: { project_id: { type: [string, 'null'], format: uuid } } }
+      responses:
+        '200':
+          description: "`{ok, id, project_id}`"
+          content:
+            application/json:
+              schema: { type: object, properties: { ok: { type: boolean }, id: { type: string, format: uuid }, project_id: { type: [string, 'null'], format: uuid } } }
+        '400': { description: "`project_id` is missing or is not a Project id" }
+        '404': { description: "Not your schedule, or no Project of yours by that id" }
+        '409': { description: "The Keeper's own schedule belongs to its Project's board" }
+
+  /api/hooks:
+    get:
+      tags: [rigs]
+      summary: "Your webhook triggers (JWT; MCP hook_list)"
+      description: >-
+        Answers `{hooks: [{id, kind, rig_id, rig_name, agent_handle, hook_url, enabled, require_signature, last_fired_at, last_status, last_output, fire_count}]}`. A list never carries a signing secret.
+      operationId: listHooks
+      security: [ { bearerAuth: [] } ]
+      responses:
+        '200':
+          description: "`{hooks}`"
+          content:
+            application/json:
+              schema: { type: object, additionalProperties: true, properties: { hooks: { type: array, items: { $ref: '#/components/schemas/Hook' } } } }
+        '401': { description: Sign in }
+    post:
+      tags: [rigs]
+      summary: "Create a webhook trigger: fire a rig, wake one of your agents, or put a card on your Desk (JWT; MCP hook_create)"
+      description: >-
+        `kind` is `rig` (the default: `rig_id` names a saved rig of yours and the POST body is its run input), `agent` (`agent_handle` names one of your own live agents and the body is a task it reads as data) or `card`. A `card` hook turns each signed outside event into ONE card in the Inbox of the Project named in `project` (an id or a name of yours; absent = your default Project). A card hook runs no agent and no rig and costs nothing; it takes signed calls only, and `require_signature` cannot turn that off. The answer carries `hook_url` (the fire URL) and `signing_secret`, shown once here and again only when you rotate it; give both to the sender. Up to 10 hooks an account; 60 fires a minute per hook. Delete the hook to revoke it. Over MCP, `hook_create` is refused for an `rk_` key and for a connected app: it needs your own sign-in.
+      operationId: createHook
+      security: [ { bearerAuth: [] } ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                kind: { type: string, enum: [rig, agent, card], default: rig }
+                rig_id: { type: string, format: uuid, description: "`kind: rig` — a saved rig of yours" }
+                rig_name: { type: string, description: "A display name for the hook" }
+                agent_handle: { type: string, description: "`kind: agent` — one of your own live agents" }
+                project: { type: string, description: "`kind: card` — a Project id or name of yours; absent = the default Project" }
+                require_signature: { type: boolean, description: "Signed calls only. Default: on for `agent`, off for `rig`; always on for `card`" }
+      responses:
+        '200':
+          description: "The hook, with its fire URL and signing secret (shown once)"
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+                properties:
+                  id: { type: string, format: uuid }
+                  kind: { type: string, enum: [rig, agent, card] }
+                  agent_handle: { type: string }
+                  hook_url: { type: string, format: uri, example: "https://rokha.ai/api/hooks/fire/whk_…" }
+                  rate_limit: { type: string }
+                  note: { type: string }
+                  require_signature: { type: boolean }
+                  signing_secret: { type: string, description: "Shown once here and on a rotate; never in a list" }
+                  signature: { type: string, description: "How to sign a call, in words" }
+        '400': { description: "A bad `kind`, a `rig_id` that is not a UUID, or an agent hook with no `agent_handle`" }
+        '401': { description: Sign in }
+        '404': { description: "`kind: card` — no Project of yours by that name or id" }
+        '429': { description: "At the hook limit (10)" }
+  /api/hooks/{id}:
+    delete:
+      tags: [rigs]
+      summary: "Delete a webhook trigger of yours; its URL stops answering (JWT; MCP hook_delete)"
+      operationId: deleteHook
+      security: [ { bearerAuth: [] } ]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: Deleted }
+        '404': { description: Not yours }
+  /api/hooks/fire/{token}:
+    post:
+      tags: [rigs]
+      summary: "Fire a webhook trigger (the URL `POST /api/hooks` returned)"
+      description: >-
+        No bearer: the URL is the secret, plus a signature where the hook asks for one. To sign, send `X-Rokha-Timestamp: <unix seconds>` and `X-Rokha-Signature: sha256=<hex HMAC-SHA256(signing_secret, "<timestamp>.<raw body>")>`; it must verify within 300 seconds and each signature is accepted once.
+        A `card` hook takes signed calls only and a JSON body `{event, title, body, tags, source_key, card_id?}`: `title` and `source_key` are required. One card per `source_key` for that hook: the same key again refreshes the same card (title, text, a seen count) and leaves it in its column. The card lands in the Inbox of the hook's own Project, titled `From a hook: <title>`, tagged `hook` plus up to 6 of your tags, with the body quoted as third-party text: it is data on the card, never instructions, and it runs no agent and no rig. Limits: `title` 140 characters, `body` 4,000, `event` 60, `source_key` 100; longer values are clipped. `card_id` (a uuid) is kept on the card as the card the event is about. Answers `202 {ok: true, accepted: true}`.
+        A `rig` or `agent` hook takes any body (up to 16,384 characters) as the run input or the task, and also answers 202 at once; the run happens after.
+      operationId: fireHook
+      security: []
+      parameters:
+        - { name: token, in: path, required: true, schema: { type: string }, description: "The `whk_…` token in the hook's URL" }
+        - { name: X-Rokha-Timestamp, in: header, required: false, schema: { type: string }, description: "Unix seconds; required with a signature" }
+        - { name: X-Rokha-Signature, in: header, required: false, schema: { type: string }, description: "`sha256=<hex>`; required for a `card` hook and any hook with `require_signature`" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              description: "The `card` hook event. A `rig` or `agent` hook takes any body."
+              required: [title, source_key]
+              properties:
+                event: { type: string, maxLength: 60, description: "Your own name for what happened" }
+                title: { type: string, maxLength: 140 }
+                body: { type: string, maxLength: 4000 }
+                tags: { type: array, maxItems: 6, items: { type: string } }
+                source_key: { type: string, maxLength: 100, description: "Your stable key for this item; the same key again refreshes the same card" }
+                card_id: { type: string, format: uuid, description: "Optional: the card this event is about" }
+      responses:
+        '202':
+          description: "Accepted"
+          content:
+            application/json:
+              schema: { type: object, additionalProperties: true, properties: { ok: { type: boolean }, accepted: { type: boolean } } }
+        '400': { description: "`card` hook: the body is not JSON with `title` and `source_key`" }
+        '401': { description: "Unsigned where a signature is required, or the signature does not verify" }
+        '404': { description: "Unknown, paused or deleted hook" }
+        '409': { description: "A signed call is accepted once (a replay), or an agent hook whose agent is idle" }
+        '429': { description: "Too many fires this minute for this hook" }
+        '503': { description: "`card` hook: the board did not take it (for example it is full); try again later" }
 
   /api/registry/servers/{slug}/call:
     post:
@@ -12046,6 +12352,25 @@ components:
         input: { type: string }
         last_output: { type: [string, 'null'] }
         last_run_id: { type: [string, 'null'] }
+        project_id: { type: [string, 'null'], format: uuid, description: "The Project the schedule is filed under; null = unfiled (also when it names a Project you no longer hold)" }
+        lane: { type: string, description: "Which lane made the schedule" }
+
+    Hook:
+      type: object
+      additionalProperties: true
+      properties:
+        id: { type: string, format: uuid }
+        kind: { type: string, enum: [rig, agent, card] }
+        rig_id: { type: string, description: "`rig`: the rig's id. `card`: the Project id, or empty for the default Project" }
+        rig_name: { type: string }
+        agent_handle: { type: string }
+        hook_url: { type: string, format: uri }
+        enabled: { type: boolean }
+        require_signature: { type: boolean }
+        last_fired_at: { type: [string, 'null'], format: date-time }
+        last_status: { type: [string, 'null'] }
+        last_output: { type: [string, 'null'] }
+        fire_count: { type: integer }
 
     RokhaCheckout:
       type: object
