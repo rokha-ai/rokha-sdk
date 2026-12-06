@@ -24,6 +24,18 @@ Lands with the server deploy of the same batch. The API, the MCP tools and the S
 
 What is next: walking every signed-in screen in the new look and tightening what still reads rough.
 
+## 2026-12-06 — Rokha has no coin of its own
+
+### Removed
+
+- **$ROKHA references — Rokha has no coin of its own; the `rokha` payment rail value is gone (card, USDC, SOL remain).** No House-made coin ($ROKHA, $LABS, $RXA, $MCP) opens anything on Rokha or is offered anywhere in the API, the SDKs or the docs. Pricing is free to start, then a run pack (100 runs for $1), then the Lab ($29.99 a month); pay by card, USDC or SOL (EVM USDC where listed).
+- **Schema (`schemas/openapi.yaml`).** `rokha` is no longer a request value for `rail` on `POST /api/products/{id}/checkout`, `POST /api/studio/checkout`, `POST /api/hires/{id}/checkout`, MCP `subscribe`, or in the offered `rails` lists (`RunPack.rails`, `HireCreated.checkout.rails`). The `RokhaCheckout` schema, `RunLadder.lab.hold_rokha`, the `holder` value of `GET /api/studio/access` `access` and its `tokens` field are gone. Every `402 studio_required` now names the Lab alone. Records made before the rail closed (purchases, hires, tasks) may still read `rokha`, so those response enums keep it, marked retired.
+- **SDKs.** TypeScript: `SubscribeRequest.rail` is `'usdc' | 'sol' | 'card'`; `RunPack.rails` drops `'rokha'`; `RunLadder.lab` drops `hold_rokha`; `StudioAccess` drops `tokens` and the `'holder'` access value. Python: `subscribe(rail=...)` takes `"usdc" | "sol" | "card"`; `StudioAccess` drops `tokens`.
+- **Docs.** The `$ROKHA` page (`rokha-coin.html`) is deleted; the Lab is the one way to full access on the embed, media and agent-interfaces pages.
+- **`ro` CLI.** The gate no longer names a held Lab; it reads sign-in plus the Lab, checked live, as before.
+
+Hold gates and hold locks on an owner's own token, Sigil, Signet (launch tools included), Hunt and Mark Check are unchanged.
+
 ## 2026-12-05 — Artifacts and card hooks on the Desk, seats held to their spec, calling another agent, schedules by project
 
 Lands with the server deploy of the same batch.

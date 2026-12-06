@@ -242,7 +242,7 @@ export interface RunPack {
   price?: string;
   per_run?: string;
   buy?: string;
-  rails: Array<'x402' | 'usdc' | 'sol' | 'rokha' | 'signet' | 'card'>;
+  rails: Array<'x402' | 'usdc' | 'sol' | 'signet' | 'card'>;
   spent?: string;
   no_refunds: true;
 }
@@ -251,7 +251,7 @@ export interface RunPack {
 export interface RunLadder {
   free: { runs_per_day: number; who?: string; models?: string; resets?: string };
   run_pack: RunPack;
-  lab: { month_usd: number; hold_rokha: number; start: string; gives?: string; no_refunds: true };
+  lab: { month_usd: number; start: string; gives?: string; no_refunds: true };
 }
 
 export type BudgetRefusalCode =
@@ -275,9 +275,9 @@ export interface BudgetRefusal {
 }
 
 export interface SubscribeRequest {
-  /** usdc, sol or rokha for an agent (needs `payer_wallet`); card returns a Stripe link for a person. */
-  rail: 'usdc' | 'sol' | 'rokha' | 'card';
-  /** The Solana wallet the payment is sent FROM (usdc, sol, rokha). */
+  /** usdc or sol for an agent (needs `payer_wallet`); card returns a Stripe link for a person. */
+  rail: 'usdc' | 'sol' | 'card';
+  /** The Solana wallet the payment is sent FROM (usdc, sol). */
   payer_wallet?: string;
   ref_code?: string;
 }
@@ -298,9 +298,8 @@ export interface LabStatus {
 export interface StudioAccess {
   /** true = full access. */
   studio: boolean;
-  access: 'licensed' | 'rent' | 'trialing' | 'free_window' | 'holder' | 'house' | 'none' | string;
+  access: 'licensed' | 'rent' | 'trialing' | 'free_window' | 'house' | 'none' | string;
   current_period_end?: string;
-  tokens?: number;
   /** Do I have the Lab, and what is left today. */
   lab?: LabStatus;
   [extra: string]: unknown;

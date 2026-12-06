@@ -513,13 +513,13 @@ class RokhaClient:
 
     def subscribe(
         self,
-        rail: Literal["usdc", "sol", "rokha", "card"],
+        rail: Literal["usdc", "sol", "card"],
         payer_wallet: str | None = None,
         ref_code: str | None = None,
     ) -> dict[str, Any]:
         """Start your own Lab month — ``POST /api/studio/checkout`` with
         ``product: month``, the REST twin of MCP ``subscribe``. usdc +
-        ``payer_wallet`` → exact pay instructions; sol / rokha +
+        ``payer_wallet`` → exact pay instructions; sol +
         ``payer_wallet`` → a 60-second quote; card → a Stripe link for a
         person. All payments are final."""
         body: dict[str, Any] = {"product": "month", "rail": rail}

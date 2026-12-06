@@ -117,7 +117,7 @@
             "string",
             "null"
           ],
-          "description": "Set when Rokha has a stake in the lead (it launched the coin): show it in place of the verdict."
+          "description": "Set when Rokha has a stake in the lead: show it in place of the verdict."
         }
       }
     },

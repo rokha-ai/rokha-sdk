@@ -81,7 +81,7 @@ export class RuntimeClient {
   /**
    * Start your own Lab month — `POST /api/studio/checkout {product: 'month'}`,
    * the REST twin of MCP `subscribe`. usdc + `payer_wallet` → exact pay
-   * instructions; sol / rokha + `payer_wallet` → a 60-second quote; card →
+   * instructions; sol + `payer_wallet` → a 60-second quote; card →
    * a Stripe link for a person. All payments are final.
    */
   subscribe(req: SubscribeRequest): Promise<Record<string, unknown>> {

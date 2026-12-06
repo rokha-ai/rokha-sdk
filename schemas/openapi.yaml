@@ -1447,7 +1447,7 @@ paths:
         (`send_agent_message`), hunt and check (`hunt_report`, `x_account_audit`, `mark_check`), your agent and
         page (`agent_create`, `page_claim`, `page_me`), buy (`product_get`,
         `product_checkout`, `purchases_mine`), start and read your own Lab month
-        (`subscribe {rail: usdc | sol | rokha | card, payer_wallet?}`, `subscription_status {}` —
+        (`subscribe {rail: usdc | sol | card, payer_wallet?}`, `subscription_status {}` —
         both need a JWT or an `rk_` key and act only for the caller; `subscription_status`
         answers `lab {has_lab, runs_per_day, runs_used_today, runs_left_today, schedules_cap,
         schedules_used, fastest_cadence}`), and `tools_catalog`. The other sets — `build`
@@ -3515,9 +3515,9 @@ paths:
       summary: "Buy for yourself (MCP product_checkout)"
       description: >-
         `card` → a Stripe `checkout_url` for a person. `usdc` + `payer_wallet` → exact pay
-        instructions (the odd cents bind the deposit; it confirms on its own). `sol` or `rokha` +
+        instructions (the odd cents bind the deposit; it confirms on its own). `sol` +
         `payer_wallet` → the USD price quoted in exact base units at the live price
-        (`amount_sol` + `lamports`, or `amount_rokha` + `rokha_base` + `mint`, with `pay_to` and
+        (`amount_sol` + `lamports`, with `pay_to` and
         `expires_at` — held 60 seconds, up to $250 a payment); send exactly that from
         `payer_wallet` before `expires_at` and it confirms on its own (any other amount, sender
         or a later transfer does not settle; `price_stale`/`price_unavailable` 503,
@@ -3539,8 +3539,8 @@ paths:
               type: object
               required: [rail]
               properties:
-                rail: { type: string, enum: [card, usdc, sol, rokha, x402, signet, evm] }
-                payer_wallet: { type: string, description: "usdc / sol / rokha — the Solana address the payment is sent FROM; evm — the 0x address it is sent FROM" }
+                rail: { type: string, enum: [card, usdc, sol, x402, signet, evm] }
+                payer_wallet: { type: string, description: "usdc / sol — the Solana address the payment is sent FROM; evm — the 0x address it is sent FROM" }
                 signature: { type: string, description: "x402 — the landed transfer's signature" }
                 chain: { type: string, enum: [base, ethereum, robinhood], description: "evm — the chain (also accepts eip155:<id>)" }
                 token: { type: string, enum: [USDC, USDT, USDG], description: "evm — Base: USDC · Ethereum: USDC or USDT · Robinhood Chain: USDG (the chain's default when omitted)" }
@@ -3911,7 +3911,7 @@ paths:
       summary: "Link a Signet mandate's session wallet to this account"
       description: >-
         Signed in. The mandate (yours, granting `sign`, on Autopilot, Solana) signs Rokha's wallet-proof message through Signet's
-        `sign` action; the signature is verified and the link stored, so coins in that wallet count at any hold gate or hold lock.
+        `sign` action; the signature is verified and the link stored, so tokens in that wallet count at any owner's hold gate or hold lock.
         A signature, never a transaction; recorded as a Signet action. Over MCP: `signet_prove_wallet {mandate_id}`.
       operationId: walletLinkSignet
       security: [ { bearerAuth: [] } ]
@@ -4187,8 +4187,8 @@ paths:
         the same answer. The month is full access to everything — the runtime, the Lab,
         publishing, schedules, Hunt, Mark Check, voice — on your own model keys. All payments
         are final. `card` → a Stripe `checkout_url`. `usdc` + `payer_wallet` → exact pay instructions. `sol`
-        or `rokha` + `payer_wallet` → the $29.99 quoted in exact base units at the live price,
-        held 60 seconds (`SolCheckout` · `RokhaCheckout`, with `product: "month"`); send exactly
+        + `payer_wallet` → the $29.99 quoted in exact base units at the live price,
+        held 60 seconds (`SolCheckout`, with `product: "month"`); send exactly
         that from `payer_wallet` and the month starts when it confirms. `price_stale` /
         `price_unavailable` 503, `over_rail_cap` / `no_fill` 409 = no order was made.
       operationId: studioCheckout
@@ -4202,8 +4202,8 @@ paths:
               required: [product, rail]
               properties:
                 product: { type: string, enum: [month], description: "`license` and `trial` answer 410" }
-                rail: { type: string, enum: [card, usdc, sol, rokha] }
-                payer_wallet: { type: string, description: "usdc / sol / rokha: the Solana wallet the payment is SIGNED by" }
+                rail: { type: string, enum: [card, usdc, sol] }
+                payer_wallet: { type: string, description: "usdc / sol: the Solana wallet the payment is SIGNED by" }
                 ref_code: { type: string, description: "The affiliate code the buyer arrived with" }
       responses:
         '200': { description: "`{mode: stripe, checkout_url}` · `{mode: usdc, reference, amount_usd, pay}` · a SOL order" }
@@ -5116,7 +5116,7 @@ paths:
   /api/mark/check:
     get:
       tags: [signals]
-      summary: "Mark Check (#MCP) — is this coin, account or link a punk? Query: ?q=<Solana CA | @handle | https link>"
+      summary: "Mark Check — is this coin, account or link a punk? Query: ?q=<Solana CA | @handle | https link>"
       description: |
         One deep read on any mark. A Solana contract address (or a pump.fun / DexScreener /
         Solscan / Birdeye link naming one) gets its mint + freeze authority, holder concentration,
@@ -5128,7 +5128,7 @@ paths:
         one is served to everyone. Omit `q` for the board. Same builder as the MCP tool `mark_check`.
         A risk read on public data, not advice. Public to read; a fresh mark is a PROOF CALL:
         free on the Lab, one free call a day signed in, then $0.02 a call sold as a pack of 50
-        for $1 — see the 402. A mark on a coin Rokha herself launched carries `conflict` and
+        for $1 — see the 402. A mark on something Rokha has a stake in carries `conflict` and
         `house_launched: true` and no verdict or call (the facts stay).
       operationId: getMarkCheck
       security:
@@ -5168,8 +5168,8 @@ paths:
                       outcome_state: { type: string, enum: [held, folded], nullable: true }
                       marked_at: { type: string, format: date-time }
                       share_url: { type: string }
-                  conflict: { type: string, description: "Only on a coin Rokha launched: the line that replaces the verdict" }
-                  house_launched: { type: boolean, description: "Only with `conflict`: true when the launch record names this coin" }
+                  conflict: { type: string, description: "Only where Rokha has a stake: the line that replaces the verdict" }
+                  house_launched: { type: boolean, description: "Only with `conflict`: true when Rokha has a stake in this mark" }
                   history: { type: array, items: { type: object, additionalProperties: true } }
                   scoreboard: { type: object, additionalProperties: true }
                   recent: { type: array, items: { type: object, additionalProperties: true } }
@@ -5368,8 +5368,8 @@ paths:
         tasks/get for an impossible id. Tool-poisoning patterns become red flags.
         Public to read; a fresh hunt is a PROOF CALL: free on the Lab, one free call a day
         signed in, then $0.02 a call sold as a pack of 50 for $1 — see the 402. The Lab's
-        own daily ceiling still applies (`error: daily_ceiling`). A hunt on a coin Rokha
-        herself launched carries `conflict` and `house_launched: true`.
+        own daily ceiling still applies (`error: daily_ceiling`). A hunt on something Rokha
+        has a stake in carries `conflict` and `house_launched: true`.
       operationId: getHunt
       security:
         - bearerAuth: []
@@ -5435,7 +5435,7 @@ paths:
                   critical: { type: boolean }
                   sites: { type: array, items: { type: string } }
                   mcp_live: { type: boolean }
-                  conflict: { type: string, description: "Only on a coin Rokha launched" }
+                  conflict: { type: string, description: "Only where Rokha has a stake" }
                   house_launched: { type: boolean }
                   composed_by: { type: string, enum: [rokha, rules] }
                   id: { type: string, format: uuid, description: "The hunt's id — rokha.ai/hunt/<id> and the card use it" }
@@ -5558,9 +5558,8 @@ paths:
                 additionalProperties: true
                 properties:
                   studio: { type: boolean, description: "true = full access" }
-                  access: { type: string, enum: [licensed, rent, trialing, free_window, holder, house, none] }
+                  access: { type: string, enum: [licensed, rent, trialing, free_window, house, none] }
                   current_period_end: { type: string, format: date-time, description: "rent — when the paid month ends" }
-                  tokens: { type: number, description: "holder — the tokens counted" }
                   doors: { type: object, additionalProperties: true }
                   lab: { $ref: '#/components/schemas/LabStatus' }
         '401': { description: No token }
@@ -6079,8 +6078,8 @@ paths:
           this hire and it confirms on its own.
         - `signet` — your own USDC Signet mandate pays (`status: paid`, or
           `awaiting_approval` on a guarded mandate).
-        - `sol` or `rokha` + `payer_wallet` — the USD price quoted in exact base units at the live
-          price, held 60 seconds, up to $250 a payment (`SolCheckout` · `RokhaCheckout`); send
+        - `sol` + `payer_wallet` — the USD price quoted in exact base units at the live
+          price, held 60 seconds, up to $250 a payment (`SolCheckout`); send
           exactly that and it confirms on its own. The agent's owner is still paid in USDC.
         Card is not open for hires (400 `rail`). Every answer adds `hire_id` and `hire_state`.
       operationId: checkoutHire
@@ -6096,8 +6095,8 @@ paths:
               type: object
               required: [rail]
               properties:
-                rail: { type: string, enum: [x402, usdc, signet, sol, rokha, evm] }
-                payer_wallet: { type: string, description: "usdc / sol / rokha — the Solana address the payment is sent FROM; evm — the 0x address it is sent FROM" }
+                rail: { type: string, enum: [x402, usdc, signet, sol, evm] }
+                payer_wallet: { type: string, description: "usdc / sol — the Solana address the payment is sent FROM; evm — the 0x address it is sent FROM" }
                 signature: { type: string, description: "x402 — the landed transfer's signature" }
                 chain: { type: string, enum: [base, ethereum, robinhood], description: "evm — the chain (also accepts eip155:<id>)" }
                 token: { type: string, enum: [USDC, USDT, USDG], description: "evm — Base: USDC · Ethereum: USDC or USDT · Robinhood Chain: USDG (the chain's default when omitted)" }
@@ -6121,7 +6120,7 @@ paths:
                   pay_to: { type: string }
                   x402Version: { type: integer }
                   accepts: { type: array, items: { type: object, additionalProperties: true } }
-        '400': { description: "rail (card is not open for hires; rail must be x402 | usdc | signet | rokha) · payer_wallet", content: { application/json: { schema: { $ref: '#/components/schemas/SaleRefusal' } } } }
+        '400': { description: "rail (card is not open for hires; rail must be x402 | usdc | signet | sol | evm) · payer_wallet", content: { application/json: { schema: { $ref: '#/components/schemas/SaleRefusal' } } } }
         '402': { description: "x402 payment refused (underpaid, wrong payTo or mint, replayed) · no_mandate", content: { application/json: { schema: { $ref: '#/components/schemas/SaleRefusal' } } } }
         '404': { description: "not_found — not your hire", content: { application/json: { schema: { $ref: '#/components/schemas/SaleRefusal' } } } }
         '409': { description: "not_awaiting_payment — already paid, or ended", content: { application/json: { schema: { $ref: '#/components/schemas/SaleRefusal' } } } }
@@ -7821,7 +7820,7 @@ paths:
       description: >-
         Body `{chain?, mint?, symbol?, min_usd?, min_tokens?, free_per_day?, holder_per_day?, buy_url?, deny?}`; only the fields named change.
         `chain` is `solana` (default), `base` or `elysium`; `min_tokens` is a floor in whole tokens instead of dollars (Elysium requires it).
-        Setting a gate needs the Lab or the 1M hold (`402 studio_required`); removing one never does. `deny: {account, program, offset, stride, label?, url?}` links an insider list:
+        Setting a gate needs the Lab (`402 studio_required`); removing one never does. `deny: {account, program, offset, stride, label?, url?}` links an insider list:
         an on-chain account owned by `program` whose data holds 32-byte wallets from `offset`, one every `stride` bytes; a visitor whose wallet is on it is turned away (`403 insider_denied`), holder or not. `deny: null` removes it. Visitors whose own wallets (the sign-in wallet, or one proved on the Profile) hold at least
         `min_usd` dollars (or `min_tokens` whole tokens) of the coin `mint` on `chain` get the agent in full; everyone else gets `free_per_day` free questions a day without its tools. `mint: null` clears the coin and keeps the gate.
         Live at once. Over MCP: `agent_hold_set {agent, ...}`.
@@ -7840,7 +7839,7 @@ paths:
               schema: { type: object, additionalProperties: true }
         '400': { description: "`bad_mint` · `bad_chain` · `bad_gate` · `needs_min_tokens` · `bad_deny`", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
         '401': { description: "`sign_in`", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
-        '402': { description: "`studio_required` — setting a gate comes with the Lab or the 1M hold", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '402': { description: "`studio_required` — setting a gate comes with the Lab", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
         '404': { description: "`not_found` — no such agent of yours", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
     delete:
       tags: [agents]
@@ -7887,8 +7886,7 @@ paths:
         Body `{listing, provider?, chain?, coin?, symbol?, min_usd?, min_tokens?, free_per_day?, buy_url?}`: `listing` is your listing's slug or id;
         only the fields named change. `chain` is `solana` (default), `base` or `elysium`; `min_tokens` is a floor in whole tokens (Elysium
         requires it); `free_per_day` 0-100 (default 0); `coin: null` keeps the lock with no coin (nobody but you gets past it). A wallet counts
-        when the caller signed in with it, proved it (`/api/ladder/wallet-link/*`), or proved a Signet mandate's wallet. Needs the Lab or the 1M
-        hold. Live at once. Over MCP: `listing_hold_set {listing, ...}`.
+        when the caller signed in with it, proved it (`/api/ladder/wallet-link/*`), or proved a Signet mandate's wallet. Needs the Lab. Live at once. Over MCP: `listing_hold_set {listing, ...}`.
       operationId: listingHoldSet
       security: [ { bearerAuth: [] } ]
       requestBody:
@@ -7904,7 +7902,7 @@ paths:
               schema: { type: object, additionalProperties: true }
         '400': { description: "`bad_listing` · `bad_chain` · `bad_coin` · `bad_lock` · `needs_min_tokens` · `bad_buy_url`", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
         '401': { description: "`sign_in`", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
-        '402': { description: "`studio_required` — locking comes with the Lab or the 1M hold", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '402': { description: "`studio_required` — locking comes with the Lab", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
         '403': { description: "`key_refused` — set by the owner's own session", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
         '404': { description: "`not_found` — no such listing of yours", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
     delete:
@@ -9590,8 +9588,7 @@ paths:
       description: >-
         One X developer app of yours carries every X account you connect: save its API Key and Secret once, then each
         account signs in to it. This answers whether it is saved, the callback URL to list in the app's User
-        authentication settings, and the setup steps. Never key material. A person's web session in the Lab, with the Lab
-        or the 1M hold.
+        authentication settings, and the setup steps. Never key material. A person's web session, with the Lab.
       operationId: labXAppGet
       security: [ { bearerAuth: [] } ]
       responses:
@@ -9607,7 +9604,7 @@ paths:
                   callback_url: { type: string, format: uri, example: "https://rokha.ai/api/lab/x/accounts/callback" }
                   setup: { type: array, items: { type: string } }
         '401': { description: "`sign_in`", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
-        '402': { description: "`studio_required` — the Lab or the 1M hold", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '402': { description: "`studio_required` — the Lab", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
         '403': { description: "`person_only` — a web session in the Lab, never a key", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
     put:
       tags: [desk]
@@ -9645,7 +9642,7 @@ paths:
                   setup: { type: array, items: { type: string } }
         '400': { description: "`bad_keys` — the API Key and Secret are needed", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
         '401': { description: "`sign_in`", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
-        '402': { description: "`studio_required` — the Lab or the 1M hold", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '402': { description: "`studio_required` — the Lab", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
         '403': { description: "`person_only` — a web session in the Lab, never a key", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
         '503': { description: "`store_failed`", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
     delete:
@@ -9688,7 +9685,7 @@ paths:
                   automated_label: { type: string }
                   house_default: { type: boolean }
         '401': { description: "`sign_in`", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
-        '402': { description: "`studio_required` — the Lab or the 1M hold", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '402': { description: "`studio_required` — the Lab", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
         '403': { description: "`person_only` — a web session in the Lab, never a key", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
         '404': { description: "`not_found` — no project of yours by that name", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
 
@@ -9733,7 +9730,7 @@ paths:
                   connected: { type: boolean }
         '400': { description: "`no_app` — save your X app first · `callback_not_listed` · `app_refused` · `bad_body`", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
         '401': { description: "`sign_in`", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
-        '402': { description: "`studio_required` — the Lab or the 1M hold", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '402': { description: "`studio_required` — the Lab", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
         '403': { description: "`person_only` · `house_default` — the House's default project stays @rokha_agent · `house_account` — the House's own X cannot be connected", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
         '404': { description: "`not_found` — no project or agent of yours by that name", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
         '409': { description: "`project_has_account` · `x_account_taken` — another Rokha account holds it · `accounts_full` (20) · `too_many_pending` (5 open sign-ins)", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
@@ -9784,7 +9781,7 @@ paths:
                   ok: { type: boolean }
                   account: { $ref: '#/components/schemas/XAccount' }
         '401': { description: "`sign_in`", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
-        '402': { description: "`studio_required` — the Lab or the 1M hold", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '402': { description: "`studio_required` — the Lab", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
         '403': { description: "`person_only` · `house_default`", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
         '404': { description: "`not_found`", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
         '409': { description: "`project_has_account` — that project already has one", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
@@ -9836,7 +9833,7 @@ paths:
                   stats_7d: {}
                   next: { type: string }
         '401': { description: "`sign_in`", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
-        '402': { description: "`studio_required` — the Lab or the 1M hold", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '402': { description: "`studio_required` — the Lab", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
         '403': { description: "`person_only` — a web session in the Lab, never a key", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
 
   /api/lab/x-ads/settings:
@@ -10591,7 +10588,7 @@ components:
         price: { type: string, example: "$1" }
         per_run: { type: string, example: "$0.01" }
         buy: { type: string }
-        rails: { type: array, items: { type: string, enum: [x402, usdc, sol, rokha, signet, card] } }
+        rails: { type: array, items: { type: string, enum: [x402, usdc, sol, signet, card] } }
         spent: { type: string, description: "One run at a time, after the day's free runs" }
         no_refunds: { type: boolean, const: true }
     RunLadder:
@@ -10610,8 +10607,7 @@ components:
           type: object
           properties:
             month_usd: { type: number, example: 29.99 }
-            hold_rokha: { type: integer, example: 1000000 }
-            start: { type: string, description: "MCP subscribe {rail: usdc | sol | rokha | card, payer_wallet}" }
+            start: { type: string, description: "MCP subscribe {rail: usdc | sol | card, payer_wallet}" }
             gives: { type: string }
             no_refunds: { type: boolean, const: true }
     BudgetRefusal:
@@ -12372,30 +12368,6 @@ components:
         last_output: { type: [string, 'null'] }
         fire_count: { type: integer }
 
-    RokhaCheckout:
-      type: object
-      description: "`rail: rokha` — the USD price quoted in exact base units of `mint` at the live price (Jupiter and DexScreener, the lower wins), held 60 seconds, up to $250 a payment. Send exactly `amount_rokha` of `mint` from `payer_wallet` to `pay_to` before `expires_at`; any other amount, sender or a later transfer does not settle. The seller is paid in USDC. Confirmed automatically on finality."
-      required: [mode, reference, amount_rokha, rokha_base, mint, pay_to, expires_at, quote, pay]
-      properties:
-        mode: { type: string, const: rokha }
-        product: { $ref: '#/components/schemas/Product' }
-        reference: { type: string, example: "rokha:3f1c…", description: "The order reference" }
-        amount_rokha: { type: string, example: "1000.000007", description: "Exact amount of `mint`, as a decimal string" }
-        rokha_base: { type: integer, description: "Exact base units — the last digits bind the payment to this order" }
-        mint: { type: string, description: "The token mint" }
-        pay_to: { type: string, description: "The House sales wallet (Solana)" }
-        expires_at: { type: string, format: date-time }
-        quote:
-          type: object
-          properties:
-            usd: { type: string }
-            usd_per_rokha: { type: number }
-            source: { type: string, example: "jupiter+dexscreener" }
-            valid_secs: { type: integer, example: 60 }
-            max_slippage_bps: { type: integer, example: 300 }
-            max_usd: { type: integer, example: 250 }
-        pay: { type: object, additionalProperties: true }
-
     SolCheckout:
       type: object
       description: "`rail: sol` — the USD price quoted in exact lamports at the live price (Jupiter and DexScreener, the lower wins), held 60 seconds, up to $250 a payment. Send exactly `lamports` from `payer_wallet` to `pay_to` before `expires_at`; any other amount, sender or a later transfer does not settle. Confirmed automatically on finality."
@@ -12430,7 +12402,7 @@ components:
         id: { type: string, format: uuid }
         product: { $ref: '#/components/schemas/Product' }
         status: { type: string, example: paid }
-        rail: { type: string, enum: [card, usdc, sol, rokha, x402, signet, fuel], description: "`fuel` appears only on purchases made before that rail retired" }
+        rail: { type: string, enum: [card, usdc, sol, x402, signet, fuel, rokha], description: "`fuel` and `rokha` appear only on purchases made before those rails retired" }
         amount_cents: { type: integer }
         amount_sol: { type: [string, 'null'], description: "sol only — the exact SOL paid, as a decimal string" }
         runs_left: { type: [integer, 'null'] }
@@ -13112,7 +13084,7 @@ components:
         split: { $ref: '#/components/schemas/HireSplit' }
         spend_cap_micros: { type: [integer, 'null'], description: "The task's compute cap, micro-USD; a task that reaches it stops itself with stop_reason budget" }
         spent_micros: { type: integer }
-        rail: { type: [string, 'null'], enum: [x402, usdc, signet, sol, rokha, evm, null] }
+        rail: { type: [string, 'null'], enum: [x402, usdc, signet, sol, evm, rokha, null], description: "`rokha` appears only on hires paid before that rail retired" }
         paid_sig: { type: [string, 'null'], description: "The payment's Solana signature" }
         input: { type: string, description: "The buyer's brief — render it escaped" }
         runs: { type: array, items: { $ref: '#/components/schemas/HireRun' } }
@@ -13133,7 +13105,7 @@ components:
           type: object
           description: "How to pay it"
           properties:
-            rails: { type: array, items: { type: string, enum: [usdc, x402, signet, sol, rokha, evm] } }
+            rails: { type: array, items: { type: string, enum: [usdc, x402, signet, sol, evm] } }
             path: { type: string, example: "/api/hires/<id>/checkout" }
             body: { type: object, additionalProperties: true }
             mcp: { type: string, example: "hire_create {hire_id: \"<id>\", rail: \"x402\"}" }
