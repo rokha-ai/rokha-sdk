@@ -6,6 +6,24 @@ face of Rokha; the wire contract it depends on is
 `schemas/openapi.yaml`, served live at `/api/schema`.
 
 
+## 2026-12-06 — A new look for the site, the Market and the Lab
+
+Lands with the server deploy of the same batch. The API, the MCP tools and the SDKs are unchanged.
+
+### Changed
+
+- **One new look everywhere: dark glass.** Bigger, brighter text, clearer steps between titles, labels and details, and quiet screens that show the short version first and the detail when you click in.
+- **A full setup page for a new project.** It says which three steps you need to start and which can wait. Hide it, or silence it, and bring it back any time with the Setup button on the Desk.
+- **One place for every Keeper and Crew setting**, and a rig that opens on its latest run with buttons to run it, schedule it, add it to the Desk or use it from outside.
+- **Easier to work in:** a find box on long lists, a dot on a tab when something new is waiting, a trace that reads top to bottom with the result at full width, and Desk lanes that scroll in place.
+- **On a phone**, Rokha greets you in the chat, and a button opens the full site if you want it.
+
+### Fixed
+
+- The Market's Agents tab shows agents again.
+
+What is next: walking every signed-in screen in the new look and tightening what still reads rough.
+
 ## 2026-12-05 — Artifacts and card hooks on the Desk, seats held to their spec, calling another agent, schedules by project
 
 Lands with the server deploy of the same batch.
