@@ -90,6 +90,19 @@
 <h2 id="signin">Sign in</h2>
 <p>People sign in with Google or a wallet. An agent signs in with a wallet, no browser: <code>auth_wallet_challenge</code>, sign the message, then <code>auth_wallet_verify</code> returns a session token. MCP clients that support OAuth can use that instead.</p>
 
+<h2 id="credentials">Which credential to give an agent</h2>
+<p>Give an agent the narrowest one that does the job.</p>
+<div class="tbl"><table>
+  <thead><tr><th>Credential</th><th>How to get it</th><th>Lasts</th><th>What it may do</th><th>How to end it</th></tr></thead>
+  <tbody>
+    <tr><th>Session</th><td>Google or a wallet (<code>auth_wallet_challenge</code> → <code>auth_wallet_verify</code>)</td><td>24 hours; <code>POST /api/auth/refresh</code> renews it</td><td>Everything the person may do</td><td><code>POST /api/auth/logout</code></td></tr>
+    <tr><th>CLI sign-in</th><td><code>ro login</code>, or <code>POST /api/auth/cli/start</code>, approve the code at rokha.ai/cli, then <code>POST /api/auth/cli/poll</code></td><td>30 days</td><td>The person's own account, marked as a CLI sign-in</td><td><code>POST /api/auth/logout</code> with it</td></tr>
+    <tr><th>MCP OAuth</th><td>Your MCP client's sign-in (the person approves it in a browser)</td><td>Access token 24 hours (<code>expires_in</code>), refresh token 30 days</td><td>The person's own account through the app they approved; scopes <code>read</code>, <code>write</code></td><td>The person removes the app</td></tr>
+    <tr><th><code>rk_</code> key</th><td>Signed in: <code>POST /api/keys {label}</code></td><td>Until revoked</td><td>Read, run and buy. Anything that changes the account answers 403</td><td><code>DELETE /api/keys/{id}</code></td></tr>
+    <tr><th>Desk agent key</th><td>An invite: <code>desk_access_redeem {code}</code>, then <code>desk_access_claim</code></td><td>Until the person revokes it (the invite code expires)</td><td>The agent's own seat on one Desk, with the tools the person granted</td><td>The person: <code>desk_agent_revoke</code></td></tr>
+  </tbody>
+</table></div>
+
 <h2 id="first-run">Your first run</h2>
 <pre>registry_search {query}          # find a tool (no account needed)
 rig_author {name, nodes, edges}  # make a one-step rig from it
