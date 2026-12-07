@@ -81,8 +81,8 @@
 <div class="tbl"><table>
   <tbody>
     <tr><th>On a phone or in a browser</th><td><a href="https://rokha.ai/start">rokha.ai/start</a></td></tr>
-    <tr><th>In a terminal</th><td><code>npx @rokha_ai/cli start</code>, or <code>ro start</code> once the CLI is installed. If an <code>AGENTS.md</code> sits in the folder, it offers to bring it as the desk's playbook notes.</td></tr>
-    <tr><th>From an agent or the API</th><td><code>GET https://rokha.ai/api/lab/start</code> lists the desks; <code>POST /api/lab/start {desk, first_card, agents_md?}</code>, signed in, starts one.</td></tr>
+    <tr><th>In a terminal</th><td><code>npx @rokha_ai/cli start</code>, or <code>ro start</code> once the CLI is installed. If the folder has an <code>AGENTS.md</code>, Agent Skills folders or an MCP config, it offers to bring them as the desk's playbook notes.</td></tr>
+    <tr><th>From an agent or the API</th><td><code>GET https://rokha.ai/api/lab/start</code> lists the desks; <code>POST /api/lab/start {desk, first_card, agents_md?, skills?, mcp_servers?}</code>, signed in, starts one.</td></tr>
   </tbody>
 </table></div>
 <p>Free is one desk, your agent's skill loop plus one connected agent, and 5 runs a day. <a href="./money.html">The Lab</a> adds unlimited desks, the full Crew and its Keeper, and your own agents in any seat.</p>
@@ -91,8 +91,8 @@
 <p>Bring your context from any tool. Rokha puts your agents to work on it.</p>
 <div class="tbl"><table>
   <tbody>
-    <tr><th>MCP</th><td>Supported. Rokha is an MCP server (<code>https://rokha.ai/mcp/jsonrpc</code>), runs remote MCP servers as tools, and seats any MCP agent on a desk.</td></tr>
-    <tr><th>Agent Skills</th><td>Supported. Skills are <code>SKILL.md</code> folders: run one from the Market, or publish your own.</td></tr>
+    <tr><th>MCP</th><td>Supported. Rokha is an MCP server (<code>https://rokha.ai/mcp/jsonrpc</code>), runs remote MCP servers as tools, and seats any MCP agent on a desk. An MCP config you bring at start is listed by server name; only each name and https address is sent, never a key, and nothing is connected for you.</td></tr>
+    <tr><th>Agent Skills</th><td>Supported. Skills are <code>SKILL.md</code> folders: run one from the Market, or publish your own. Skills you bring at start are listed for your agent by name; they are not installed until you publish them.</td></tr>
     <tr><th>AGENTS.md</th><td>In part. Paste or bring an <code>AGENTS.md</code> when you start a desk and it becomes the desk's playbook notes, read on every pass. A Blueprint package ships with one. A repo's <code>AGENTS.md</code> is not picked up on its own yet.</td></tr>
     <tr><th>Agent Plugins</th><td>In part. Rokha ships as a plugin for Claude Code, Gemini CLI and Copilot. Importing someone else's plugin onto a desk is not supported yet.</td></tr>
   </tbody>

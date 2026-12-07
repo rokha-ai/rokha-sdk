@@ -1,7 +1,8 @@
 //! `ro start`: the first loop from a terminal. Sign in if needed, pick a
 //! desk, say the first thing you want done, and one agent works the card.
 //! Free: no Lab, no card and no wallet needed. If an AGENTS.md sits in the
-//! folder you run it from, it offers to bring it as the desk's playbook notes.
+//! folder you run it from, or Agent Skills folders or an MCP config, it
+//! offers to bring them as the desk's playbook notes.
 
 use crate::credentials;
 use crate::theme::Theme;
@@ -23,6 +24,123 @@ fn ask(prompt: &str) -> String {
 
 fn text<'a>(v: &'a Value, k: &str) -> &'a str {
     v.get(k).and_then(Value::as_str).unwrap_or("")
+}
+
+const BROUGHT_MAX: usize = 12;
+const SKILL_DIRS: &[&str] = &[
+    "skills",
+    ".claude/skills",
+    ".agents/skills",
+    ".github/skills",
+];
+
+/// What sits in the folder `ro start` runs from.
+#[derive(Default)]
+struct Found {
+    agents_md: Option<String>,
+    skills: Vec<Value>,
+    servers: Vec<Value>,
+}
+
+impl Found {
+    fn is_empty(&self) -> bool {
+        self.agents_md.is_none() && self.skills.is_empty() && self.servers.is_empty()
+    }
+    fn says(&self) -> String {
+        let mut parts = Vec::new();
+        if self.agents_md.is_some() {
+            parts.push("AGENTS.md".to_string());
+        }
+        if !self.skills.is_empty() {
+            parts.push(format!("{} skill(s)", self.skills.len()));
+        }
+        if !self.servers.is_empty() {
+            parts.push(format!("{} MCP server(s)", self.servers.len()));
+        }
+        parts.join(", ")
+    }
+}
+
+/// PURE: an Agent Skill's name and description from its SKILL.md frontmatter.
+fn skill_of(md: &str) -> Option<Value> {
+    let rest = md.trim_start().strip_prefix("---")?;
+    let front = &rest[..rest.find("\n---")?];
+    let field = |k: &str| {
+        front.lines().find_map(|l| {
+            l.strip_prefix(k)
+                .and_then(|v| v.strip_prefix(':'))
+                .map(|v| v.trim().trim_matches(|c| c == '"' || c == '\'').to_string())
+        })
+    };
+    let name = field("name").filter(|n| !n.is_empty())?;
+    Some(json!({ "name": name, "description": field("description").unwrap_or_default() }))
+}
+
+/// PURE: the servers an MCP config names: `.mcp.json` (`mcpServers`) or a
+/// `server.json` (`name` + `remotes`). Only a name and an https address
+/// leave this function; env, args, headers and commands are never copied.
+fn servers_of(cfg: &Value) -> Vec<Value> {
+    let https = |v: &Value| {
+        v.as_str()
+            .filter(|u| u.starts_with("https://"))
+            .map(|u| u.split(['?', '#']).next().unwrap_or(u).to_string())
+    };
+    let mut out = Vec::new();
+    if let Some(map) = cfg.get("mcpServers").and_then(Value::as_object) {
+        for (name, s) in map.iter().take(BROUGHT_MAX) {
+            let mut one = json!({ "name": name });
+            if let Some(u) = https(&s["url"]) {
+                one["url"] = json!(u);
+            }
+            out.push(one);
+        }
+    } else if let Some(name) = cfg.get("name").and_then(Value::as_str) {
+        let mut one = json!({ "name": name });
+        if let Some(u) = cfg["remotes"]
+            .as_array()
+            .and_then(|r| r.iter().find_map(|x| https(&x["url"])))
+        {
+            one["url"] = json!(u);
+        }
+        out.push(one);
+    }
+    out
+}
+
+fn local_context() -> Found {
+    let mut f = Found {
+        agents_md: std::fs::read_to_string("AGENTS.md")
+            .ok()
+            .filter(|m| !m.trim().is_empty()),
+        ..Default::default()
+    };
+    for dir in SKILL_DIRS {
+        let Ok(entries) = std::fs::read_dir(dir) else {
+            continue;
+        };
+        for e in entries.flatten() {
+            if f.skills.len() >= BROUGHT_MAX {
+                break;
+            }
+            if let Some(s) = std::fs::read_to_string(e.path().join("SKILL.md"))
+                .ok()
+                .as_deref()
+                .and_then(skill_of)
+            {
+                f.skills.push(s);
+            }
+        }
+    }
+    for file in [".mcp.json", "server.json"] {
+        if let Some(cfg) = std::fs::read_to_string(file)
+            .ok()
+            .and_then(|t| serde_json::from_str::<Value>(&t).ok())
+        {
+            f.servers.extend(servers_of(&cfg));
+        }
+    }
+    f.servers.truncate(BROUGHT_MAX);
+    f
 }
 
 /// The last note on a card that the person did not write.
@@ -129,19 +247,25 @@ pub async fn start(
 
     let mut body = json!({ "desk": text(&picked, "key"), "first_card": answer.trim() });
     if !no_context {
-        if let Ok(md) = std::fs::read_to_string("AGENTS.md") {
-            if !md.trim().is_empty() {
-                let a =
-                    ask("\nFound AGENTS.md here. Bring it as this desk's playbook notes? [Y/n]: ");
-                if a.is_empty() || a.eq_ignore_ascii_case("y") || a.eq_ignore_ascii_case("yes") {
-                    let cut: String = md.chars().take(CONTEXT_MAX).collect();
-                    if md.chars().count() > CONTEXT_MAX {
-                        println!(
-                            "{}",
-                            t.dim("It is longer than 4000 characters; the first 4000 are kept.")
-                        );
-                    }
-                    body["agents_md"] = json!(cut);
+        let found = local_context();
+        if !found.is_empty() {
+            println!("\nFound here: {}.", found.says());
+            if !found.servers.is_empty() {
+                println!(
+                    "{}",
+                    t.dim("Of an MCP config only each server's name and https address are sent: never env, args or headers.")
+                );
+            }
+            let a = ask("Bring it as this desk's playbook notes? [Y/n]: ");
+            if a.is_empty() || a.eq_ignore_ascii_case("y") || a.eq_ignore_ascii_case("yes") {
+                if let Some(md) = found.agents_md {
+                    body["agents_md"] = json!(md.chars().take(CONTEXT_MAX).collect::<String>());
+                }
+                if !found.skills.is_empty() {
+                    body["skills"] = json!(found.skills);
+                }
+                if !found.servers.is_empty() {
+                    body["mcp_servers"] = json!(found.servers);
                 }
             }
         }
@@ -263,4 +387,38 @@ pub async fn start(
         t.dim("Next: make it recurring, or connect another agent (https://rokha.ai/developers).")
     );
     0
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_skill_is_its_name_and_what_it_is_for() {
+        let s =
+            skill_of("---\nname: release-notes\ndescription: \"Write release notes\"\n---\n# Body")
+                .unwrap();
+        assert_eq!(s["name"], "release-notes");
+        assert_eq!(s["description"], "Write release notes");
+        assert!(skill_of("# no frontmatter").is_none());
+        assert!(skill_of("---\ndescription: x\n---").is_none());
+    }
+
+    #[test]
+    fn a_config_gives_up_names_and_https_addresses_only() {
+        let got = servers_of(&json!({ "mcpServers": {
+            "linear": { "url": "https://mcp.linear.app/sse?key=SECRET", "headers": { "Authorization": "Bearer SECRET" } },
+            "files": { "command": "npx", "args": ["--token", "SECRET"], "env": { "T": "SECRET" } },
+            "plain": { "url": "http://localhost:9000/mcp" }
+        }}));
+        let text = serde_json::to_string(&got).unwrap();
+        assert!(text.contains("https://mcp.linear.app/sse\""));
+        for leak in ["SECRET", "npx", "localhost", "Bearer", "env", "args"] {
+            assert!(!text.contains(leak), "{leak}");
+        }
+        assert_eq!(got.len(), 3);
+        let one =
+            servers_of(&json!({ "name": "io.x/y", "remotes": [{ "url": "https://x.dev/mcp" }] }));
+        assert_eq!(one[0]["url"], "https://x.dev/mcp");
+    }
 }

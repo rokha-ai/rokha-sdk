@@ -132,7 +132,7 @@ enum Commands {
         /// The first thing you want done, in a sentence
         #[arg(long)]
         first: Option<String>,
-        /// Do not offer to bring the AGENTS.md in this folder
+        /// Do not offer to bring this folder's AGENTS.md, skills or MCP config
         #[arg(long)]
         no_context: bool,
     },
