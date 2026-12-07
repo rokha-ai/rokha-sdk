@@ -1075,7 +1075,7 @@ paths:
           content:
             text/event-stream:
               schema: { type: string }
-        '401': { description: Not signed in, or the phone was removed (`device_revoked`) }
+        '401': { description: "Not signed in, or the phone was removed (`device_revoked`)" }
         '403': { description: "`person_required` — an agent key or an MCP grant" }
         '429': { description: "`too_many_streams`" }
 
@@ -1821,7 +1821,7 @@ paths:
                 metadata: { type: object, description: 'The artifact rides here — e.g. {skill_md} / {harness: <config>} / {rig: <content>} (≤200KB)' }
       responses:
         '200': { description: Published — live in registry search }
-        '400': { description: Invalid name/type/description, or secret material detected }
+        '400': { description: "Invalid name/type/description, or secret material detected" }
         '409': { description: Name already published by another user }
 
   /api/marketplace/registry/publish/{external_id}:
@@ -2214,7 +2214,7 @@ paths:
                 focus: { type: array, maxItems: 5, items: { type: string, maxLength: 30 }, description: "Your niche / topics. Absent = keep stored." }
       responses:
         '200': { description: '{ ok, handle }' }
-        '400': { description: Invalid handle / lengths, or handle reserved }
+        '400': { description: "Invalid handle / lengths, or handle reserved" }
         '409': { description: Handle taken }
 
   /api/pages/me/agent:
@@ -3971,7 +3971,7 @@ paths:
                 wallet: { type: string, description: "A Solana address (base58) or an EVM address (0x…)" }
       responses:
         '200': { description: The message to sign, content: { application/json: { schema: { type: object, properties: { wallet: { type: string }, message: { type: string } } } } } }
-        '400': { description: Not a Solana or EVM wallet, or this account's own login wallet }
+        '400': { description: "Not a Solana or EVM wallet, or this account's own login wallet" }
         '401': { description: Sign in first }
         '409': { description: That wallet is another account's login }
         '429': { description: One challenge at a time }
@@ -3994,8 +3994,8 @@ paths:
                 signature: { type: string, description: "Solana: the 64-byte ed25519 signature, base58 or the bytes comma-joined. EVM: the 65-byte personal_sign signature, 0x-hex" }
       responses:
         '200': { description: Linked, content: { application/json: { schema: { type: object, properties: { ok: { type: boolean }, wallet: { type: string } } } } } }
-        '400': { description: No, stale or mismatched challenge }
-        '401': { description: Sign in first, or the signature does not verify }
+        '400': { description: "No, stale or mismatched challenge" }
+        '401': { description: "Sign in first, or the signature does not verify" }
         '409': { description: That wallet is another account's login }
   /api/ladder/wallet-link/signet:
     post:
