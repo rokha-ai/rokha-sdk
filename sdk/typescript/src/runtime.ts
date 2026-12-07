@@ -10,7 +10,7 @@ import type { StudioAccess, SubscribeRequest } from './types.js';
 //   runs, and the door answers a refusal (sign in). It is kept for back-compat
 //   with callers that still send an `anon_session_id`.
 // - `run` is the signed-in door: free to start, pay for scale — 5 runs a day
-//   on a free account, then a run pack (100 runs for $1), or the Lab (the
+//   on a free account, then a run pack (500 runs for $5), or the Lab (the
 //   month) for 300 a day. Model steps run on your own
 //   model key. It requires the client's bearer JWT (set via
 //   `RokhaClient.setAuthToken`). Past the free day it throws a `RokhaError`
@@ -79,9 +79,9 @@ export class RuntimeClient {
   }
 
   /**
-   * Start your own Lab month — `POST /api/studio/checkout {product: 'month'}`,
-   * the REST twin of MCP `subscribe`. usdc + `payer_wallet` → exact pay
-   * instructions; sol / rokha + `payer_wallet` → a 60-second quote; card →
+   * Start your own Lab — `POST /api/studio/checkout`, the month ($29.99) unless
+   * `product: 'year'` ($299) is named; the REST twin of MCP `subscribe`. usdc + `payer_wallet` → exact pay
+   * instructions; sol + `payer_wallet` → a 60-second quote; card →
    * a Stripe link for a person. All payments are final.
    */
   subscribe(req: SubscribeRequest): Promise<Record<string, unknown>> {

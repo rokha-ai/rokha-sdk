@@ -411,7 +411,7 @@ class RokhaClient:
         declared input; ``inputs`` names them ({name: text}, up to 12). A
         409 ``needs_secret`` names a key the rig needs that you have not
         saved. A free account runs 5 a day; past them a 429 ``RokhaError``
-        whose ``budget["ladder"]`` names the run pack (100 runs for $1) and
+        whose ``budget["ladder"]`` names the run pack (500 runs for $5) and
         the Lab. Model steps use your own model key.
         """
         body: dict[str, Any] = {"rig": rig}
@@ -487,7 +487,7 @@ class RokhaClient:
         model: str | None = None,
     ) -> dict[str, Any]:
         """The signed-in door: a real run against the caller's runs — 5 a day
-        free, then a run pack (100 for $1), or 300 a day with the Lab (the
+        free, then a run pack (500 for $5), or 300 a day with the Lab (the
         month); model steps on your own model key. A
         429 is a ``RokhaError`` whose ``budget`` names the code and ladder.
 
@@ -513,16 +513,18 @@ class RokhaClient:
 
     def subscribe(
         self,
-        rail: Literal["usdc", "sol", "rokha", "card"],
+        rail: Literal["usdc", "sol", "card", "x402"],
         payer_wallet: str | None = None,
         ref_code: str | None = None,
+        product: Literal["month", "year"] = "month",
     ) -> dict[str, Any]:
-        """Start your own Lab month — ``POST /api/studio/checkout`` with
-        ``product: month``, the REST twin of MCP ``subscribe``. usdc +
-        ``payer_wallet`` → exact pay instructions; sol / rokha +
+        """Start your own Lab — ``POST /api/studio/checkout``, the month
+        ($29.99) or ``product="year"`` ($299, two months free); the REST
+        twin of MCP ``subscribe``. usdc +
+        ``payer_wallet`` → exact pay instructions; sol +
         ``payer_wallet`` → a 60-second quote; card → a Stripe link for a
         person. All payments are final."""
-        body: dict[str, Any] = {"product": "month", "rail": rail}
+        body: dict[str, Any] = {"product": product, "rail": rail}
         if payer_wallet:
             body["payer_wallet"] = payer_wallet
         if ref_code:

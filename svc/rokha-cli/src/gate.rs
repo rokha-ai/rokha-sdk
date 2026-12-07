@@ -46,10 +46,10 @@ impl Session {
     pub fn access_label(&self) -> String {
         match self.access.get("access").and_then(|v| v.as_str()) {
             Some("licensed") | Some("rent") => "the Lab".into(),
-            Some("holder") => "the Lab (held)".into(),
             Some("house") => "the Lab (House)".into(),
             Some("trialing") => "the Lab (trial)".into(),
             Some("free_window") => "the Lab (open window)".into(),
+            _ if self.has_lab() => "the Lab".into(),
             _ => "free account".into(),
         }
     }
@@ -220,14 +220,14 @@ mod tests {
     }
 
     #[test]
-    fn the_upsell_never_names_the_coin() {
+    fn the_upsell_offers_only_the_month() {
         let t = Theme {
             mode: crate::theme::ColorMode::Plain,
             unicode: true,
         };
         let card = upsell_card(&t, "ro agent", &session_with(json!({"studio": false})));
         let lower = card.to_lowercase();
-        assert!(!lower.contains("$rokha") && !lower.contains("hold 1"));
+        assert!(!lower.contains("hold"));
         assert!(card.contains(PRICING_URL));
     }
 }

@@ -276,8 +276,8 @@ async fn read_ack(
                 "{}",
                 t.amber("  That's a daily limit. It resets at 00:00 UTC, or:")
             );
-            eprintln!("    • a run pack — 100 runs for $1");
-            eprintln!("    • the Lab — $29.99 a month → https://rokha.ai/pricing");
+            eprintln!("    • a run pack — 500 runs for $5");
+            eprintln!("    • the Lab — $29.99 a month or $299 a year → https://rokha.ai/pricing");
         }
         Err(1)
     }

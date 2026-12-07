@@ -2,7 +2,7 @@
 name: rokha-audit
 description: Security audit for MCP tools, agents, and skills found in the wild. Run before installing or invoking any unfamiliar tool. Produces a clear "safe to use / here's how" or "found these problems" verdict with the schema, endpoint, install command, and trust signals the agent or user needs to make a decision. Use when the user mentions auditing, vetting, security-checking, or "is this safe" about an MCP server, agent skill, or package.
 license: MIT
-compatibility: Uses Rokha's `hunt_report` MCP tool on the public endpoint https://rokha.ai/mcp/jsonrpc (one free call a day signed in, then $0.02 a call, answered as a 402 with x402). The Stage 2 probe is optional and needs a sandboxed Node environment (Rokha's runtime sandbox, a fresh container, or any isolated local Node).
+compatibility: Uses Rokha's `hunt_report` MCP tool on the public endpoint https://rokha.ai/mcp/jsonrpc (one free call a day signed in, then $0.02 a call: the call answers an x402 PaymentRequired, paid by retrying it with `params._meta["x402/payment"]`, USDC on Base or Solana). The Stage 2 probe is optional and needs a sandboxed Node environment (Rokha's runtime sandbox, a fresh container, or any isolated local Node).
 metadata:
   author: rokha
   version: "0.2.0"
