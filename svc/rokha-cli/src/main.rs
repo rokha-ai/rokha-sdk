@@ -20,8 +20,8 @@ use clap::{CommandFactory, FromArgMatches, Parser, Subcommand};
     name = "ro",
     bin_name = "ro",
     version,
-    about = "Rokha: the agent lab, in your terminal",
-    long_about = "Rokha: the agent lab, in your terminal.\n\nTalk with Rokha or any agent, work your Lab (Desk, Crew, Projects), run rigs for real and call any of your tools. Needs a signed-in account with the Lab: `ro login`, then `ro`.",
+    about = "Rokha: put your agents to work, from your terminal",
+    long_about = "Rokha: put your agents to work, from your terminal.\n\nTalk with Rokha or any agent, work your Lab (Desk, Crew, Projects), run rigs for real and call any of your tools. Needs a signed-in account with the Lab: `ro login`, then `ro`.",
     after_help = "Run `ro` alone for the home screen. Every command takes --json for scripts.\nSign in once with `ro login`, or set ROKHA_TOKEN. Server: `ro config set-base-url`."
 )]
 struct Cli {
@@ -123,6 +123,19 @@ enum Commands {
         browser: bool,
     },
 
+    /// Start a desk: one agent, one skill loop, your first card (free)
+    #[command(display_order = 1)]
+    Start {
+        /// The desk to start: build, research or growth
+        #[arg(long)]
+        desk: Option<String>,
+        /// The first thing you want done, in a sentence
+        #[arg(long)]
+        first: Option<String>,
+        /// Do not offer to bring the AGENTS.md in this folder
+        #[arg(long)]
+        no_context: bool,
+    },
     // ── the lab ──────────────────────────────────────────────────────────
     /// Your Lab at a glance
     #[command(display_order = 20)]
@@ -524,6 +537,11 @@ async fn main() {
             }
         }
 
+        Commands::Start {
+            desk,
+            first,
+            no_context,
+        } => cli::start::start(base, desk, first, no_context).await,
         Commands::Lab => cli::lab::digest(base).await,
         Commands::Board {
             column,

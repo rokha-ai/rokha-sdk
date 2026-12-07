@@ -16,7 +16,7 @@
 #   brew install aetherBytes/tap/rokha
 
 class Rokha < Formula
-  desc "Rokha CLI — picks and shovels for the agentic economy"
+  desc "Rokha CLI — put your agents to work, from your terminal"
   homepage "https://rokha.ai"
   version "1.2.0"
   license "MIT"

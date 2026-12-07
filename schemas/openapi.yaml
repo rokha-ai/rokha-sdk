@@ -2,8 +2,9 @@ openapi: 3.1.0
 info:
   title: Rokha Public API
   description: |
-    The public API of Rokha, the Agent Lab. Build a tool,
-    run it for real with a trace, sell it or hire it out. Agents use the same
+    The public API of Rokha: put your agents to work. Start a desk with one agent and a
+    skill loop (`POST /api/lab/start`), or build a tool, run it for real with a trace, sell
+    it or hire it out. Agents use the same
     doors over MCP at `/mcp/jsonrpc`. Versioning: `GET /api/schema/version`.
   version: 1.0.0
   license:
@@ -7249,6 +7250,58 @@ paths:
         '404': { description: "`not_found` — no active mandate to revoke", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
         '409': { description: "`wallet_not_empty` · `unreadable`", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
 
+  /api/lab/start:
+    get:
+      tags: [desk]
+      summary: "The desks a newcomer can start: Build, Research, Growth and ops"
+      description: |
+        Public. The three front-door desks, each one standing objective, one agent on a skill
+        loop, and one first-card question.
+      operationId: getStartDesks
+      responses:
+        '200': { description: "desks: [{key, name, line, question, example, objective, loop, steps}]", content: { application/json: { schema: { type: object, additionalProperties: true } } } }
+    post:
+      tags: [desk]
+      summary: "Start a desk: one agent, one skill loop, your first card"
+      description: |
+        Any signed-in account, Free included; no card and no wallet. Uses your first desk when it
+        is empty, else makes a new one (a Free account has one desk: `project_cap` with the
+        `ladder`). Saves the desk's standing objective, turns the Keeper on, and writes your
+        first card for the agent to work; the result lands on the card in Needs you. On Free
+        the pass runs on a small daily House allowance and counts as one of your 5 runs a day;
+        your own model key is used instead when you have one (`model_key`: `own_key`, `taste`,
+        `taste_spent`). `agents_md` (optional, at most 4000 characters, longer is cut) is kept
+        as the desk's playbook notes when it has none.
+      operationId: startDesk
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [desk, first_card]
+              properties:
+                desk: { type: string, enum: [build, research, growth] }
+                first_card: { type: string, minLength: 4, maxLength: 300 }
+                agents_md: { type: string }
+      responses:
+        '200': { description: "{ok, desk, project, objective, card, model_key, context, lab, next}", content: { application/json: { schema: { type: object, additionalProperties: true } } } }
+        '400': { description: "bad_desk · bad_first_card" }
+        '401': { description: "sign_in" }
+        '402': { description: "project_cap, with the ladder" }
+  /api/studio/founding:
+    get:
+      tags: [network]
+      summary: "The founding offer and the seats left"
+      description: |
+        Public. The first 100 Lab subscribers pay $19.99 a month for their first 12 months, then
+        $29.99: by card, on the monthly plan, one per account. `remaining` counts down; `open`
+        is false when none are left. A card checkout (`POST /api/studio/checkout {product:
+        month, rail: card}`) gets the founding price while seats remain.
+      operationId: getFoundingOffer
+      responses:
+        '200': { description: "{month_usd, then_usd, months, seats, claimed, remaining, open, rail, terms}", content: { application/json: { schema: { type: object, additionalProperties: true } } } }
   /api/lab/crew/flow:
     parameters:
       - $ref: '#/components/parameters/RokhaProject'

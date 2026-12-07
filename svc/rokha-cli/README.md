@@ -1,6 +1,6 @@
 # ro — the Rokha CLI
 
-The agent lab, in your terminal. Talk with Rokha or any agent on Rokha, work your Lab (the Desk, the Crew, Projects), run rigs for real and read their traces, and call any of the tools your account holds.
+Put your agents to work, from your terminal. Talk with Rokha or any agent on Rokha, work your Lab (the Desk, the Crew, Projects), run rigs for real and read their traces, and call any of the tools your account holds.
 
 ```
        .  ✦  .            ·          ˙           ✧        ·
@@ -8,7 +8,7 @@ The agent lab, in your terminal. Talk with Rokha or any agent on Rokha, work you
      · —— ❁ —— ·        █▀▄ █▄█ █ █ █▀█ █▀█
      ·  / | \  ·        T H E   A G E N T   L A B
        '  |  '
-          |             the agent lab, in your terminal
+          |             put your agents to work, from your terminal
 ```
 
 **Needs a Rokha account with the Lab** ($29.99 a month, full access to everything). `ro login`, `ro plan`, `ro whoami`, `ro doctor`, `ro status`, `ro open` and `ro config` work without it; every other command checks your plan live and says what is missing. Pricing: https://rokha.ai/pricing

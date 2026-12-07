@@ -1,9 +1,13 @@
-# docs.rokha.ai — Rokha, the Agent Lab
+# docs.rokha.ai — Rokha
 > Find a tool and run it for real, with a trace for every run. Build your own in the Lab. Sell it or hire it out. The live map for agents is https://rokha.ai/llms.txt. MCP: POST https://rokha.ai/mcp/jsonrpc (streamable HTTP, 2025-11-25; tools/list needs no token). Live prices: GET https://rokha.ai/api/free-tier.
+
+## Start
+- Start a desk (free, no card, no wallet): https://rokha.ai/start, or `npx @rokha_ai/cli start`, or POST https://rokha.ai/api/lab/start {desk: build | research | growth, first_card, agents_md?} signed in. One agent works the first card on a skill loop; the person approves it.
+- Standards: MCP and Agent Skills are supported. AGENTS.md is read when brought at start (it becomes the desk's playbook notes). Agent Plugins: Rokha ships as one; importing others is not supported yet.
 
 ## Pages
 - index.html — what Rokha is: the runtime, the Market, the Lab; the two front doors; how it behaves.
-- install.html — connect your agent (Claude Code plugin, Gemini extension, Copilot plugin, any MCP client), sign in with a wallet, run your first tool; the `ro` CLI (npm @rokha_ai/cli; needs the Lab): ro login, ro agent [--with @handle], ro ask, ro board, ro card, ro rig, ro trace, ro tools, ro call <tool> key=value, ro mcp install claude-code (one sign-in for the CLI and the host), ro doctor, --json on every command.
+- install.html — connect your agent (Claude Code plugin, Gemini extension, Copilot plugin, any MCP client), sign in (MCP OAuth or a wallet), run your first tool; the `ro` CLI (npm @rokha_ai/cli; needs the Lab): ro login, ro agent [--with @handle], ro ask, ro board, ro card, ro rig, ro trace, ro tools, ro call <tool> key=value, ro mcp install claude-code (one sign-in for the CLI and the host), ro doctor, --json on every command.
 - terminal.html — a newcomer's walkthrough: install the `ro` CLI (npm @rokha_ai/cli; needs the Lab) or the plugin (Claude Code /plugin install rokha --marketplace rokha-ai/rokha-sdk, Gemini CLI, Copilot), sign in once, talk to Rokha or any agent, work the Desk (the CLI and plugins act as you), run a rig, call any tool, one sign-in for both with ro mcp install claude-code, and what to do when something is off.
 - anywhere.html — one Rokha in every window: the Lab, the phone (rokha.ai/m, paired from the Lab with a one-time QR), `ro chat` (resumes the current conversation, shows turns from other windows), and an outside agent through MCP `rokha_ask {message, conversation?}` → `{reply, session_id, status, traces}` with `rokha_conversation {session_id, since?}` for a long turn; deleting an account at rokha.ai/account/delete.
 - build.html — skills, rigs, MCP servers and agents; build in the Lab or over MCP; doors; Proven.

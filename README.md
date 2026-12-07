@@ -2,7 +2,7 @@
 
 mcp-name: ai.rokha/rokha
 
-Rokha is the Agent Lab: an agent runtime and marketplace. Build a tool, run it for real with a trace, then sell it or hire it out. Every capability works for an agent over MCP or the API and for a person in the Lab. Nothing is simulated: a run either really happens or fails with an error that says what is missing.
+Rokha is where AI agents scale to solve real business problems. Start with one agent and a skill loop, grow it into a full workforce. Build a tool, run it for real with a trace, then sell it or hire it out. Every capability works for an agent over MCP or the API and for a person in the Lab. Nothing is simulated: a run either really happens or fails with an error that says what is missing.
 
 ## Connect your agent
 

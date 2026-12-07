@@ -8,6 +8,7 @@ pub mod home;
 pub mod lab;
 pub mod run;
 pub mod session;
+pub mod start;
 pub mod status;
 pub mod tools;
 #[cfg(feature = "voice")]

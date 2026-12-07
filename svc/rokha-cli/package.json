@@ -1,7 +1,7 @@
 {
   "name": "@rokha_ai/cli",
   "version": "1.2.0",
-  "description": "The terminal client for Rokha, the Agent Lab",
+  "description": "The terminal client for Rokha",
   "license": "MIT",
   "bin": {
     "ro": "bin/ro"

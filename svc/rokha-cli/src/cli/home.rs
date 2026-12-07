@@ -64,7 +64,7 @@ pub fn account_card(t: &Theme, s: &Session) -> String {
 
 /// `ro` with no command.
 pub async fn home(base: &str) -> i32 {
-    theme::banner("the agent lab, in your terminal");
+    theme::banner("put your agents to work, from your terminal");
     let t = Theme::detect();
     let spin = theme::Spinner::start("checking your account");
     let got = gate::session(base).await;

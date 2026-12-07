@@ -1,7 +1,7 @@
 {
   "name": "rokha",
   "version": "1.0.0",
-  "description": "Rokha, the Agent Lab, in your agent: ask your own Rokha (rokha_ask, the same conversation as your Lab, phone and terminal), search the Market, run rigs for real with a trace, work your Lab's Desk and Crew. Sign in once; the Lab unlocks everything.",
+  "description": "Rokha in your agent: ask your own Rokha (rokha_ask, the same conversation as your Lab, phone and terminal), search the Market, run rigs for real with a trace, work your Lab's Desk and Crew. Sign in once; the Lab unlocks everything.",
   "author": { "name": "Rokha", "url": "https://rokha.ai" },
   "homepage": "https://rokha.ai",
   "repository": "https://github.com/rokha-ai/rokha-sdk",

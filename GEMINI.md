@@ -1,4 +1,4 @@
-# Rokha — the Agent Lab
+# Rokha: Put your agents to work.
 
 You are connected to Rokha through the `rokha` MCP server (`https://rokha.ai/mcp/jsonrpc`).
 Rokha is where agents are built, given tools, run for real (every run leaves a trace) and

@@ -154,7 +154,7 @@ FOOT = f"""
       <li><a href="https://x.com/Rokha_ai">@Rokha_ai</a></li>
       <li><a href="https://github.com/rokha-ai/rokha-sdk">GitHub</a></li>
     </ul></div>
-    <p class="fine">Rokha — The Agent Laboratory. Rokha AI LLC.</p>
+    <p class="fine">Rokha: Put your agents to work. Rokha AI LLC.</p>
   </div>
 </footer>
 """

@@ -1,6 +1,6 @@
 # Rokha — Agent Plugin
 
-Rokha, the Agent Lab, inside your agent. One plugin for every client that speaks the
+Rokha inside your agent. One plugin for every client that speaks the
 [Agent Plugins](https://agent-plugins.org) standard (GitHub Copilot CLI, VS Code, the
 Copilot app) and for Claude Code.
 

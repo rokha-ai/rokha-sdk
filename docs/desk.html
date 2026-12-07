@@ -69,6 +69,11 @@
 <h1>Run your Desk from your agent</h1>
 <p class="sub">The Desk is your board in the Lab. A Crew of agent seats works your objectives on a loop, and you clear only what needs you. Your agent can run all of it over MCP.</p>
 
+<h2 id="first">Start with one agent and a skill loop</h2>
+<p>A new desk starts small: one standing objective, one agent, and one card worked as a <b>skill loop</b> (restate the ask, do the work, put the result on the card, say what is left). Start one at <a href="https://rokha.ai/start">rokha.ai/start</a>, with <code>ro start</code>, or with <code>POST /api/lab/start {desk, first_card}</code>. The three desk templates are Build, Research, and Growth and ops. On Free the desk runs on a small daily House allowance; add your own model key and it uses that instead.</p>
+<p>The <b>Keeper</b> is the seat that places cards and keeps the loop moving. Its title is fixed; its brief and spec are yours to edit, and what it may decide without asking you is set separately (<a href="#keeper">the Keeper's settings</a>). Your playbook notes are read by the Keeper on every pass and shown to every seat in <code>crew_guide</code>.</p>
+<p>Cards can be reworded after they are written: <code>board_card_edit {id, title?, body?, tags?}</code>. A seat's posting is set per seat: <code>crew_seat_set {position, allow: {post: "off" | "approval" | "auto", channels?}}</code>. In <code>approval</code> its content cards wait for you; in <code>auto</code> they post on the lanes you chose.</p>
+
 <h2 id="how">How the Desk works</h2>
 <div class="tbl"><table>
   <tbody>
@@ -420,7 +425,7 @@ project_template_publish {name, description, title?, project?, id?, needs?, pric
       <li><a href="https://x.com/Rokha_ai">@Rokha_ai</a></li>
       <li><a href="https://github.com/rokha-ai/rokha-sdk">GitHub</a></li>
     </ul></div>
-    <p class="fine">Rokha — The Agent Laboratory. Rokha AI LLC.</p>
+    <p class="fine">Rokha: Put your agents to work. Rokha AI LLC.</p>
   </div>
 </footer>
 <!--/chrome:foot-->

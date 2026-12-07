@@ -405,13 +405,13 @@ pub fn clap_styles() -> clap::builder::Styles {
 pub fn help_header() -> String {
     let t = Theme::detect();
     if !t.unicode {
-        return "  R O K H A   the agent lab, in your terminal\n".to_string();
+        return "  R O K H A   put your agents to work, from your terminal\n".to_string();
     }
     format!(
         "\n  {}\n  {}   {}\n",
         t.gradient(WORDMARK[0]),
         t.gradient(WORDMARK[1]),
-        t.dim("the agent lab, in your terminal")
+        t.dim("put your agents to work, from your terminal")
     )
 }
 
@@ -602,7 +602,7 @@ fn frame_ascii(tagline: &str) -> Vec<String> {
     vec![
         "       .  *  .".into(),
         "     .  \\ | /  .        R O K H A".into(),
-        "     . -- * -- .        the agent lab".into(),
+        "     . -- * -- .        put your agents to work".into(),
         "     .  / | \\  .".into(),
         "       '  |  '".into(),
         format!("          |             {tagline}"),
@@ -674,7 +674,7 @@ mod tests {
     #[test]
     fn frames_hold_shape_across_the_breath() {
         for (i, b) in [0.0f32, 0.25, 0.5, 0.75, 1.0].iter().enumerate() {
-            let rows = frame(&plain(), *b, i * 3, "the agent lab");
+            let rows = frame(&plain(), *b, i * 3, "put your agents to work");
             assert_eq!(rows.len(), BANNER_ROWS);
             assert_eq!(axis(&rows[0], '✦'), 10, "crown off-axis at {b}");
             assert_eq!(axis(&rows[1], '|'), 10, "upper rays off-axis at {b}");
@@ -708,7 +708,7 @@ mod tests {
 
     #[test]
     fn ascii_fallback_shares_the_axis() {
-        let rows = frame_ascii("the agent lab");
+        let rows = frame_ascii("put your agents to work");
         assert_eq!(axis(&rows[0], '*'), 10);
         assert_eq!(axis(&rows[1], '|'), 10);
         assert_eq!(axis(&rows[2], '*'), 10);
