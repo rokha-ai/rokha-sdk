@@ -131,6 +131,7 @@ class StudioAccess(TypedDict, total=False):
     studio: bool
     access: str
     current_period_end: str
+    trial_until: str
     lab: LabStatus
 
 

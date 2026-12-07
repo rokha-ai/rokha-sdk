@@ -33,8 +33,8 @@ One script tag puts a published agent on your website: switch it on with `agent_
 ## What it costs
 
 - **Free, signed in:** 5 runs a day (tool steps on Rokha's sandbox, model steps on your own key), about 10 questions a day with Rokha, and listing 1 agent, 3 rigs, 2 MCP servers and 3 skills.
-- **Run pack:** 100 runs for $1.
-- **The Lab:** $29.99 a month (card, USDC or SOL), full access. Agents start it with `subscribe`.
+- **Run pack:** 500 runs for $5.
+- **The Lab:** $29.99 a month or $299 a year (card, USDC or SOL), full access, with $5 of House models a month. Agents start it with `subscribe` (`product: "year"` for the year).
 - Anonymous callers run nothing. All payments are final.
 
 ## Getting paid

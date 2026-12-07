@@ -251,7 +251,20 @@ export interface RunPack {
 export interface RunLadder {
   free: { runs_per_day: number; who?: string; models?: string; resets?: string };
   run_pack: RunPack;
-  lab: { month_usd: number; start: string; gives?: string; no_refunds: true };
+  lab: { month_usd: number; year?: LabYear; start: string; gives?: string; no_refunds: true };
+}
+
+/** The Lab by the year, as data (live values). */
+export interface LabYear {
+  product: 'year';
+  usd: number;
+  interval: 'year';
+  days: number;
+  savings_usd: number;
+  savings?: string;
+  /** The rails that can take the year right now. */
+  rails: Array<'card' | 'usdc' | 'sol' | 'x402'>;
+  start?: string;
 }
 
 export type BudgetRefusalCode =
@@ -275,11 +288,17 @@ export interface BudgetRefusal {
 }
 
 export interface SubscribeRequest {
-  /** usdc or sol for an agent (needs `payer_wallet`); card returns a Stripe link for a person. */
-  rail: 'usdc' | 'sol' | 'card';
+  /**
+   * usdc or sol for an agent (needs `payer_wallet`); card returns a Stripe link for a person.
+   * x402 answers HTTP 402 (a `RokhaError` with status 402 whose `body` carries `accepts` and
+   * `payment_required`); pay by re-sending the request yourself with `X-PAYMENT` or `PAYMENT-SIGNATURE`.
+   */
+  rail: 'usdc' | 'sol' | 'card' | 'x402';
   /** The Solana wallet the payment is sent FROM (usdc, sol). */
   payer_wallet?: string;
   ref_code?: string;
+  /** `month` (the default, $29.99) or `year` ($299, two months free). */
+  product?: 'month' | 'year';
 }
 
 /** `GET /api/studio/access` — your own Lab entitlement. */
@@ -298,8 +317,11 @@ export interface LabStatus {
 export interface StudioAccess {
   /** true = full access. */
   studio: boolean;
+  /** `rent` = a paid month or year; `trialing` = a time-limited Lab pass from a promo. */
   access: 'licensed' | 'rent' | 'trialing' | 'free_window' | 'house' | 'none' | string;
   current_period_end?: string;
+  /** `trialing`: when the Lab pass ends. */
+  trial_until?: string;
   /** Do I have the Lab, and what is left today. */
   lab?: LabStatus;
   [extra: string]: unknown;
