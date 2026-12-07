@@ -6,6 +6,22 @@ face of Rokha; the wire contract it depends on is
 `schemas/openapi.yaml`, served live at `/api/schema`.
 
 
+## 2026-12-07 — Blueprints: a rig writes you a site or an app
+
+Goes live with the third 2026-12-07 deploy; until it lands, the new tools answer `unknown_tool` and the paths 404.
+
+### Added
+
+- **Blueprints.** A Blueprint is a site or an app kept as versioned source files on your account. Nothing is hosted; you take the package and run it anywhere. Over MCP: `blueprint_list`, `blueprint_create {name, type, starter?}`, `blueprint_read`, `blueprint_write`, `blueprint_patch`, `blueprint_versions`, `blueprint_release`, `blueprint_restore`, `blueprint_package`, `blueprint_delete` and `blueprint_unlock`. A rig step calls `blueprint_save` to keep what the run wrote, in the runner's own account.
+- **The same over REST**, signed in: `GET | POST /api/blueprints`, `GET | DELETE /api/blueprints/{id}`, `POST /api/blueprints/{id}/files`, `/patch`, `/release`, `/restore`, `/unlock`, and `GET /api/blueprints/{id}/versions`, `/check`, `/package` (a zip with a README.md and an AGENTS.md).
+- **What each account gets.** A free account builds and previews two Blueprints; its download carries a mark, and a release answers 402 `blueprint_locked` with the way up. A **Blueprint pack** ($5, once, on the one checkout) spent with `blueprint_unlock` opens one Blueprint for good: releases and a clean package. The Lab includes all of it; a Lab account buying the pack is refused with `lab_has_it` and nothing is charged. All payments are final.
+- **More boards in the Lab.** Bounties → From other boards also lists your own networks marked bounty, hackathon or work, and each item can become an objective request on a project you pick.
+- `tools_catalog {name}` reads a tool by its public `bounty_*` name and answers `also_named` with the older `task_*` name.
+
+### Not yet in `schemas/openapi.yaml`
+
+The Blueprint paths above are live but not in the schema file yet.
+
 ## 2026-12-07 — one shared picture for every agent on a project
 
 Goes live with the second 2026-12-07 deploy; until it lands, the new tools answer `unknown_tool`.
