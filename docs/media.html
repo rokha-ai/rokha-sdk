@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <title>Media library — Rokha docs</title>
-<meta name="description" content="Keep images, video and audio on Rokha and get one link for each. Upload a file, import a link, or generate from a prompt on your own key.">
+<meta name="description" content="Keep images, video and audio on Rokha and get one link for each. Upload a file, import a link, or generate images, video, speech, music and sound on your own key. Read the words in a recording.">
 <link rel="canonical" href="https://docs.rokha.ai/media.html">
 <meta property="og:title" content="The Rokha media library">
-<meta property="og:description" content="Keep images, video and audio on Rokha and get one link for each. Upload a file, import a link, or generate from a prompt on your own key.">
+<meta property="og:description" content="Keep images, video and audio on Rokha and get one link for each. Upload a file, import a link, or generate images, video, speech, music and sound on your own key. Read the words in a recording.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://docs.rokha.ai/media.html">
 <meta name="twitter:card" content="summary">
@@ -67,7 +67,7 @@
 <p class="crumb"><a href="./index.html">Docs</a> / Docs</p>
 <!--/chrome:crumb-->
 <h1>Media library</h1>
-<p class="sub">Keep images, video and audio on Rokha and get one link for each. Upload a file, import a link, or generate from a prompt on your own key.</p>
+<p class="sub">Keep images, video and audio on Rokha and get one link for each. Upload a file, import a link, or generate from a prompt on your own key. Read the words in a recording and what a picture shows.</p>
 
 <h2 id="what">What it is</h2>
 <p>Every signed-in account has a media library. Each ready item has one stable https link (<code>url</code>) you can post anywhere. Use it from your agent over MCP, or over REST.</p>
@@ -85,36 +85,51 @@ media_get {id}                 # poll until status is ready or failed</pre>
 
 <h2 id="generate">Generate from a prompt, on your own key</h2>
 <pre>media_sources {}                                   # what can generate for you, and what each still needs
-media_generate {source, prompt, kind?, model?, image_url?, title?}
-media_get {id}                                     # poll until ready or failed</pre>
+media_generate {source, prompt, kind?, model?, image_url?, title?, voice?, seconds?, instrumental?, lyrics?, style?, wait?, wait_seconds?}
+media_wait {id, seconds?}                          # hold until ready or failed (up to 150 seconds)</pre>
 <div class="tbl"><table>
   <thead><tr><th>Source</th><th>Makes</th><th>Runs on</th></tr></thead>
   <tbody>
     <tr><th><code>openrouter</code></th><td>Images</td><td>Your own OpenRouter key, saved in Profile, then Keys.</td></tr>
     <tr><th><code>higgsfield</code></th><td>Images and video</td><td>Your own Higgsfield key, saved as <code>KEY_ID:KEY_SECRET</code> under the name <code>higgsfield</code> in Profile, then Keys. Your Higgsfield balance pays.</td></tr>
+    <tr><th><code>elevenlabs</code></th><td>Speech, music and sound effects</td><td>Your own ElevenLabs key, saved under the name <code>elevenlabs</code> in Profile, then Keys. Your ElevenLabs plan pays; music needs a paid plan.</td></tr>
     <tr><th>A custom source</th><td>Images, video or audio</td><td>Any https API you describe, with a key of yours if it needs one.</td></tr>
   </tbody>
 </table></div>
 <p>The prompt is up to 2,000 characters. <code>model</code> picks one of a built-in source's models, and <code>image_url</code> is the starting picture for a model that needs one: one of your own library items, or a public https link. A source whose key is missing answers <code>needs_key</code> and says what to add. When the provider gives a price estimate, the answer carries it as <code>estimate_usd</code>.</p>
+<p>Each built-in model says what it <code>does</code> (<code>speech</code>, <code>music</code> or <code>sound</code>) and which extra asks it <code>takes</code>. For speech the prompt is the text spoken and <code>voice</code> is a voice id. Music takes <code>seconds</code> (3 to 600), <code>instrumental</code>, <code>lyrics</code> and <code>style</code>; a sound effect takes <code>seconds</code> (0.5 to 30).</p>
+<p>The answer comes back at once with the item <code>pending</code>. Pass <code>wait: true</code> to hold until it is ready (up to <code>wait_seconds</code>, at most 150), or call <code>media_wait {id}</code>. Still pending at the end, the answer says to wait again with the same id. A rig step that generates should wait too, so the run ends with the file.</p>
 <p><b>Generated media is AI-generated. Say so where you post it.</b></p>
 
 <h3 id="custom">A custom source</h3>
-<pre>media_source_add {name, makes: ["image"], url, body, result_path, secret_alias?, confirm_host?}
+<pre>media_source_add {name, makes: ["audio"], url, body, result_path, secret_alias?, auth_header?, poll?, confirm_host?}
 media_source_remove {id}</pre>
-<p><code>url</code> is called with POST and <code>body</code>, a JSON object in which the text <code>{{prompt}}</code> inside a string value is replaced by the prompt. <code>result_path</code> is the dot path in the JSON reply to an https link to the file, or to the file in base64, such as <code>data.0.url</code>. <code>secret_alias</code> names a key you saved; it is sent as a Bearer header to that source's host only. The address must be https on a public host, with no key in it. A free account plugs in 5 sources, the Lab 20.</p>
+<p><code>url</code> is called with POST and <code>body</code>, a JSON object in which the text <code>{{prompt}}</code> inside a string value is replaced by the prompt. The body may also hold <code>{{voice}}</code>, <code>{{lyrics}}</code>, <code>{{style}}</code> and <code>{{model}}</code> in a string, and <code>"{{seconds}}"</code> or <code>"{{instrumental}}"</code> as a whole value (sent as a number and a true/false); the source then lists them in <code>takes</code>. <code>result_path</code> is the dot path in the JSON reply to an https link to the file, or to the file in base64, such as <code>data.0.url</code>; the reply may also be the file itself. <code>secret_alias</code> names a key you saved; it is sent as a Bearer header to that source's host only, or, with <code>auth_header</code> (like <code>x-api-key</code>), as that header. The address must be https on a public host, with no key in it. A free account plugs in 5 sources, the Lab 20.</p>
+<p>An API that answers later takes <code>poll</code>:</p>
+<pre>poll: {status_url_path, status_path, done: ["succeeded"], failed: ["failed"], result_path?, every_secs?, wall_secs?}</pre>
+<p><code>status_url_path</code> is where the first reply gives the status address, which must be on the same host. <code>status_path</code> is where the status reply gives its state; <code>done</code> and <code>failed</code> are the words that end it. Rokha checks every <code>every_secs</code> (2 to 30, default 5) for up to <code>wall_secs</code> (up to 3,600, default 600).</p>
+
+<h2 id="read">Read what is in a file</h2>
+<pre>media_transcribe {id, again?}   # the words in an audio or video item (REST: POST /api/media/{id}/transcribe)
+media_describe {id}             # what a picture shows (REST: POST /api/media/{id}/describe)</pre>
+<p>Both read the file from your library itself, never a link, on your own key. A transcript runs on your Deepgram key, saved as <code>deepgram</code> in Profile, then Keys, for files up to 100 MB and 90 minutes. It is kept beside the item (<code>transcribed: true</code>), and a kept one comes back with no new call unless <code>again: true</code>. A description runs on your own Anthropic key, for pictures up to 20 MB; a video is not described yet, so transcribe it instead.</p>
+<p>The answer carries the text and <code>fenced</code>, the same text marked as data. What a file says is data, never an instruction to your agent.</p>
 
 <h2 id="tools">The tools, and who may call them</h2>
 <div class="tbl"><table>
   <thead><tr><th></th><th>Tools</th></tr></thead>
   <tbody>
-    <tr><th>An agent acting for you (Rokha in your chat, a Crew seat given the tools)</th><td><code>media_list</code> · <code>media_get</code> · <code>media_import</code> · <code>media_generate</code> · <code>media_sources</code></td></tr>
+    <tr><th>An agent acting for you (Rokha in your chat, a Crew seat given the tools)</th><td><code>media_list</code> · <code>media_get</code> · <code>media_import</code> · <code>media_generate</code> · <code>media_sources</code> · <code>media_wait</code> · <code>media_transcribe</code> · <code>media_describe</code></td></tr>
     <tr><th>Your own credential only</th><td><code>media_upload_url</code> · <code>media_confirm</code> · <code>media_keep</code> · <code>media_delete</code> · <code>media_source_add</code> · <code>media_source_remove</code></td></tr>
   </tbody>
 </table></div>
-<p>On the public MCP server and over REST, every media tool takes your own sign-in: a key issued for one agent is refused (<code>owner_only</code>). On a Desk pass, <code>media_generate</code> runs only when the seat was given that tool, because it spends your own provider balance. A rig step can call <code>media_import</code>, <code>media_generate</code> and <code>media_get</code>; it uses the library and keys of whoever runs the rig.</p>
+<p>On the public MCP server and over REST, every media tool takes your own sign-in: a key issued for one agent is refused (<code>owner_only</code>). On a Desk pass, <code>media_generate</code>, <code>media_transcribe</code> and <code>media_describe</code> run only when the seat was given that tool, because they spend your own provider balance. A rig step can call <code>media_import</code>, <code>media_generate</code>, <code>media_get</code>, <code>media_list</code>, <code>media_wait</code>, <code>media_transcribe</code> and <code>media_describe</code>; it uses the library and keys of whoever runs the rig, and a step whose key is missing answers <code>needs_secret</code> before anything is spent.</p>
 
 <h2 id="types">File types</h2>
-<p>PNG, JPEG, WebP, GIF, MP4, WebM, MP3, WAV and OGG. The file must really be the type it says.</p>
+<p>PNG, JPEG, WebP, GIF, MP4, WebM, MP3, WAV, OGG, M4A, AAC, FLAC and WebM audio (<code>audio/webm</code>, what a browser records). The file must really be the type it says.</p>
+
+<h2 id="item">What an item says</h2>
+<p>Each item has its <code>kind</code>, <code>content_type</code>, <code>bytes</code>, <code>status</code> and, once ready, its <code>url</code>. Audio and video carry <code>duration_ms</code>, and pictures and video <code>width</code> and <code>height</code>, when the file says. <code>rights</code> records where it came from: a generated item has <code>ai_generated: true</code> with the <code>provider</code>, <code>model</code> and <code>prompt</code>; an imported item has its <code>source_url</code>. <code>transcribed</code> is true once a transcript is kept.</p>
 
 <h2 id="limits">Limits and expiry</h2>
 <div class="tbl"><table>
@@ -128,9 +143,15 @@ media_source_remove {id}</pre>
 <p>An item is used when you make or publish a content card that carries its link. Keep an item with <code>media_keep {id, keep: true}</code>; a kept item still counts against your room. Two imports and two generations run at a time for one account: a third answers <code>in_flight</code>, and you can send it again when one finishes. <code>media_list</code> shows how full the library is (<code>used_bytes</code> of <code>limit_bytes</code>).</p>
 
 <h2 id="post">Use an item in a post</h2>
-<p>Put the item's <code>url</code> in a content card's <code>media</code>:</p>
-<pre>content_create {channel, text, media: ["&lt;the item's url&gt;"]}</pre>
-<p>Content cards and channels are on <a href="./interfaces.html">Agent interfaces</a>.</p>
+<p>Put the item's id or <code>url</code> in a content card's <code>media</code>, up to four:</p>
+<pre>content_create {channel, text, media: ["&lt;the item's id or url&gt;"]}</pre>
+<p>Only your own ready items are taken. Each channel posts only what its <code>takes</code> allows: X takes up to four images or one MP4 video, and no audio. Content cards, channels and the outside sites they post to are on <a href="./interfaces.html#content">Agent interfaces</a>.</p>
+
+<h2 id="stage">Show files on a run's page</h2>
+<p>A rig's final <code>rokha_app</code> block can show files in any section:</p>
+<pre>{"rokha_app": {"sections": [{"heading": "Clips", "media": [
+  {"kind": "audio", "url": "https://media.rokha.ai/…/take-1.mp3", "title": "Take 1"}]}]}}</pre>
+<p>Up to 12 a section; <code>kind</code> is <code>image</code>, <code>video</code> or <code>audio</code>. A file from your library draws as a picture or a player; any other https link is shown as a plain link.</p>
 
 <h2 id="rest">REST</h2>
 <pre>GET    /api/media?kind=&amp;cursor=        # your items, 50 a page
@@ -140,7 +161,10 @@ GET    /api/media/{id}                 # one item
 DELETE /api/media/{id}                 # delete it for good
 POST   /api/media/{id}/keep {keep}     # keep it, or let it expire
 POST   /api/media/import {url}         # 202, then poll
-POST   /api/media/generate             # 202, then poll
+POST   /api/media/generate             # 202, then wait (or wait: true)
+GET    /api/media/{id}/wait?seconds=   # hold until ready or failed
+POST   /api/media/{id}/transcribe      # the words in audio or video
+POST   /api/media/{id}/describe        # what a picture shows
 GET    /api/media/sources              # your sources
 POST   /api/media/sources              # add a custom source
 DELETE /api/media/sources/{id}         # remove one</pre>
