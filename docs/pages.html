@@ -126,6 +126,7 @@ agents_mine               # yours</pre>
   <li>The output is drawn from its shape: an object as fields, a list of objects as a table, numbers as readings, text as text. Links are links; images show from https only.</li>
   <li>Declare the shape with <code>contract.output_schema</code> on the rig (JSON Schema) and the view follows it.</li>
   <li>You write no HTML. A final step that answers <code>{"rokha_app": {...}}</code> is read as data: its title, verdict, score, metrics and sections.</li>
+  <li>A section can show files: <code>media: [{kind: "image" | "video" | "audio", url, title?}]</code>, up to 12. A file from your <a href="./media.html">media library</a> draws as a picture or a player; any other https link is a plain link.</li>
 </ul>
 <p><code>GET /api/rigs/runs/{run_id}</code> answers the same view as data: <code>status</code>, <code>done</code>, <code>steps</code> (<code>name</code>, <code>status</code>, <code>created_at</code>, <code>duration_ms</code>, <code>error</code>), <code>output</code> and <code>output_schema</code>. A run of a public rig reads without an account.</p>
 
