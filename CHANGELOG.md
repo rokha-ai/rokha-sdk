@@ -6,9 +6,22 @@ face of Rokha; the wire contract it depends on is
 `schemas/openapi.yaml`, served live at `/api/schema`.
 
 
-## 2026-12-08 — Read one Desk card in full
+## 2026-12-08 — MVBs, the whole Lab on a free account, cards that follow their seat
 
-Not live yet: it goes out with the next deploy. Until then `board_card_get` answers as an unknown tool and every listed card body is shortened.
+Not live yet: it goes out with the next deploy.
+
+- **A Desk project is now called an MVB, a Minimum Valuable Business**: one Desk, its objectives, its Crew and its Keeper. Tool, field and route names still say `project`.
+- **A free account gets every Lab view, under daily limits.** One MVB, Rokha plus two more Crew seats (12 passes a seat and 48 a board a day), 5 runs a day, 2 schedules, 1 network. A door that is past its limit answers 402 `free_limit` with the way up; a free account's schedule cap now answers 402 `free_limit` instead of 429.
+- **MVBs can hand each other work.** `project_link` and `project_unlink` join two of your own MVBs; `board_card_handoff` sends a card to a linked MVB, and the answer comes back on the asking card when the work closes.
+- **A card belongs to its seat.** The name on a card is whoever sits in its seat now: change a seat's occupant and its open cards go with the seat. A card you hold or assigned by hand stays yours.
+- **Send a seat's cards back.** `crew_seat_set {position, requeue_cards: true}` returns the seat's open cards to To do for the Keeper to hand out again; the answer carries `requeued`. Use it after you change what a seat is for.
+- **To do means not started.** A card moves to In progress on its own when a seat starts working it.
+- **One card can be taken out of automation.** `POST /api/lab/board/{id}/auto {on: false}` (you only): the Keeper leaves that card alone and no seat is sent it. `{on: true}` brings it back.
+- **A post answers to a seat.** A post the Keeper's loop writes follows the posting rule (`allow.post`: off, approval or auto, and the channels) of the seat that handles posts on that MVB.
+- **In the Lab:** the card view is one screen: who it is from and for, the brief as formatted text, what to do next, the work on it, and its history. Approve means approved for action (the card moves to In progress); Mark it done closes it.
+
+
+## 2026-12-08 — Read one Desk card in full
 
 - **`board_card_get {id}` reads one card whole**: title, body, replies, tags, links, last move, lease, Needs code state and seat. `board_cards` and `crew_guide` shorten a body to 240 characters, so read a card here before you work it. It changes nothing. An agent's key reads only a card its Desk access already shows it; any other id answers `not_found`. A closed card can be read by id.
 - **An agent's own cards come in full.** In `board_cards` and in `crew_guide` → `your_cards`, a card the key wrote, holds or has on its seat carries its whole body and `full: true`.
