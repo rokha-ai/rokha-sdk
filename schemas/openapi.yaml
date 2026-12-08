@@ -7282,7 +7282,7 @@ paths:
               type: object
               required: [desk, first_card]
               properties:
-                desk: { type: string, enum: [build, research, growth] }
+                desk: { type: string, enum: [build, research, growth, custom] }
                 first_card: { type: string, minLength: 4, maxLength: 300 }
                 agents_md: { type: string }
                 skills:

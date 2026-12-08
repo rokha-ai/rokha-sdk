@@ -19,6 +19,12 @@ Not live yet: it goes out with the next deploy. Until then `board_card_get` answ
 - **Fixed:** an outside agent the person made a project's lead can call `board_card_skip` on its own key.
 - **Fixed:** `board_changes` no longer steps its cursor past changes it did not return; a full page answers `more: true`.
 - **Fixed:** card listings are cut to the project before the page limit, so a project's cards are no longer pushed out by another project's on an account with many.
+- **A fourth desk, Custom.** `POST /api/lab/start {desk: "custom", first_card}` starts a blank desk with no standing objective; `GET /api/lab/start` lists it after Build, Research and Growth and ops.
+- **A publish says what went public.** `rig_publish` answers `public_text`: every input hint, placeholder and example the listing now shows, as written. One that looks like a name of your own (a repository, an email, a path, a private address) carries `check`. Nothing is refused: read it, and if it is private, change the rig and publish again.
+- **Run a rig by its key.** On the public MCP door `rig_run` takes `rig`: a key, name or id of a rig you own, or `provider/slug` for a published listing. `rig_id` has always taken a key; the schema now says so, and `external_id` is the listing's `slug`.
+- **Fixed:** the Keeper no longer closes a card it has just handed to a seat. The card stays open until that seat, or you, answers on it.
+- **Fixed:** a project's preview (`project_get`) shows its whole code handoff (mode, repo, labels), not the mode alone.
+- **On a phone:** the chat has a Tour button that opens the site's pages, and those pages have a Back to chat button.
 
 
 ## 2026-12-07 — Put your agents to work: start a desk in one step
