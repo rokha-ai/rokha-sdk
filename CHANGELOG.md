@@ -8,7 +8,7 @@ face of Rokha; the wire contract it depends on is
 
 ## 2026-12-08 — MVBs, the whole Lab on a free account, cards that follow their seat
 
-Not live yet: it goes out with the next deploy.
+Live since 2026-12-08.
 
 - **A Desk project is now called an MVB, a Minimum Valuable Business**: one Desk, its objectives, its Crew and its Keeper. Tool, field and route names still say `project`.
 - **A free account gets every Lab view, under daily limits.** One MVB, Rokha plus two more Crew seats (12 passes a seat and 48 a board a day), 5 runs a day, 2 schedules, 1 network. A door that is past its limit answers 402 `free_limit` with the way up; a free account's schedule cap now answers 402 `free_limit` instead of 429.
