@@ -487,7 +487,7 @@ impl Drop for Spinner {
 
 /// The ROKHA wordmark in half-block letters (two rows, 19 columns).
 pub const WORDMARK: [&str; 2] = ["█▀█ █▀█ █▄▀ █ █ ▄▀█", "█▀▄ █▄█ █ █ █▀█ █▀█"];
-const SUBTITLE: &str = "T H E   A G E N T   L A B";
+const SUBTITLE: &str = "PUT YOUR AGENTS TO WORK";
 
 const BANNER_ROWS: usize = 6;
 /// Where the wordmark and the seed field begin.
