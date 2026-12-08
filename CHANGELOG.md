@@ -16,7 +16,7 @@ Not live yet: it goes out with the next deploy.
 - **A card belongs to its seat.** The name on a card is whoever sits in its seat now: change a seat's occupant and its open cards go with the seat. A card you hold or assigned by hand stays yours.
 - **Send a seat's cards back.** `crew_seat_set {position, requeue_cards: true}` returns the seat's open cards to To do for the Keeper to hand out again; the answer carries `requeued`. Use it after you change what a seat is for.
 - **To do means not started.** A card moves to In progress on its own when a seat starts working it.
-- **One card can be taken out of automation.** `POST /api/lab/board/{id}/auto {on: false}` (you only): the Keeper leaves that card alone and no seat is sent it. `{on: true}` brings it back.
+- **One card can be taken out of automation.** `POST /api/lab/items/{id}/auto {on: false}` (you only): the Keeper leaves that card alone and no seat is sent it. `{on: true}` brings it back.
 - **A post answers to a seat.** A post the Keeper's loop writes follows the posting rule (`allow.post`: off, approval or auto, and the channels) of the seat that handles posts on that MVB.
 - **In the Lab:** the card view is one screen: who it is from and for, the brief as formatted text, what to do next, the work on it, and its history. Approve means approved for action (the card moves to In progress); Mark it done closes it.
 
