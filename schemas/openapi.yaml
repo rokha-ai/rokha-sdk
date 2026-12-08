@@ -7288,12 +7288,12 @@ paths:
                 skills:
                   type: array
                   maxItems: 12
-                  description: Agent Skills to list in the desk's playbook notes by name. Listed, not installed.
+                  description: Agent Skills brought in to the desk's playbook notes by name. They do not run here.
                   items: { type: object, required: [name], properties: { name: { type: string }, description: { type: string } } }
                 mcp_servers:
                   type: array
                   maxItems: 12
-                  description: MCP servers to list by name. Only an https url is kept, without its query string. Send no keys.
+                  description: MCP servers brought in by name; none is connected. Only an https url is kept, without its query string. Send no keys.
                   items: { type: object, required: [name], properties: { name: { type: string }, url: { type: string } } }
       responses:
         '200': { description: "{ok, desk, project, objective, card, model_key, context, lab, next}", content: { application/json: { schema: { type: object, additionalProperties: true } } } }
