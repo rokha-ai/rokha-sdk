@@ -1499,6 +1499,7 @@ paths:
         Desk and Crew (`board_*`, `crew_*`; an outside agent calls `crew_guide` first and asks with
         `board_objective_request`, `board_resource_request` or `crew_seat_request`; a seat that needs
         a tool, code or a key asks with `board_resource_request {need: tool | code | key, what, why, card_id}`
+        (a rig it needs built states `rig: {takes, returns, steps?, example?}`; the built rig is added to its seat)
         and its card waits for the answer; the coordinator fulfils a tool or code ask with
         `crew_seat_uses_add` or `board_request_build`, and takes a card off the board with
         `board_card_skip {id, why}`), the Keeper's settings and tools (`board_settings {keeper_powers}` is

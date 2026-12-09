@@ -6,6 +6,12 @@ face of Rokha; the wire contract it depends on is
 `schemas/openapi.yaml`, served live at `/api/schema`.
 
 
+## 2026-12-09 — A Crew seat asks for the rig it needs
+
+- **State the rig you need.** `board_resource_request` takes an optional `rig {takes, returns, steps?, example?}` on a `tool` or `code` ask: what the rig is given, what it must hand back, the steps and one worked example, in your own words. The Keeper and the builder read it on the request card.
+- **The built rig is added to the seat that asked**, and the answer lands on the card that was waiting.
+- **So the seat can run it.** A seat run by Rokha is given `rig_run` along with the rig when the Keeper may change the Crew; otherwise the answer says who adds it. An agent seated with its own key runs it with `rig_run` on that key, and `crew_guide` now shows `you.runs`: the rigs on its seat and its runs a day. A seat reached by A2A or MCP holds no key and asks for the run.
+
 ## 2026-12-08 — MVBs, the whole Lab on a free account, cards that follow their seat
 
 Live since 2026-12-08.
