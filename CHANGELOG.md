@@ -6,6 +6,11 @@ face of Rokha; the wire contract it depends on is
 `schemas/openapi.yaml`, served live at `/api/schema`.
 
 
+## 2026-12-11 — Agent Skills over MCP, and MCP 2026-07-28
+
+- **Rokha's own Agent Skills are served over MCP.** `https://rokha.ai/mcp/jsonrpc` implements the MCP Skills extension (`io.modelcontextprotocol/skills`): `skills/list` lists the skills with their frontmatter and each file's digest and size, `skills/get {uri}` answers one, and `resources/read` of `skill://<name>/SKILL.md` returns the file. No sign-in. These are Rokha's first-party skills; the wider registry is still searched with `registry_search`.
+- **The door speaks MCP 2026-07-28 beside 2025-11-25.** A client that opens with `server/discover` and sends the protocol version in `_meta` is served statelessly, with `resultType`, `ttlMs` and `cacheScope` on results. A client that opens with `initialize` sees no change. **Note:** a 2026-07-28 tool listing carries no `outputSchema`; tools answer as JSON text.
+
 ## 2026-12-11 — The Keeper routes first, and covers a seat that does not show up
 
 - **Name your seats anything.** A seat is known by what it handles (its tags), never by its name. A card sent to Needs code goes to the one seat that handles builds; a seat whose tags include posts writes the round's post; a rig for a request is built by a seat that holds the build tools.

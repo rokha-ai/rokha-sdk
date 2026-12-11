@@ -1451,11 +1451,22 @@ paths:
       tags: [mcp]
       summary: MCP JSON-RPC endpoint (full protocol)
       description: |
-        Implements MCP 2025-11-25. Common methods:
+        Implements MCP 2025-11-25 and, beside it on the same endpoint, 2026-07-28 (stateless:
+        no `initialize`; every request carries
+        `params._meta["io.modelcontextprotocol/protocolVersion"] = "2026-07-28"`; results carry
+        `resultType`, and the list and read results `ttlMs` + `cacheScope`; a version the door does
+        not speak answers -32022 with `data.supported`). Common methods:
+          - `server/discover` (2026-07-28) — the versions served and the capabilities, including
+            `extensions["io.modelcontextprotocol/skills"]`
+          - `skills/list`, `skills/get {uri}` and `resources/read {uri: "skill://<name>/<file>"}` —
+            the MCP Skills extension over Rokha's own first-party Agent Skills: each entry carries
+            the SKILL.md frontmatter and every file's `sha256:` digest and size. No sign-in. An
+            unknown URI answers -32602
           - `initialize` — protocol negotiation; its `instructions` carry the manifesto and the toolset map
           - `tools/list` — the shelf (see TOOLSETS below). Every tool carries `outputSchema`
             (MCP 2025-06-18) beside `inputSchema`; a tool that declares nothing finer answers
-            `{type: object, additionalProperties: true}` — JSON text either way
+            `{type: object, additionalProperties: true}` — JSON text either way. A 2026-07-28
+            listing carries no `outputSchema` (tools answer as JSON text, not `structuredContent`)
           - `tools/call` — invoke a tool with arguments
 
         PAY PER CALL (x402 over MCP, 2026-12-06). `initialize` answers
