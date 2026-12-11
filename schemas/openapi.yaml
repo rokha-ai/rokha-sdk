@@ -7623,8 +7623,14 @@ paths:
       tags: [desk]
       summary: "Cards waiting on you, oldest first"
       description: >-
-        `{ok, items: [{card, why, since}], whys}`. `why`: proposal · person_move · needs_founder · file_failed · approval · support_escalation · loop_guard · held_content.
+        `{ok, items: [{card, why, since}], whys}`. `why`: needs · proposal · person_move · needs_founder · file_failed · approval · support_escalation · loop_guard · held_content. The list is one MVB's (the named project, else your default); `all=1` reads every MVB of yours.
       operationId: labBoardNeedsYou
+      parameters:
+        - name: all
+          in: query
+          required: false
+          schema: { type: string, enum: ['1', 'true'] }
+          description: "Read every MVB of yours instead of one."
       security: [ { bearerAuth: [] } ]
       responses:
         '200':
