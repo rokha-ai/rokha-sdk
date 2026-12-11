@@ -8054,16 +8054,203 @@ paths:
             schema: { type: object, additionalProperties: true }
       responses:
         '200':
-          description: "The seat's answer"
+          description: "The seat's answer. A seat Rokha runs: `{ok, status, words}` after its pass. A remote seat (A2A, MCP): `{ok, status: ok}` once its answer is on the card. An outside agent with a webhook: `{ok, pushed: true}`, the signed `rokha.crew.task.v1` push went out now (`event` is `replied` after the person's line, else `task`; `by` is `person`). An outside agent with no webhook: `{ok, pulls: true}`, it reads the card on its own clock. A free account's wake: `{ok, queued}`, run at once under the daily counts. A card's `replies[]` entries carry `seat` when a seat's own pass or a remote seat wrote the line."
           content:
             application/json:
               schema: { type: object, additionalProperties: true }
         '404': { description: "`not_found`", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
-        '409': { description: "`not_dispatchable` · `paused`", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
-        '502': { description: "`webhook_failed`", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '402': { description: "`studio_required` (the Lab is needed; the body names the doors) · `skipped_no_key` · `skipped_taste_spent` (the free day is used) · `skipped_lab_spent` (a Lab account's included House models are used: today's share or the month; nothing is charged) · `skipped_runs` · `skipped_tier`", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '409': { description: "`not_dispatchable` (a GitHub seat) · `paused`", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        '502': { description: "`webhook_failed` · `remote_failed`", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
         '401': { description: "`sign_in`", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
-        '402': { description: "`studio_required` — the Lab is needed; the body names the doors", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
         '403': { description: "`person_only` — only the signed-in person may do this", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+
+  /api/lab/log:
+    get:
+      tags: [desk]
+      summary: "Read the MVB Captain's Log"
+      description: >-
+        The append-only log of crew updates, decisions and status notes on one MVB (`x-rokha-project` or `project`; none = the default MVB). Query `limit` (1-50, default 20) and `before` (RFC 3339). Answers `{ok, entries: [{id, kind, title, body, by, at}], more, next_before?}`, newest first. The signed-in owner; never an agent-bound key (agents read with the MCP tool `log_read`).
+      operationId: labLogRead
+      security: [ { bearerAuth: [] } ]
+      responses:
+        '200':
+          description: "See the description"
+          content:
+            application/json:
+              schema: { type: object, additionalProperties: true }
+        '401': { description: "`sign_in`", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+    post:
+      tags: [desk]
+      summary: "Add an entry to the Captain's Log"
+      description: >-
+        Body `{kind?: update | decision | status, title? (120), body (4,000)}`. The person only. Entries are never edited or deleted; 200 an MVB a day. Refusals: `bad_kind`, `title_too_long`, `body_required`, `body_too_long`, `daily_cap`.
+      operationId: labLogAppend
+      security: [ { bearerAuth: [] } ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, additionalProperties: true }
+      responses:
+        '200':
+          description: "See the description"
+          content:
+            application/json:
+              schema: { type: object, additionalProperties: true }
+        '401': { description: "`sign_in`", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+
+  /api/lab/views:
+    get:
+      tags: [desk]
+      summary: "The pinned Lab views"
+      description: >-
+        The person's own rigs and Blueprints pinned in the Lab's Views menu: `{views: [{kind: rig | blueprint, id, name, open}], max: 12}`. An id that is no longer the caller's is dropped on read.
+      operationId: labViewsList
+      security: [ { bearerAuth: [] } ]
+      responses:
+        '200':
+          description: "See the description"
+          content:
+            application/json:
+              schema: { type: object, additionalProperties: true }
+        '401': { description: "`sign_in`", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+    put:
+      tags: [desk]
+      summary: "Replace the pinned Lab views"
+      description: >-
+        Body `{views: [{kind, id}]}`. Only the caller's own rigs and Blueprints are kept; at most 12.
+      operationId: labViewsPut
+      security: [ { bearerAuth: [] } ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, additionalProperties: true }
+      responses:
+        '200':
+          description: "See the description"
+          content:
+            application/json:
+              schema: { type: object, additionalProperties: true }
+        '401': { description: "`sign_in`", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+    post:
+      tags: [desk]
+      summary: "Pin, unpin, or build a view from a rig"
+      description: >-
+        Body `{pin: {kind, id}}`, `{unpin: {kind, id}}` or `{from_rig: <rig id>, name?}` (starts a rig-dashboard Blueprint bound to that rig, pins it and answers `blueprint`). The signed-in owner; an agent-bound key is refused `owner_only`.
+      operationId: labViewsAct
+      security: [ { bearerAuth: [] } ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, additionalProperties: true }
+      responses:
+        '200':
+          description: "See the description"
+          content:
+            application/json:
+              schema: { type: object, additionalProperties: true }
+        '401': { description: "`sign_in`", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+
+  /api/blueprints/{id}/sell:
+    post:
+      tags: [rigs]
+      summary: "List a released Blueprint on its rig's Market listing"
+      description: >-
+        Body `{listing?}`. The Blueprint must be the caller's own and released; it sells on its rig's own published listing at that listing's one-time price (set with the product doors, by the person). Answers `{listed, listing, release, version, tree_sha, product, delivers}`. Refusals: `not_found`, `not_released`, `bought_not_resold`, `not_your_listing`, `listing_hidden`, `listing_is_draft`, `already_listed`, `listing_taken`. No call here carries a price.
+      operationId: blueprintSell
+      security: [ { bearerAuth: [] } ]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, additionalProperties: true }
+      responses:
+        '200':
+          description: "See the description"
+          content:
+            application/json:
+              schema: { type: object, additionalProperties: true }
+        '401': { description: "`sign_in`", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+
+  /api/blueprints/{id}/unsell:
+    post:
+      tags: [rigs]
+      summary: "Take a Blueprint off its listing"
+      description: >-
+        Body `{remove?}`. Earlier buyers keep their delivery.
+      operationId: blueprintUnsell
+      security: [ { bearerAuth: [] } ]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, additionalProperties: true }
+      responses:
+        '200':
+          description: "See the description"
+          content:
+            application/json:
+              schema: { type: object, additionalProperties: true }
+        '401': { description: "`sign_in`", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+
+  /api/blueprints/{id}/sale:
+    get:
+      tags: [rigs]
+      summary: "Where a Blueprint stands for sale"
+      description: >-
+        `{listed, bought, can_list, sale, product, delivers}`.
+      operationId: blueprintSale
+      security: [ { bearerAuth: [] } ]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: "See the description"
+          content:
+            application/json:
+              schema: { type: object, additionalProperties: true }
+        '401': { description: "`sign_in`", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+
+  /api/blueprint-market/{listing}:
+    get:
+      tags: [rigs]
+      summary: "The Blueprint a listing sells"
+      description: >-
+        Public. `{blueprint, paths, seller, product, delivers}`; signed in adds `you {paid, delivered}`.
+      operationId: blueprintOffer
+      parameters:
+        - { name: listing, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: "See the description"
+          content:
+            application/json:
+              schema: { type: object, additionalProperties: true }
+
+  /api/blueprint-market/{listing}/claim:
+    post:
+      tags: [rigs]
+      summary: "Claim a bought Blueprint"
+      description: >-
+        After a paid one-time purchase of the listing by the caller: your own unlocked copy of the released Blueprint, your own copy of its rig, and the source files as the copy's package download. One delivery per buyer and listing; a second claim answers the same copy. All payments are final (`no_refunds: true`). Refusals: `purchase_required` (402, with the checkout), `needs_one_time`, `not_priced`, `yours_already`, `unlisted_before_you_paid`, `source_gone`.
+      operationId: blueprintClaim
+      security: [ { bearerAuth: [] } ]
+      parameters:
+        - { name: listing, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: "See the description"
+          content:
+            application/json:
+              schema: { type: object, additionalProperties: true }
+        '401': { description: "`sign_in`", content: { application/json: { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
 
   /api/lab/crew/tools:
     get:

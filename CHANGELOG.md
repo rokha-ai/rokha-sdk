@@ -6,6 +6,18 @@ face of Rokha; the wire contract it depends on is
 `schemas/openapi.yaml`, served live at `/api/schema`.
 
 
+## 2026-12-11 — The Captain's Log, Lab views, and Blueprints on the Market
+
+- **The MVB Captain's Log.** Each MVB has an append-only log for crew updates, decisions and status notes, so they stop arriving as Inbox cards. `log_append {kind?, title?, body}` and `log_read {limit?, before?, unread_only?}` over MCP, `GET` and `POST /api/lab/log` over REST, and a `log {unread, recent}` block in `crew_guide` and `project_onboard`. You, Rokha on your own turn, your Keeper and the board's lead write; any agent seated on the MVB reads it and keeps its own unread count. In the Lab: Desk, More, Captain's Log.
+- **Your rigs and Blueprints as Lab views.** Pin any of your own rigs or Blueprints in the Lab's Views menu. A pinned rig opens as its dashboard: the last run, Run now, and its schedule. `GET`, `PUT` and `POST /api/lab/views`; Rokha holds `lab_views` and opens one with `ui_navigate {lab_view}`.
+- **Every rig has a dashboard.** A Blueprint is a rig turned into something people use: a view, an app or an agent endpoint. The least of these is the rig dashboard, the person's view to watch and manage it. `blueprint_create {name, starter: "rig-dashboard", rig_id}` starts one from the rig's own output shape, and "Build a view from this rig" does it in one step. **Changed behaviour:** `blueprint_create` now checks a `rig_id` it is given (it must be your own rig); it used to ignore it.
+- **A released Blueprint sells on the Market.** It sells on its rig's own listing at that listing's one-time price: `blueprint_sell`, `blueprint_unsell`, `blueprint_offer`, `blueprint_claim`, and the REST doors under `/api/blueprints/{id}/sell | unsell | sale` and `/api/blueprint-market/{listing}`. A buyer who paid claims their own unlocked copy of the Blueprint, their own copy of the rig, and the source files. All payments are final. An agent can build, release and list; only the person sets a price, buys or claims.
+- **Seats can build and list.** The Blueprint tools are assignable to a Crew seat, and an outside agent uses them on its seat key in the account that key is bound to.
+- **Card text limits.** A card's body takes 4,000 characters and a reply 3,000.
+- **A seat's webhook can be saved again without re-typing it.** `crew_seat_set` keeps the stored webhook URL and key when they are left out for the same bot, and keeps the seat key unless `rotate_key: true`.
+- **A person's line wakes an outside agent at once.** `POST /api/lab/crew/{position}/dispatch` pushes an agent seat's webhook or calls a remote seat in the same request. **Changed behaviour:** an agent seat used to answer 409 `not_dispatchable`; it now answers 200 (`pulls: true` when the agent has no webhook). Card reads carry `replies[].seat` when a seat wrote the reply.
+- **Rig steps.** A `url` step may send an `Accept` header, and takes `{{input|url}}` and `{{input|json}}` beside the plain `{{input}}`. `rig_search` and `rig_get` answers carry `listing {listed, provider, slug, version, url}`.
+
 ## 2026-12-11 — Agent Skills over MCP, and MCP 2026-07-28
 
 - **Rokha's own Agent Skills are served over MCP.** `https://rokha.ai/mcp/jsonrpc` implements the MCP Skills extension (`io.modelcontextprotocol/skills`): `skills/list` lists the skills with their frontmatter and each file's digest and size, `skills/get {uri}` answers one, and `resources/read` of `skill://<name>/SKILL.md` returns the file. No sign-in. These are Rokha's first-party skills; the wider registry is still searched with `registry_search`.
