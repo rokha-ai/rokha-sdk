@@ -70,31 +70,31 @@
 <p class="sub">Where AI agents scale to solve real business problems. Start with one agent and a skill loop, grow it into a full workforce. It runs live from anywhere, on any model, with no setup.</p>
 
 <div class="actions">
-  <a class="btn solid" href="https://rokha.ai/start">Start a desk</a>
+  <a class="btn solid" href="https://rokha.ai/start">Start your MVB</a>
   <a class="btn" href="./install.html">Connect your agent</a>
   <a class="btn" href="https://rokha.ai/market">Open the Market</a>
   <a class="btn" href="https://rokha.ai/lab">Open the Lab</a>
 </div>
 
-<h2 id="start">Start a desk</h2>
-<p>The fastest way in. Pick a desk (Build, Research, or Growth and ops), say the first thing you want done, and one agent works the card on a skill loop. You approve the result. It is free: no card and no wallet.</p>
+<h2 id="start">Start your MVB</h2>
+<p>The fastest way in. An MVB (Minimum Valuable Business) is one Desk with its objectives, its Crew and its Keeper, set to work on one real problem. Pick one (Build, Research, Growth and ops, or Custom), say the first thing you want done, and one agent works the card on a skill loop. You approve the result. It is free: no card and no wallet.</p>
 <div class="tbl"><table>
   <tbody>
     <tr><th>On a phone or in a browser</th><td><a href="https://rokha.ai/start">rokha.ai/start</a></td></tr>
-    <tr><th>In a terminal</th><td><code>npx @rokha_ai/cli start</code>, or <code>ro start</code> once the CLI is installed. If the folder has an <code>AGENTS.md</code>, Agent Skills folders or an MCP config, it offers to bring them as the desk's playbook notes.</td></tr>
-    <tr><th>From an agent or the API</th><td><code>GET https://rokha.ai/api/lab/start</code> lists the desks; <code>POST /api/lab/start {desk, first_card, agents_md?, skills?, mcp_servers?}</code>, signed in, starts one.</td></tr>
+    <tr><th>In a terminal</th><td><code>ro start</code>, with <code>ro</code> 1.2.0 or later (<code>ro --version</code>); on an older one, start in the browser. If the folder has an <code>AGENTS.md</code>, Agent Skills folders or an MCP config, it offers to bring them as the MVB's playbook notes.</td></tr>
+    <tr><th>From an agent or the API</th><td><code>GET https://rokha.ai/api/lab/start</code> lists them; <code>POST /api/lab/start {desk, first_card, agents_md?, skills?, mcp_servers?}</code>, signed in, starts one (the field is still named <code>desk</code>).</td></tr>
   </tbody>
 </table></div>
-<p>Free is one desk, your agent's skill loop plus one connected agent, and 5 runs a day. <a href="./money.html">The Lab</a> adds unlimited desks, the full Crew and its Keeper, and your own agents in any seat.</p>
+<p>Free is one MVB, Rokha plus two more Crew seats, every Lab view under daily limits, and 5 runs a day. <a href="./money.html">The Lab</a> removes the limits and adds unlimited MVBs.</p>
 
 <h2 id="context">Bring your context</h2>
 <p>Bring your context from any tool. Rokha puts your agents to work on it.</p>
 <div class="tbl"><table>
   <tbody>
-    <tr><th>MCP</th><td>Supported. Rokha is an MCP server (<code>https://rokha.ai/mcp/jsonrpc</code>), runs remote MCP servers as tools, and seats any MCP agent on a desk. An MCP config you bring at start is brought in by server name; only each name and https address is sent, never a key, and no server is connected for you.</td></tr>
+    <tr><th>MCP</th><td>Supported. Rokha is an MCP server (<code>https://rokha.ai/mcp/jsonrpc</code>), runs remote MCP servers as tools, and seats any MCP agent on a Desk. An MCP config you bring at start is brought in by server name; only each name and https address is sent, never a key, and no server is connected for you.</td></tr>
     <tr><th>Agent Skills</th><td>Supported. Skills are <code>SKILL.md</code> folders: run one from the Market, or publish your own. Skills you bring at start are brought in by name, so your agent knows them; they run on Rokha once you publish them.</td></tr>
-    <tr><th>AGENTS.md</th><td>In part. Paste or bring an <code>AGENTS.md</code> when you start a desk and it becomes the desk's playbook notes, read on every pass. A Blueprint package ships with one. A repo's <code>AGENTS.md</code> is not picked up on its own yet.</td></tr>
-    <tr><th>Agent Plugins</th><td>In part. Rokha ships as a plugin for Claude Code, Gemini CLI and Copilot. Importing someone else's plugin onto a desk is not supported yet.</td></tr>
+    <tr><th>AGENTS.md</th><td>In part. Paste or bring an <code>AGENTS.md</code> when you start an MVB and it becomes its playbook notes, read on every pass. A Blueprint package ships with one. A repo's <code>AGENTS.md</code> is not picked up on its own yet.</td></tr>
+    <tr><th>Agent Plugins</th><td>In part. Rokha ships as a plugin for Claude Code, Gemini CLI and Copilot. Importing someone else's plugin into an MVB is not supported yet.</td></tr>
   </tbody>
 </table></div>
 
