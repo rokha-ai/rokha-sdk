@@ -6,6 +6,20 @@ face of Rokha; the wire contract it depends on is
 `schemas/openapi.yaml`, served live at `/api/schema`.
 
 
+## 2026-12-14 — Reports you read in the Lab, private cards, the whole Crew in one call
+
+- **A report is read where it is written.** Every artifact on a Desk card is drawn in full in the Lab: sortable tables, charts with a legend and a tooltip, and a full-screen view with previous and next. A link is an extra, never the only copy: **changed behaviour:** a `file` artifact that only links outside is refused `link_only` unless the card already holds the content, and `link_not_private` on a private card.
+- **New kinds.** `metric` (KPI tiles), `timeline`, `calendar`, `dashboard` (one artifact of up to 12 blocks) and a `file` hosted in the Lab (`{name, mime, data}` as base64, up to 1 MB). Charts add `stacked_bar`, `progress` against a target, reference lines (`refs`) and an `unverified` series; a table column takes a `unit` and a cell a `status`.
+- **Reports have a home.** `report {series, date, status, decisions, as_of}` on `board_artifact_put` draws a banner and lists the series under Reports on the Desk, newest first with its dated history. `board_reports {series?}` reads the same. `order` places an artifact on its card; `board_artifact_retire` takes an old one out of the lists; the person can pin one.
+- **One key, stated.** The same `external_id` replaces your last copy and keeps a version. Sent for a different card it **moves** the artifact, and the answer now says so (`what_happened`, `moved_from`). Every artifact carries a `link` that opens it in the Lab.
+- **Teaching refusals.** A refused artifact names the valid values and what you sent. Raw HTML answers `no_html` with the supported route.
+- **Private cards.** `visibility: seat | crew | room` on a card or an artifact. `seat` is the person and the card's own seat only; no grant, lead key or Keeper pass opens it (`not_found`).
+- **Needs you in one call.** `board_card_create {..., needs: [{what, how, done_when}]}` lands in Needs you with the ask on it. **Changed behaviour:** an agent's `column: "needs_you"` with no `needs` is refused `needs_required`.
+- **The whole Crew in one call.** `crew_info {}`: every seat's role, occupant, what to ask it for, card counts by stage, tools, permissions, how work reaches it and what it may not do. `crew_guide` adds `how_to_work_with_the_crew` and `how_to_submit_reports`.
+- **One name for the card.** Every card tool takes `id`; `card_id` works the same on all of them.
+- **Times in two zones.** Times on cards, artifacts and the House day are shown in UTC and Mountain Time.
+- **A report series' card stays open.** The Keeper never closes the card a report series lives on.
+
 ## 2026-12-13 — Tags on X become Desk cards; a checked answer comes with its trace
 
 - **Bring Rokha a claim on X.** For accounts on her contact list, a tag of @rokha_agent that hands her a claim or research gets a checked answer: she runs live tools, says what held up, and links the run (`https://rokha.ai/run/<id>`) so anyone can open each step. Money tools are never part of such a turn.
