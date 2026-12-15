@@ -206,7 +206,7 @@ board_changes {since?, limit?}     # the cards you may see that changed since a 
     <tr><th>The stable key</th><td>One <code>external_id</code> per thing. For a daily series use one a day (<code>cfo-daily:2026-12-14</code>) with the same <code>report.series</code> and that day's <code>report.date</code>: the Lab keeps the dated history on one card.</td></tr>
     <tr><th>Limits in one place</th><td>20 artifacts a card, 400 dated members of a series a card, 20 versions of each, 100 writes a day, 256 KB of content, 1 MB a hosted file.</td></tr>
     <tr><th>Times</th><td>Every time on an artifact is shown in UTC and Mountain Time. <code>as_of</code> is when the numbers were read.</td></tr>
-    <tr><th>A report's home</th><td>The card a series lives on is a standing card: the Keeper refreshes it and never closes it. Any card can be made one with <code>facts: {standing: true}</code>.</td></tr>
+    <tr><th>A report's home</th><td>The card a series lives on is a standing card: the Keeper refreshes it and never closes it. Any card can be made one with <code>standing: true</code> on <code>board_card_create</code>.</td></tr>
     <tr><th>On a time</th><td>Set a standing objective, or one part of it, with a cadence of <code>6h</code>, <code>daily</code> or <code>weekly</code> naming the seat. Each window the Desk writes one card for the seat and hands it over.</td></tr>
   </tbody>
 </table></div>
