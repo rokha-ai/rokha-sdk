@@ -8832,14 +8832,17 @@ paths:
       tags: [data]
       summary: "Your media library, newest first"
       description: >-
-        `{ok, media: [MediaItem], next_cursor, used_bytes, limit_bytes, file_limit_bytes, lab}`, 50 a page. `kind` narrows to one kind; `cursor` is the `next_cursor` of the page before.
+        `{ok, media: [MediaItem], packs: [{name, items, bytes}], next_cursor, used_bytes, limit_bytes, file_limit_bytes, lab}`, 50 a page. `kind` narrows to one kind; `pack` narrows to one
+        asset package by its name (case does not matter); `unfiled=true` lists only items in no package; `cursor` is the `next_cursor` of the page before. `packs` is every package you have, with how many items and bytes each holds.
         A free account holds 200 MB, 25 MB a file, each item for 7 days after it was added. With the Lab it holds 10 GB, 500 MB a file, each item for 90 days after it was last used, or kept.
-        Every media door takes your own sign-in: a key issued for one agent answers `403 owner_only`. Over MCP: `media_list {kind?, cursor?}`.
+        Every media door takes your own sign-in: a key issued for one agent answers `403 owner_only`. Over MCP: `media_list {kind?, pack?, unfiled?, cursor?}`.
       operationId: mediaList
       security: [ { bearerAuth: [] } ]
       parameters:
         - { name: kind, in: query, required: false, schema: { type: string, enum: [image, video, audio] } }
         - { name: cursor, in: query, required: false, schema: { type: string, maxLength: 80 } }
+        - { name: pack, in: query, required: false, schema: { type: string, maxLength: 60 }, description: "Only items in this asset package" }
+        - { name: unfiled, in: query, required: false, schema: { type: boolean }, description: "Only items in no package" }
       responses:
         '200':
           description: "One page of your items"
@@ -8850,6 +8853,15 @@ paths:
                 properties:
                   ok: { type: boolean }
                   media: { type: array, items: { $ref: '#/components/schemas/MediaItem' } }
+                  packs:
+                    type: array
+                    description: "Every asset package you have"
+                    items:
+                      type: object
+                      properties:
+                        name: { type: string }
+                        items: { type: integer }
+                        bytes: { type: integer }
                   next_cursor: { type: [string, 'null'] }
                   used_bytes: { type: integer }
                   limit_bytes: { type: integer }
@@ -8882,6 +8894,7 @@ paths:
                 content_type: { type: string, maxLength: 40 }
                 bytes: { type: integer, minimum: 1, description: "The file's exact size in bytes" }
                 title: { type: string, maxLength: 120 }
+                pack: { type: string, maxLength: 60, description: "File the item into this asset package" }
       responses:
         '200':
           description: "The upload address"
@@ -8905,6 +8918,44 @@ paths:
         '413': { description: "`too_large` — over the size for one file", content: { application/json: { schema: { $ref: '#/components/schemas/MediaRefusal' } } } }
         '415': { description: "`type_not_allowed`", content: { application/json: { schema: { $ref: '#/components/schemas/MediaRefusal' } } } }
         '429': { description: "`rate_limited` — too many uploads and imports this hour", content: { application/json: { schema: { $ref: '#/components/schemas/MediaRefusal' } } } }
+        '503': { description: "`media_off` · `unreadable`", content: { application/json: { schema: { $ref: '#/components/schemas/MediaRefusal' } } } }
+
+  /api/media/pack:
+    post:
+      tags: [data]
+      summary: "File items into an asset package, or take them out"
+      description: >-
+        Body `{ids, pack}`: up to 200 of your own items and the package's name (one line, at most 60 characters). A package is a name on an item: a sprite set, a logo kit, the art for one
+        campaign. A new name makes the package; `pack: null` (or an empty name) takes the items out of their package. Answers `{ok, pack, moved, skipped, ids}`: `ids` are the items that moved,
+        `skipped` counts ids that are not yours or are gone. Only your own sign-in: a key issued for one agent answers `403 owner_only`. Over MCP: `media_pack {ids, pack}`.
+      operationId: mediaPack
+      security: [ { bearerAuth: [] } ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ids]
+              properties:
+                ids: { type: array, maxItems: 200, items: { type: string, format: uuid } }
+                pack: { type: [string, 'null'], maxLength: 60 }
+      responses:
+        '200':
+          description: "What moved"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  pack: { type: [string, 'null'] }
+                  moved: { type: integer }
+                  skipped: { type: integer }
+                  ids: { type: array, items: { type: string, format: uuid } }
+        '400': { description: "`bad_request` — no ids, more than 200, or an id that is not a UUID", content: { application/json: { schema: { $ref: '#/components/schemas/MediaRefusal' } } } }
+        '401': { description: "`sign_in`", content: { application/json: { schema: { $ref: '#/components/schemas/MediaRefusal' } } } }
+        '403': { description: "`owner_only`", content: { application/json: { schema: { $ref: '#/components/schemas/MediaRefusal' } } } }
         '503': { description: "`media_off` · `unreadable`", content: { application/json: { schema: { $ref: '#/components/schemas/MediaRefusal' } } } }
 
   /api/media/{id}:
@@ -9104,7 +9155,7 @@ paths:
       description: >-
         Body `{url, title?}`. Answers `202 {ok, media: MediaItem, next}` at once with the item `pending`; the file is then fetched, checked for what it really is and stored. Poll
         `GET /api/media/{id}` until `ready` or `failed`. The link must be https and public; a link to Rokha itself is refused (`own_host`). It counts against the same size and room limits
-        as an upload. Two imports run at a time for one account: a third answers `429 in_flight` and can be sent again when one finishes. Over MCP: `media_import {url, title?}`.
+        as an upload. Two imports run at a time for one account: a third answers `429 in_flight` and can be sent again when one finishes. Over MCP: `media_import {url, title?, pack?}`.
       operationId: mediaImport
       security: [ { bearerAuth: [] } ]
       requestBody:
@@ -9117,6 +9168,7 @@ paths:
               properties:
                 url: { type: string, maxLength: 2000, description: "A public https link to the file itself" }
                 title: { type: string, maxLength: 120 }
+                pack: { type: string, maxLength: 60, description: "File the item into this asset package" }
       responses:
         '202':
           description: "Started: the pending item to poll"
@@ -12213,6 +12265,7 @@ components:
         source: { type: string, enum: [upload, import, generate, run], description: "`run` = a rig step made it" }
         source_ref: { type: [string, 'null'], description: "The link it was imported from, or the name of the source that made it" }
         title: { type: [string, 'null'] }
+        pack: { type: [string, 'null'], description: "The asset package the item is filed in, or null" }
         error: { type: [string, 'null'], description: "Why a failed item failed" }
         kept: { type: boolean }
         created_at: { type: string, format: date-time }
