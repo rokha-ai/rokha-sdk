@@ -9188,7 +9188,7 @@ paths:
       tags: [data]
       summary: "Make an image, video or audio from a prompt with one of your sources"
       description: >-
-        Body `{source, prompt, kind?, model?, image_url?, title?, voice?, seconds?, instrumental?, lyrics?, style?, wait?, wait_seconds?}`. `source` is an id from `GET /api/media/sources`:
+        Body `{source, prompt, kind?, model?, image_url?, reference_images?, title?, voice?, seconds?, instrumental?, lyrics?, style?, wait?, wait_seconds?}`. `source` is an id from `GET /api/media/sources`:
         a built-in, which runs on your own saved key, or one of your custom sources. `prompt` is 1 to 2,000 characters; for speech it is the text spoken. `model` picks one of a built-in's
         models; `image_url` is the starting picture for a model that needs one (one of your own library items, or a public https link). For sound: `voice` (a speech voice id), `seconds`
         (music 3 to 600, a sound effect 0.5 to 30), `instrumental`, `lyrics` and `style`, each only where the model (or the custom source) lists it in `takes`.
@@ -9212,6 +9212,7 @@ paths:
                 kind: { type: string, enum: [image, video, audio] }
                 model: { type: string, maxLength: 100 }
                 image_url: { type: string, maxLength: 2000 }
+                reference_images: { type: array, maxItems: 8, items: { type: string, maxLength: 2000 }, description: "Pictures to work from, on an OpenRouter image model: ids of ready pictures in your library, or public https links. `image_url` there counts as one more." }
                 title: { type: string, maxLength: 120 }
                 voice: { type: string, maxLength: 64, description: "A voice id, for speech" }
                 seconds: { type: number, minimum: 0, maximum: 3600, description: "How long, for music (3 to 600) or a sound effect (0.5 to 30)" }
@@ -12355,7 +12356,7 @@ components:
               makes: { type: string }
               needs_image: { type: boolean, description: "true = send `image_url`" }
               does: { type: [string, 'null'], enum: [speech, music, sound, null], description: "For a sound model: what it makes" }
-              takes: { type: array, items: { type: string, enum: [voice, seconds, instrumental, lyrics, style, image_url] }, description: "The extra asks this model takes" }
+              takes: { type: array, items: { type: string, enum: [voice, seconds, instrumental, lyrics, style, image_url, reference_images] }, description: "The extra asks this model takes" }
         ready: { type: boolean }
         needs: { type: [string, 'null'], description: "What to add when it is not ready" }
         note: { type: [string, 'null'], description: "Built-ins only" }

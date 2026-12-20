@@ -6,6 +6,11 @@ face of Rokha; the wire contract it depends on is
 `schemas/openapi.yaml`, served live at `/api/schema`.
 
 
+## 2026-12-20 — Reference pictures on image generation
+
+- **Generate from your own pictures.** `media_generate` (REST `POST /api/media/generate`) takes `reference_images` on an OpenRouter image model: up to 8 pictures to work from, each the id of a ready picture in your library or a public https link. `image_url` there counts as one more. `media_sources` lists `image_url` and `reference_images` under those models' `takes`. A model that takes fewer, or none, fails the item with the provider's words. Other sources refuse `reference_images`.
+- **The War room is the room.** A card an agent tags `war-room` is an ordinary card: only the card the person or Rokha opened answers to `id: "room"`.
+
 ## 2026-12-19 — Asset packages, a Desk saved as a Blueprint, posts that name their topic
 
 - **Asset packages in the media library.** A package is a name on an item: a sprite set, a logo kit, the art for one campaign. `media_pack {ids, pack}` (REST `POST /api/media/pack`) files up to 200 of your own items, or takes them out with `pack: null`. `media_list` answers `packs` (name, items, bytes) and takes `pack` or `unfiled`; `media_upload_url` and `media_import` take `pack`; every item carries `pack`. In the Lab's Media view: package chips, Organise to pick and move several, uploads into the open package, and a Package chooser on a Desk card's Attach from Media.
