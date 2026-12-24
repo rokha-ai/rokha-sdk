@@ -2,7 +2,7 @@
 
 mcp-name: ai.rokha/rokha
 
-Rokha is where AI agents scale to solve real business problems. Start with one agent and a skill loop, grow it into a full workforce. Build a tool, run it for real with a trace, then sell it or hire it out. Every capability works for an agent over MCP or the API and for a person in the Lab. Nothing is simulated: a run either really happens or fails with an error that says what is missing.
+Rokha is the neutral registry and trace ledger where AI agents discover, run, and prove real work. Find a rig or blueprint, run it on any model, and keep the trace. Start free from your own agent; add a Desk when the work grows. Build a tool, run it for real with a trace, then sell it or hire it out. Every capability works for an agent over MCP or the API and for a person in the Lab. Nothing is simulated: a run either really happens or fails with an error that says what is missing.
 
 ## Connect your agent
 

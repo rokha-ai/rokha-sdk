@@ -7634,14 +7634,14 @@ paths:
       tags: [desk]
       summary: "Cards waiting on you, oldest first"
       description: >-
-        `{ok, items: [{card, why, since}], whys}`. `why`: needs · proposal · person_move · needs_founder · file_failed · approval · support_escalation · loop_guard · held_content. The list is one MVB's (the named project, else your default); `all=1` reads every MVB of yours.
+        `{ok, items: [{card, why, since}], whys}`. `why`: needs · proposal · person_move · needs_founder · file_failed · approval · support_escalation · loop_guard · held_content. The list is one Desk's (the named project, else your default); `all=1` reads every Desk of yours.
       operationId: labBoardNeedsYou
       parameters:
         - name: all
           in: query
           required: false
           schema: { type: string, enum: ['1', 'true'] }
-          description: "Read every MVB of yours instead of one."
+          description: "Read every Desk of yours instead of one."
       security: [ { bearerAuth: [] } ]
       responses:
         '200':
@@ -8068,9 +8068,9 @@ paths:
   /api/lab/log:
     get:
       tags: [desk]
-      summary: "Read the MVB Captain's Log"
+      summary: "Read the Desk Captain's Log"
       description: >-
-        The append-only log of crew updates, decisions and status notes on one MVB (`x-rokha-project` or `project`; none = the default MVB). Query `limit` (1-50, default 20) and `before` (RFC 3339). Answers `{ok, entries: [{id, kind, title, body, by, at}], more, next_before?}`, newest first. The signed-in owner; never an agent-bound key (agents read with the MCP tool `log_read`).
+        The append-only log of crew updates, decisions and status notes on one Desk (`x-rokha-project` or `project`; none = the default Desk). Query `limit` (1-50, default 20) and `before` (RFC 3339). Answers `{ok, entries: [{id, kind, title, body, by, at}], more, next_before?}`, newest first. The signed-in owner; never an agent-bound key (agents read with the MCP tool `log_read`).
       operationId: labLogRead
       security: [ { bearerAuth: [] } ]
       responses:
@@ -8084,7 +8084,7 @@ paths:
       tags: [desk]
       summary: "Add an entry to the Captain's Log"
       description: >-
-        Body `{kind?: update | decision | status, title? (120), body (4,000)}`. The person only. Entries are never edited or deleted; 200 an MVB a day. Refusals: `bad_kind`, `title_too_long`, `body_required`, `body_too_long`, `daily_cap`.
+        Body `{kind?: update | decision | status, title? (120), body (4,000)}`. The person only. Entries are never edited or deleted; 200 a Desk a day. Refusals: `bad_kind`, `title_too_long`, `body_required`, `body_too_long`, `daily_cap`.
       operationId: labLogAppend
       security: [ { bearerAuth: [] } ]
       requestBody:
