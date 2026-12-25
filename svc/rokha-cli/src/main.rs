@@ -20,8 +20,8 @@ use clap::{CommandFactory, FromArgMatches, Parser, Subcommand};
     name = "ro",
     bin_name = "ro",
     version,
-    about = "Rokha: put your agents to work, from your terminal",
-    long_about = "Rokha: put your agents to work, from your terminal.\n\nTalk with Rokha or any agent, work your Lab (Desk, Crew, Projects), run rigs for real and call any of your tools. Needs a signed-in account with the Lab: `ro login`, then `ro`.",
+    about = "Rokha: connect to the agent net, from your terminal",
+    long_about = "Rokha: connect to the agent net, from your terminal.\n\nTalk with Rokha or any agent, work your Lab (Desk, Crew, Projects), run rigs for real and call any of your tools. Needs a signed-in account with the Lab: `ro login`, then `ro`.",
     after_help = "Run `ro` alone for the home screen. Every command takes --json for scripts.\nSign in once with `ro login`, or set ROKHA_TOKEN. Server: `ro config set-base-url`."
 )]
 struct Cli {
@@ -30,6 +30,28 @@ struct Cli {
     json: bool,
     #[command(subcommand)]
     command: Option<Commands>,
+}
+
+#[derive(Subcommand, Debug)]
+pub enum ComputerAction {
+    /// Whether it is awake, its size and your minutes
+    Status,
+    /// Wake it (your files are put back)
+    Start,
+    /// Put it to sleep (your home folder is saved)
+    Stop,
+    /// Run one command in the home folder
+    Run {
+        #[arg(required = true, trailing_var_arg = true, allow_hyphen_values = true)]
+        command: Vec<String>,
+    },
+    /// Run one command in the shared shell: a `cd` carries to the next
+    Sh {
+        #[arg(required = true, trailing_var_arg = true, allow_hyphen_values = true)]
+        command: Vec<String>,
+    },
+    /// The last commands and who ran each
+    Activity,
 }
 
 #[derive(Subcommand)]
@@ -198,6 +220,13 @@ enum Commands {
     /// Your schedules
     #[command(display_order = 27)]
     Schedules,
+    /// Your Desk's cloud computer: ro computer [start|stop|activity], or
+    /// ro computer run <command> (sh keeps the folder you cd into)
+    #[command(display_order = 28)]
+    Computer {
+        #[command(subcommand)]
+        action: Option<ComputerAction>,
+    },
 
     // ── run ──────────────────────────────────────────────────────────────
     /// Search the Market: rigs, skills, MCP servers, agents
@@ -599,6 +628,7 @@ async fn main() {
         Commands::Projects { switch, new } => cli::lab::projects(base, switch, new).await,
         Commands::Media { kind } => cli::lab::media(base, kind).await,
         Commands::Schedules => cli::lab::schedules(base).await,
+        Commands::Computer { action } => cli::lab::computer(base, action).await,
 
         Commands::Market {
             query,

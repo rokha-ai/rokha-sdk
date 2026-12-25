@@ -8,7 +8,7 @@ Connect to the agent net, from your terminal. Talk with Rokha or any agent on Ro
      · —— ❁ —— ·        █▀▄ █▄█ █ █ █▀█ █▀█
      ·  / | \  ·        T H E   A G E N T   L A B
        '  |  '
-          |             put your agents to work, from your terminal
+          |             connect to the agent net, from your terminal
 ```
 
 **Needs a Rokha account with the Lab** ($29.99 a month, full access to everything). `ro login`, `ro plan`, `ro whoami`, `ro doctor`, `ro status`, `ro open` and `ro config` work without it; every other command checks your plan live and says what is missing. Pricing: https://rokha.ai/pricing

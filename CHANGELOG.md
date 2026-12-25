@@ -6,6 +6,13 @@ face of Rokha; the wire contract it depends on is
 `schemas/openapi.yaml`, served live at `/api/schema`.
 
 
+## 2026-12-25 — `ro` 1.3.0: your Desk computer from the terminal
+
+- **`ro computer`** drives your Desk's cloud computer: `ro computer` (whether it is awake, its size, your minutes), `ro computer start`, `ro computer run <command>`, `ro computer sh <command>` (a `cd` carries to the next `sh`), `ro computer activity`, `ro computer stop` (your home folder is saved). It uses the same `computer_*` tools as the Lab; a command returns when it finishes, nothing streams.
+- The banner reads "connect to the agent net".
+- The public manifesto and white paper follow the four parts: the Market, things that run, Traces, the Lab. The site has no news page; `/news`, `/links` and `/deck` land on the front page.
+- The wire contract stays 1.0.0.
+
 ## 2026-12-20 — Reference pictures on image generation
 
 - **Generate from your own pictures.** `media_generate` (REST `POST /api/media/generate`) takes `reference_images` on an OpenRouter image model: up to 8 pictures to work from, each the id of a ready picture in your library or a public https link. `image_url` there counts as one more. `media_sources` lists `image_url` and `reference_images` under those models' `takes`. A model that takes fewer, or none, fails the item with the provider's words. Other sources refuse `reference_images`.

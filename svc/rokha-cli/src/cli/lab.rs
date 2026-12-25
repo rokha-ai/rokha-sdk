@@ -772,6 +772,129 @@ pub async fn schedules(base: &str) -> i32 {
     0
 }
 
+/// `ro computer …`: the Desk's cloud computer, through the same tools the
+/// Lab and the Crew use. A command returns when it finishes; nothing streams.
+pub async fn computer(base: &str, action: Option<crate::ComputerAction>) -> i32 {
+    use crate::ComputerAction as A;
+    let lab = match common::lab(base, "ro computer").await {
+        Ok(l) => l,
+        Err(c) => return c,
+    };
+    let (tool, args, doing) = match action.unwrap_or(A::Status) {
+        A::Status => ("computer_status", json!({}), "reading your Desk computer"),
+        A::Start => ("computer_start", json!({}), "waking your Desk computer"),
+        A::Stop => (
+            "computer_stop",
+            json!({}),
+            "saving your files and putting it to sleep",
+        ),
+        A::Activity => ("computer_activity", json!({}), "reading what ran"),
+        A::Run { command } => (
+            "computer_run",
+            json!({ "command": command.join(" ") }),
+            "running it on your Desk computer",
+        ),
+        A::Sh { command } => (
+            "computer_run",
+            json!({ "command": command.join(" "), "shell": true }),
+            "running it in the Desk computer's shell",
+        ),
+    };
+    let v = match lab.call(tool, args, doing).await {
+        Ok(v) => v,
+        Err(c) => return c,
+    };
+    let ok = v.get("ok").and_then(|x| x.as_bool()).unwrap_or(true);
+    common::show(&v, |t, v| {
+        println!();
+        if !ok {
+            let why = s(v, &["message", "error"]);
+            println!(
+                "  {}",
+                t.text(if why.is_empty() {
+                    "That was refused."
+                } else {
+                    &why
+                })
+            );
+            println!();
+            return;
+        }
+        match tool {
+            "computer_run" => {
+                let out = s(v, &["output"]);
+                if out.is_empty() {
+                    println!(
+                        "  {}",
+                        t.dim(&format!(
+                            "status {}: read it with ro computer activity",
+                            s(v, &["status"])
+                        ))
+                    );
+                } else {
+                    println!("{}", t.text(out.trim_end()));
+                }
+                let cwd = s(v, &["cwd"]);
+                if !cwd.is_empty() {
+                    println!("  {}", t.dim(&cwd));
+                }
+            }
+            "computer_activity" => {
+                let rows: Vec<Vec<String>> = arr(v, &["activity", "items", "commands"])
+                    .iter()
+                    .map(|x| {
+                        vec![
+                            t.dim(&s(x, &["status"])),
+                            t.ice(&s(x, &["by", "who"])),
+                            t.text(&s(x, &["command", "label"])),
+                        ]
+                    })
+                    .collect();
+                if rows.is_empty() {
+                    println!("  {}", t.dim("Nothing has run yet."));
+                } else {
+                    print!("{}", render::table(t, &["", "by", "command"], &rows));
+                }
+            }
+            _ => {
+                let c = v.get("computer").cloned().unwrap_or(Value::Null);
+                let state = s(&c, &["state"]);
+                println!(
+                    "  {}  {}",
+                    if state == "awake" {
+                        t.ok("awake")
+                    } else {
+                        t.dim(if state.is_empty() { "asleep" } else { &state })
+                    },
+                    t.dim(&format!("size {}", s(v, &["size"]))),
+                );
+                if let Some(m) = v.get("minutes") {
+                    let n = |k: &str| {
+                        m.get(k)
+                            .and_then(|x| x.as_f64())
+                            .map(|x| format!("{x:.0}"))
+                            .unwrap_or_default()
+                    };
+                    println!(
+                        "  {}",
+                        t.dim(&format!("minutes used {}  left {}", n("used"), n("left")))
+                    );
+                }
+                println!(
+                    "  {}",
+                    t.dim("ro computer start · run <command> · sh <command> · activity · stop")
+                );
+            }
+        }
+        println!();
+    });
+    if ok {
+        0
+    } else {
+        1
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
