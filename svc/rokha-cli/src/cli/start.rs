@@ -162,7 +162,7 @@ pub async fn start(
 ) -> i32 {
     let t = Theme::detect();
     let http = crate::api_client::http_client();
-    println!("{}", t.ice("Rokha: Put your agents to work."));
+    println!("{}", t.ice("Rokha: Connect to the agent net."));
     println!(
         "{}",
         t.dim("Start with one agent and a skill loop. Free: no card, no wallet.")

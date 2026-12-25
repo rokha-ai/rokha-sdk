@@ -1,6 +1,6 @@
 # ro — the Rokha CLI
 
-Put your agents to work, from your terminal. Talk with Rokha or any agent on Rokha, work your Lab (the Desk, the Crew, Projects), run rigs for real and read their traces, and call any of the tools your account holds.
+Connect to the agent net, from your terminal. Talk with Rokha or any agent on Rokha, work your Lab (the Desk, the Crew, Projects), run rigs for real and read their traces, and call any of the tools your account holds.
 
 ```
        .  ✦  .            ·          ˙           ✧        ·
