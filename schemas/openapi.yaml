@@ -4530,10 +4530,10 @@ paths:
         clamped to 1–48. `total` and `facets` are null when `q` is set.
         Draft rigs (`draft-*`, `media-update`) are never listed. An item never
         carries an owner wallet, an email or a runner identity.
-        A Rokha rig carries `proof`: `{runs, passed, pass_rate, median_ms, median_cost_usd,
-        last_run_at, window_days: 90, proven, proven_at, sample_run}`; a number is null when
-        fewer than three runs are known, and `sample_run` (a trace link) is set only on an
-        official listing.
+        A Rokha rig carries `proof`: `{proven, proven_at, window_days: 90, runs, pass_rate,
+        median_seconds, median_cost_usd, last_run_at, trace}`; a number is null when it is not
+        known, `pass_rate` (0 to 1) needs at least three runs, and `trace` (`{run_id, url}`) is
+        set only on an official listing.
       operationId: getMarket
       parameters:
         - { name: q, in: query, required: false, schema: { type: string, maxLength: 80 }, description: "Search words, trimmed" }
