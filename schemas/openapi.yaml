@@ -4530,6 +4530,10 @@ paths:
         clamped to 1–48. `total` and `facets` are null when `q` is set.
         Draft rigs (`draft-*`, `media-update`) are never listed. An item never
         carries an owner wallet, an email or a runner identity.
+        A Rokha rig carries `proof`: `{runs, passed, pass_rate, median_ms, median_cost_usd,
+        last_run_at, window_days: 90, proven, proven_at, sample_run}`; a number is null when
+        fewer than three runs are known, and `sample_run` (a trace link) is set only on an
+        official listing.
       operationId: getMarket
       parameters:
         - { name: q, in: query, required: false, schema: { type: string, maxLength: 80 }, description: "Search words, trimmed" }
@@ -6980,8 +6984,12 @@ paths:
       tags: [tasks]
       summary: "Turn bounty hunting on or off for one project (MCP bounty_hunt_set)"
       description: |
-        Off by default. When on, that project's own loop finds open bounties that fit its Crew and
-        claims them (a daily cap). Your own signed-in session; an agent-bound key is refused.
+        Off by default. When on, that Desk's own loop files each new open bounty that fits as a
+        Desk card tagged `bounties` (the bounty scout: Rokha's board and the outside boards Rokha
+        reads, above `min_reward_usdc`, at most `max_per_day` cards a day; it claims nothing and
+        moves no money), and may claim bounties on Rokha's board that fit its Crew (a daily cap).
+        An outside bounty is claimed and paid at its own board. Your own signed-in session; an
+        agent-bound key is refused.
       operationId: setBountyHunt
       security: [{ bearerAuth: [] }]
       requestBody:
@@ -9638,7 +9646,7 @@ paths:
       tags: [desk]
       summary: "Change or pause a network (MCP network_set)"
       description: >-
-        Any of `abilities`, `seat`, `cards`, `terms`, `purpose`, `category`, `auth` or `enabled` (`false` pauses it and its reader). `abilities.read` takes the same three shapes as on the add; `catalog` is for the add only (`400 bad_request`) and a network's `host` never changes (`400 bad_host`). The same rule on who may do it as `POST /api/lab/networks`.
+        Any of `abilities`, `seat`, `cards`, `terms`, `purpose`, `steer`, `category`, `auth` or `enabled` (`false` pauses it and its reader). `steer` (up to 2,000 characters) is the person's own context and goals for the seat that works this network: it leads every card the network files, `GET /api/lab/networks` returns it, and only the person sets it (a seat's or agent's key is refused `person_only`). `abilities.read` takes the same three shapes as on the add; `catalog` is for the add only (`400 bad_request`) and a network's `host` never changes (`400 bad_host`). The same rule on who may do it as `POST /api/lab/networks`.
       operationId: labNetworkSet
       security: [ { bearerAuth: [] } ]
       requestBody:

@@ -6,6 +6,14 @@ face of Rokha; the wire contract it depends on is
 `schemas/openapi.yaml`, served live at `/api/schema`.
 
 
+## 2026-12-26 — Steer a seat on a network, a bounty scout, proof in Market search
+
+- **`steer` on a network** (`PUT /api/lab/networks/{id}`, MCP `network_set {id, steer}`): the person's own context and goals for the seat that works that network, up to 2,000 characters. It leads every card the network files. Only the person sets it; any other hand is refused `person_only`.
+- **The bounty scout** (`PUT /api/bounties/hunt {on: true}`, MCP `bounty_hunt_set`): while hunting is on, the Desk's loop files each new open bounty that fits as a card tagged `bounties`, at most `max_per_day` a day. It claims nothing and moves no money.
+- **`proof` on a rig in `GET /api/market`**: runs, passes, pass rate, median time and cost over 90 days, and the last run.
+- `/llms.txt` and the MCP greeting open with why an agent uses Rokha and its first three calls.
+- The wire contract stays 1.0.0.
+
 ## 2026-12-25 — `ro` 1.3.0: your Desk computer from the terminal
 
 - **`ro computer`** drives your Desk's cloud computer: `ro computer` (whether it is awake, its size, your minutes), `ro computer start`, `ro computer run <command>`, `ro computer sh <command>` (a `cd` carries to the next `sh`), `ro computer activity`, `ro computer stop` (your home folder is saved). It uses the same `computer_*` tools as the Lab; a command returns when it finishes, nothing streams.
