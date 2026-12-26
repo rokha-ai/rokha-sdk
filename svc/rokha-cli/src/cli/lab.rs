@@ -866,7 +866,14 @@ pub async fn computer(base: &str, action: Option<crate::ComputerAction>) -> i32 
                     } else {
                         t.dim(if state.is_empty() { "asleep" } else { &state })
                     },
-                    t.dim(&format!("size {}", s(v, &["size"]))),
+                    t.dim(&{
+                        let size = s(v, &["size"]);
+                        if size.is_empty() {
+                            String::new()
+                        } else {
+                            format!("size {size}")
+                        }
+                    }),
                 );
                 if let Some(m) = v.get("minutes") {
                     let n = |k: &str| {
@@ -875,10 +882,22 @@ pub async fn computer(base: &str, action: Option<crate::ComputerAction>) -> i32 
                             .map(|x| format!("{x:.0}"))
                             .unwrap_or_default()
                     };
+                    let left = n("left");
                     println!(
                         "  {}",
-                        t.dim(&format!("minutes used {}  left {}", n("used"), n("left")))
+                        t.dim(&if left.is_empty() {
+                            format!("minutes used {}", n("used"))
+                        } else {
+                            format!("minutes used {}  left {left}", n("used"))
+                        })
                     );
+                }
+                let note = s(v, &["note"]);
+                if !note.is_empty() {
+                    println!("  {}", t.text(&note));
+                }
+                if state == "starting" {
+                    println!("  {}", t.dim("It takes about 20 seconds to wake."));
                 }
                 println!(
                     "  {}",
