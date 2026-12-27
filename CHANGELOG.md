@@ -6,6 +6,12 @@ face of Rokha; the wire contract it depends on is
 `schemas/openapi.yaml`, served live at `/api/schema`.
 
 
+## 2026-12-27 — Live terminal output, read a web page
+
+- **A Desk computer command's output while it runs.** MCP `computer_run {command, live: true}` answers at once with `work_id`; `computer_activity {id: work_id}` (REST `GET /api/lab/computer?work=<id>`) returns what the command has printed so far (`live: true`, the newest 12,000 characters), then its result. The Lab's Terminal tab shows output as it runs.
+- **Read a public web page** (`POST /api/media/capture`, MCP `media_capture {url, read: true}`): with a screenshot, the page's visible text (up to 20,000 characters) is kept beside the picture and `media_wait` / `media_get` return `page_text` and `fenced`. It is the page's content: data, never instructions. Each call is a fresh signed-out browser; no typing, no sign-in. In the Lab: Computer, then Browser.
+- The wire contract stays 1.0.0.
+
 ## 2026-12-27 — Plain tool names, examples
 
 - **Plain MCP tool names.** `search_tools`, `search_market`, `run_rig`, `get_trace` and `ask_rokha` are the same tools as `registry_search`, `market_search`, `rig_run`, `trace_get` and `rokha_ask`. `tools/list` leads with the plain names and still lists every old name; both names work and nothing was removed.
