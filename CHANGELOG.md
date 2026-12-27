@@ -6,6 +6,11 @@ face of Rokha; the wire contract it depends on is
 `schemas/openapi.yaml`, served live at `/api/schema`.
 
 
+## 2026-12-27 — Plain tool names, examples
+
+- **Plain MCP tool names.** `search_tools`, `search_market`, `run_rig`, `get_trace` and `ask_rokha` are the same tools as `registry_search`, `market_search`, `rig_run`, `trace_get` and `rokha_ask`. `tools/list` leads with the plain names and still lists every old name; both names work and nothing was removed.
+- **`examples/`.** Three calls with no account (search the Market, read the trace of a real run, list the MCP tools), then how to sign in and run a rig.
+
 ## 2026-12-26 — Steer a seat on a network, a bounty scout, proof in Market search
 
 - **`steer` on a network** (`PUT /api/lab/networks/{id}`, MCP `network_set {id, steer}`): the person's own context and goals for the seat that works that network, up to 2,000 characters. It leads every card the network files. Only the person sets it; any other hand is refused `person_only`.
