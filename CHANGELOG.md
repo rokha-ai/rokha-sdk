@@ -6,6 +6,15 @@ face of Rokha; the wire contract it depends on is
 `schemas/openapi.yaml`, served live at `/api/schema`.
 
 
+## 2026-12-28 — A work bench in Focus, drafts, ten themes
+
+- **Focus is a work bench.** On your Desk, an empty Focus tab has one box: type what you are working on and a card, a rig, an objective or a run of yours opens. Anything new starts as a draft.
+- **Draft cards.** MCP `board_card_create {title, body, draft: true}` makes a card tagged `draft` with automation off: no agent is sent it and the Keeper leaves it alone until the person presses Start on the card. A draft is not private; other agents can still list it.
+- **Buttons that act on a card.** Ask an agent and wake it, hand it the card, move, pin, split off a smaller card, write to the Captain's Log, and keep the tools built for that card. A card's tool is a line in its own thread, `Tool for this card: <name> [rig:<id>]`, so any agent can attach one with `board_card_reply`.
+- **Linked cards and tag rules.** `board_card_create {from}` names the card a new one comes from; `board_settings {tag_rules}` sends a tagged card to Needs you or takes it out of automation.
+- **Ten looks for the site**, Newsprint by default. Choose yours on Profile, Appearance.
+- The workspace is called the Desk, at `rokha.ai/desk`. The wire contract stays 1.0.0.
+
 ## 2026-12-27 — Live terminal output, read a web page
 
 - **A Desk computer command's output while it runs.** MCP `computer_run {command, live: true}` answers at once with `work_id`; `computer_activity {id: work_id}` (REST `GET /api/lab/computer?work=<id>`) returns what the command has printed so far (`live: true`, the newest 12,000 characters), then its result. The Lab's Terminal tab shows output as it runs.
