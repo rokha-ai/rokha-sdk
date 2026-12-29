@@ -6,6 +6,16 @@ face of Rokha; the wire contract it depends on is
 `schemas/openapi.yaml`, served live at `/api/schema`.
 
 
+## 2026-12-29 — Find and keep, cards across Desks, X sources
+
+- **Search your Desk with no model.** MCP `board_find {query, project?}` (REST `GET /api/lab/find?q=`) searches one Desk: its cards, Radar rows and picks, kept items, the Captain's Log, and for the person the account's rigs and latest runs. On the site the Ask Rokha box shows these matches as you type; Enter asks Rokha, and her answer shows the steps she took and her sources.
+- **Keep things on a Desk.** `board_keep {kind, title, ref?, url?, body?, note?}` saves a Radar row, a pick, a source, a harness, a rig, a Market listing, a link, an answer or a note as the Desk's own copy, so it outlives its source. `board_kept` lists them; REST `GET|POST /api/lab/kept`, `GET|DELETE /api/lab/kept/{id}`, `POST /api/lab/kept/{id}/lock`. A kept item is locked by default. Only the person unlocks or removes it, and a locked kept source, harness or rig answers 409 `kept` to its own removal. A free account keeps 200 items.
+- **Cards across Desks.** `board_card_share {card_id, to}` gives up to four linked Desks their own copy of a card; the home card stays and each copy is told how it ended. `project_follow {project?, from, tags}` sends a linked Desk's cards with those tags over by themselves; `project_unfollow` stops it. REST `POST /api/lab/items/{id}/share`, `POST /api/lab/projects/{id}/follows`, `DELETE /api/lab/projects/{id}/follows/{from}`. A private card is never shared.
+- **X accounts as sources.** A Desk has one X account it speaks as and any number it only reads: `x_account_connect {role: "source"}`. A post that tags a source becomes a card on that Desk. Nothing is posted or answered as a source.
+- **The same work bench on everything in Focus**, a rig's dashboard inside its Focus view, and starting, renaming or deleting a Desk from a phone.
+- **Words.** The docs and the site say the Desk, Pro, your agents, Build, and apps and views. Tool, route and field names are unchanged.
+- The wire contract stays 1.0.0.
+
 ## 2026-12-28 — A work bench in Focus, drafts, ten themes
 
 - **Focus is a work bench.** On your Desk, an empty Focus tab has one box: type what you are working on and a card, a rig, an objective or a run of yours opens. Anything new starts as a draft.
