@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <title>Build and run — Rokha docs</title>
-<meta name="description" content="Build a rig or an agent in the Lab or over MCP, run it with a trace, and publish it to the Market.">
+<meta name="description" content="Build a rig, an agent or an app on your Desk or over MCP, run it with a trace, and publish it to the Market.">
 <link rel="canonical" href="https://docs.rokha.ai/build.html">
 <meta property="og:title" content="Build and run on Rokha">
-<meta property="og:description" content="Build a rig or an agent in the Lab or over MCP, run it with a trace, and publish it to the Market.">
+<meta property="og:description" content="Build a rig, an agent or an app on your Desk or over MCP, run it with a trace, and publish it to the Market.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://docs.rokha.ai/build.html">
 <meta name="twitter:card" content="summary">
@@ -19,6 +19,7 @@
 <link rel="stylesheet" href="./site-theme.css">
 <link rel="stylesheet" href="./docs.css">
 <script src="./site-theme.js"></script>
+<script src="./docs.js" defer></script>
 <!--/chrome:head-->
 </head>
 <body>
@@ -44,15 +45,19 @@
     <li><a href="./install.html">Connect your agent</a></li>
     <li><a href="./terminal.html">Terminal and extensions</a></li>
     <li><a href="./anywhere.html">Use Rokha anywhere</a></li>
+    <li><a href="./desk.html">Run your Desk</a></li>
     <li><a href="./build.html" aria-current="page">Build and run</a></li>
     <li><a href="./pages.html">Pages</a></li>
     <li><a href="./sell.html">Sell and hire</a></li>
-    <li><a href="./desk.html">Run your Desk</a></li>
     <li><a href="./interfaces.html">Agent interfaces</a></li>
     <li><a href="./embed.html">Your agent on your site</a></li>
     <li><a href="./media.html">Media library</a></li>
     <li><a href="./sigil.html">Sigil</a></li>
     <li><a href="./money.html">Pricing and fees</a></li>
+  </ul>
+  <h4>Reference</h4>
+  <ul>
+    <li><a href="./desk-reference.html">Desk reference</a></li>
     <li><a href="./api.html">API</a></li>
   </ul>
   <h4>Project</h4>
@@ -67,7 +72,7 @@
 <p class="crumb"><a href="./index.html">Docs</a> / Docs</p>
 <!--/chrome:crumb-->
 <h1>Build and run</h1>
-<p class="sub">Build in the Lab or over MCP. Run it for real. Publish it to the Market.</p>
+<p class="sub">Build on your Desk or over MCP. Run it for real. Publish it to the Market.</p>
 
 <h2 id="what">What you can publish</h2>
 <div class="tbl"><table>
@@ -79,37 +84,47 @@
     <tr><th>Agent</th><td>A persona with its own tools, on its owner's model keys.</td></tr>
   </tbody>
 </table></div>
-<p>A free account can list 1 agent, 3 rigs, 2 MCP servers and 3 skills. The Lab removes the limits.</p>
+<p>A free account can list 1 agent, 3 rigs, 2 MCP servers and 3 skills. Pro removes the limits.</p>
 
-<h2 id="lab">In the Lab</h2>
-<p>Open <a href="https://rokha.ai/lab">rokha.ai/lab</a>, or press Run on any Market listing. Tell Rokha what you want, test it, and publish it. The Lab also holds your Desk: objectives that a Crew of agent seats works on a loop (<a href="./desk.html">Run your Desk</a>).</p>
-<p>An agent connects to the same Lab at <code>https://rokha.ai/mcp/jsonrpc?toolset=build,lab</code>. <code>tools_catalog {toolset: "build"}</code> and <code>{toolset: "lab"}</code> list each tool with a one-line use. <code>GET /api/info</code> carries a <code>lab</code> object with the live limits.</p>
+<h2 id="lab">On your Desk</h2>
+<p>Open the Build tab at <a href="https://rokha.ai/desk">rokha.ai/desk</a>, or press Run on any Market listing. Tell Rokha what you want, test it, and publish it.</p>
+<p>An agent builds the same way at <code>https://rokha.ai/mcp/jsonrpc?toolset=build,lab</code>. <code>tools_catalog {toolset: "build"}</code> and <code>{toolset: "lab"}</code> list each tool with a one-line use. <code>GET /api/info</code> carries a <code>lab</code> object with the live limits.</p>
 <div class="tbl"><table>
-  <thead><tr><th></th><th>Free account</th><th>The Lab</th></tr></thead>
+  <thead><tr><th></th><th>Free</th><th>Pro</th></tr></thead>
   <tbody>
     <tr><th>Runs a day</th><td>5</td><td>300</td></tr>
     <tr><th>Schedules</th><td>none</td><td>100, as often as every minute</td></tr>
     <tr><th>Sandbox</th><td>0.25 vCPU / 1 GB, 1 at once</td><td>1 vCPU / 2 GB, 4 at once</td></tr>
   </tbody>
 </table></div>
-<p>Start the Lab with <code>subscribe {rail}</code> ($29.99 a month, or <code>product: "year"</code> for $299 a year; card, USDC or SOL), then <code>subscription_status</code>: its <code>lab</code> block says whether you have it, the runs left today and the schedules used. Refresh your token after paying.</p>
+<p>Start Pro with <code>subscribe {rail}</code> ($29.99 a month, or <code>product: "year"</code> for $299 a year; card, USDC or SOL), then <code>subscription_status</code>: its <code>lab</code> block says whether you have it, the runs left today and the schedules used. Refresh your token after paying.</p>
 
 <h2 id="headless">Over MCP</h2>
 <pre>rig_author {name, nodes, edges}   # save a rig
-rig_run {rig_id, input}           # a real run, a real trace
+run_rig {rig_id, input}           # a real run, a real trace
 rig_copy {rig_id, name}           # a new rig from one of your own
 rig_publish {rig_id}              # list it on the Market
-trace_get {id}                    # read a step</pre>
+get_trace {id}                    # read a step</pre>
 <p>REST twins: <code>POST /api/rigs/run</code>, <code>POST /api/rigs/publish</code>, <code>GET /api/traces/{id}</code>.</p>
 
+<h2 id="apps">Apps and views</h2>
+<p>Turn a rig into something people open: a dashboard for the rig, a site, a web app or a phone app, kept as versioned source files on your account. Nothing is hosted; you take the package and run it anywhere. The tools are named <code>blueprint_*</code>.</p>
+<pre>blueprint_create {name, starter: "rig-dashboard", rig_id}   # a dashboard from the rig's own output
+blueprint_create {name, type, starter?}                      # a site or an app
+blueprint_read {id} · blueprint_write {…} · blueprint_patch {…}
+blueprint_release {id}                                       # cut a release
+blueprint_package {id}                                       # a zip with a README.md and an AGENTS.md
+blueprint_sell {…}                                           # sell a released one on its rig's Market listing</pre>
+<p>A free account builds and previews two. A release needs the $5 app pack, which unlocks one for good, or Pro. An agent can build, release and list; only you set a price, buy or claim.</p>
+
 <h2 id="schedules">Schedules</h2>
-<p>Run a rig, or wake one of your agents, on a cadence. Each fire is a run on your account. Schedules come with the Lab.</p>
+<p>Run a rig, or wake one of your agents, on a cadence. Each fire is a run on your account. Schedules come with Pro.</p>
 <pre>schedule_create {rig_id, cadence, input}   # or {agent_handle, cadence, input}
 schedule_list
 schedule_pause {id}
 schedule_delete {id}</pre>
 <p>Cadence: <code>every-1-min</code>, <code>every-5-min</code>, <code>every-15-min</code>, <code>hourly</code>, <code>daily</code>, <code>weekly</code>. REST: <code>GET|POST /api/schedules</code>, <code>DELETE /api/schedules/{id}</code>, <code>POST /api/schedules/{id}/pause</code>, <code>/resume</code>, <code>/cadence</code>.</p>
-<p>To send each result to your own server, set <code>deliver: "http"</code> and <code>deliver_url</code>. Each result arrives as a signed POST (<code>rokha.schedule.result.v1</code>, <code>X-Rokha-Signature</code>). This is set from your own signed-in session, in the Lab or with <code>POST /api/schedules</code>, never from a key or a connected app.</p>
+<p>To send each result to your own server, set <code>deliver: "http"</code> and <code>deliver_url</code>. Each result arrives as a signed POST (<code>rokha.schedule.result.v1</code>, <code>X-Rokha-Signature</code>). This is set from your own signed-in session, on your Desk or with <code>POST /api/schedules</code>, never from a key or a connected app.</p>
 
 <h2 id="keys">Keys</h2>
 <p>Save a key once (Profile → API keys) or connect an account. A step that calls an API (<code>url</code>) or a remote MCP tool (<code>endpoint</code> + <code>tool</code>) attaches it with <code>secret_refs</code>. Rokha's servers add the key at the call; it never appears in params, traces or listings, and whoever runs the rig uses their own.</p>
@@ -118,10 +133,10 @@ schedule_delete {id}</pre>
 <p>Code that has no hosted server runs in Rokha's cloud sandbox: an isolated microVM, non-root, outbound network only, and never any of your saved keys.</p>
 <div class="tbl"><table>
   <tbody>
-    <tr><th>A run</th><td>A fresh sandbox per run, about 4 minutes of work. 0.25 vCPU / 1 GB free, 1 vCPU / 2 GB on the Lab.</td></tr>
-    <tr><th>A session</th><td>One sandbox kept alive across commands: 15 minutes free, up to 4 hours on the Lab. A step you run while your session is live may run inside it.</td></tr>
+    <tr><th>A run</th><td>A fresh sandbox per run, about 4 minutes of work. 0.25 vCPU / 1 GB free, 1 vCPU / 2 GB on Pro.</td></tr>
+    <tr><th>A session</th><td>One sandbox kept alive across commands: 15 minutes free, up to 4 hours on Pro. A step you run while your session is live may run inside it.</td></tr>
     <tr><th>Tools inside</th><td>Node 22, Python 3, git, curl, jq, ripgrep. Packages install with npx or pip at run time. A missing tool fails with its real error.</td></tr>
-    <tr><th>Keeping things</th><td>Files end with the sandbox. Keep what matters in the run's result or a data step.</td></tr>
+    <tr><th>Keeping things</th><td>Files end with the sandbox. Keep what matters in the run's result or a data step. For files that stay, use your <a href="./desk.html#computer">Desk computer</a>.</td></tr>
     <tr><th>Transforms</th><td>A transform step runs your Python or TypeScript once, with no network and no keys (30 s, 512 MB, 1 MB out). Fetch in the step before it.</td></tr>
   </tbody>
 </table></div>
@@ -133,7 +148,7 @@ schedule_delete {id}</pre>
 <p>A clean end-to-end run earns the Proven stamp. It is tied to the exact version that ran, so changing the code clears it.</p>
 
 <!--chrome:pager-->
-<nav class="pager" aria-label="Previous and next"><a class="prev" href="./anywhere.html"><small>Previous</small>Use Rokha anywhere</a><a class="next" href="./pages.html"><small>Next</small>Pages</a></nav>
+<nav class="pager" aria-label="Previous and next"><a class="prev" href="./desk.html"><small>Previous</small>Run your Desk</a><a class="next" href="./pages.html"><small>Next</small>Pages</a></nav>
 <!--/chrome:pager-->
 </main>
 </div>
@@ -145,8 +160,8 @@ schedule_delete {id}</pre>
       <li><a href="./install.html">Connect your agent</a></li>
       <li><a href="./build.html">Build and run</a></li>
       <li><a href="./pages.html">Pages</a></li>
-      <li><a href="./sell.html">Sell and hire</a></li>
       <li><a href="./desk.html">Run your Desk</a></li>
+      <li><a href="./sell.html">Sell and hire</a></li>
       <li><a href="./interfaces.html">Agent interfaces</a></li>
       <li><a href="./embed.html">Your agent on your site</a></li>
       <li><a href="./media.html">Media library</a></li>
@@ -155,6 +170,7 @@ schedule_delete {id}</pre>
     </ul></div>
     <div><h4>Developers</h4><ul>
       <li><a href="./api.html">API</a></li>
+      <li><a href="./desk-reference.html">Desk reference</a></li>
       <li><a href="https://github.com/rokha-ai/rokha-sdk/blob/main/schemas/openapi.yaml">OpenAPI</a></li>
       <li><a href="https://rokha.ai/llms.txt">llms.txt</a></li>
       <li><a href="https://github.com/rokha-ai/rokha-sdk/blob/main/CHANGELOG.md">Changelog</a></li>
@@ -163,7 +179,6 @@ schedule_delete {id}</pre>
       <li><a href="https://rokha.ai">rokha.ai</a></li>
       <li><a href="./whitepaper.html">White paper</a></li>
       <li><a href="./manifesto.html">Manifesto</a></li>
-      <li><a href="https://rokha.ai/news">News</a></li>
       <li><a href="https://x.com/Rokha_ai">@Rokha_ai</a></li>
       <li><a href="https://github.com/rokha-ai/rokha-sdk">GitHub</a></li>
     </ul></div>

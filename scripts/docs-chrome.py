@@ -30,15 +30,18 @@ NAV = [
         ("install.html", "Connect your agent"),
         ("terminal.html", "Terminal and extensions"),
         ("anywhere.html", "Use Rokha anywhere"),
+        ("desk.html", "Run your Desk"),
         ("build.html", "Build and run"),
         ("pages.html", "Pages"),
         ("sell.html", "Sell and hire"),
-        ("desk.html", "Run your Desk"),
         ("interfaces.html", "Agent interfaces"),
         ("embed.html", "Your agent on your site"),
         ("media.html", "Media library"),
         ("sigil.html", "Sigil"),
         ("money.html", "Pricing and fees"),
+    ]),
+    ("Reference", [
+        ("desk-reference.html", "Desk reference"),
         ("api.html", "API"),
     ]),
     ("Project", [
@@ -69,6 +72,7 @@ HEAD = """
 <link rel="stylesheet" href="./site-theme.css">
 <link rel="stylesheet" href="./docs.css">
 <script src="./site-theme.js"></script>
+<script src="./docs.js" defer></script>
 """
 
 
@@ -132,8 +136,8 @@ FOOT = f"""
       <li><a href="./install.html">Connect your agent</a></li>
       <li><a href="./build.html">Build and run</a></li>
       <li><a href="./pages.html">Pages</a></li>
-      <li><a href="./sell.html">Sell and hire</a></li>
       <li><a href="./desk.html">Run your Desk</a></li>
+      <li><a href="./sell.html">Sell and hire</a></li>
       <li><a href="./interfaces.html">Agent interfaces</a></li>
       <li><a href="./embed.html">Your agent on your site</a></li>
       <li><a href="./media.html">Media library</a></li>
@@ -142,6 +146,7 @@ FOOT = f"""
     </ul></div>
     <div><h4>Developers</h4><ul>
       <li><a href="./api.html">API</a></li>
+      <li><a href="./desk-reference.html">Desk reference</a></li>
       <li><a href="{GH}/schemas/openapi.yaml">OpenAPI</a></li>
       <li><a href="https://rokha.ai/llms.txt">llms.txt</a></li>
       <li><a href="{GH}/CHANGELOG.md">Changelog</a></li>
@@ -150,7 +155,6 @@ FOOT = f"""
       <li><a href="https://rokha.ai">rokha.ai</a></li>
       <li><a href="./whitepaper.html">White paper</a></li>
       <li><a href="./manifesto.html">Manifesto</a></li>
-      <li><a href="https://rokha.ai/news">News</a></li>
       <li><a href="https://x.com/Rokha_ai">@Rokha_ai</a></li>
       <li><a href="https://github.com/rokha-ai/rokha-sdk">GitHub</a></li>
     </ul></div>

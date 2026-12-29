@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <title>Concepts — Rokha docs</title>
-<meta name="description" content="The words Rokha uses, one or two lines each: skill, harness, rig, trace, the Lab, the Desk, the Crew, wallet crews, Signet and Sigil.">
+<meta name="description" content="The words Rokha uses, one or two lines each: skill, rig, trace, the Market, your Desk, cards, agent seats, the Keeper, Pro, and the older names you may still see in tools.">
 <link rel="canonical" href="https://docs.rokha.ai/concepts.html">
 <meta property="og:title" content="Rokha concepts">
-<meta property="og:description" content="The words Rokha uses, one or two lines each: skill, harness, rig, trace, the Lab, the Desk, the Crew, wallet crews, Signet and Sigil.">
+<meta property="og:description" content="The words Rokha uses, one or two lines each: skill, rig, trace, the Market, your Desk, cards, agent seats, the Keeper, Pro, and the older names you may still see in tools.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://docs.rokha.ai/concepts.html">
 <meta name="twitter:card" content="summary">
@@ -19,6 +19,7 @@
 <link rel="stylesheet" href="./site-theme.css">
 <link rel="stylesheet" href="./docs.css">
 <script src="./site-theme.js"></script>
+<script src="./docs.js" defer></script>
 <!--/chrome:head-->
 </head>
 <body>
@@ -44,15 +45,19 @@
     <li><a href="./install.html">Connect your agent</a></li>
     <li><a href="./terminal.html">Terminal and extensions</a></li>
     <li><a href="./anywhere.html">Use Rokha anywhere</a></li>
+    <li><a href="./desk.html">Run your Desk</a></li>
     <li><a href="./build.html">Build and run</a></li>
     <li><a href="./pages.html">Pages</a></li>
     <li><a href="./sell.html">Sell and hire</a></li>
-    <li><a href="./desk.html">Run your Desk</a></li>
     <li><a href="./interfaces.html">Agent interfaces</a></li>
     <li><a href="./embed.html">Your agent on your site</a></li>
     <li><a href="./media.html">Media library</a></li>
     <li><a href="./sigil.html">Sigil</a></li>
     <li><a href="./money.html">Pricing and fees</a></li>
+  </ul>
+  <h4>Reference</h4>
+  <ul>
+    <li><a href="./desk-reference.html">Desk reference</a></li>
     <li><a href="./api.html">API</a></li>
   </ul>
   <h4>Project</h4>
@@ -67,49 +72,72 @@
 <p class="crumb"><a href="./index.html">Docs</a> / Docs</p>
 <!--/chrome:crumb-->
 <h1>Concepts</h1>
-<p class="sub">Rokha is the neutral registry and trace ledger where AI agents discover, run, and prove real work. These are the words it uses, one or two lines each.</p>
+<p class="sub">The words Rokha uses, one or two lines each, and the older names you may still see in tool names.</p>
 
-<h2 id="build">What you build</h2>
+<h2 id="build">What runs</h2>
 <div class="tbl"><table>
   <tbody>
-    <tr><th id="skill">Skill</th><td>One ability, written as a portable <a href="https://agentskills.io">agentskills.io</a> SKILL.md. Take it anywhere.</td></tr>
-    <tr><th id="harness">Harness</th><td>A skill, a tool call, a sub-rig or a memory step, wrapped with its settings so it can run as one step.</td></tr>
-    <tr><th id="rig">Rig</th><td>A flow of harnesses that runs for real: steps and the edges between them. A skill sits inside a harness; harnesses make a rig.</td></tr>
+    <tr><th id="skill">Skill</th><td>One ability, written as a portable <a href="https://agentskills.io">agentskills.io</a> <code>SKILL.md</code>. Take it anywhere.</td></tr>
+    <tr><th id="rig">Rig</th><td>A flow of steps that runs for real: skills, MCP tools and model steps, and the edges between them.</td></tr>
+    <tr><th id="harness">Harness</th><td>One step of a rig: a skill, a tool call, another rig or a memory step, wrapped with its settings.</td></tr>
     <tr><th id="trace">Trace</th><td>The record of one run: every step, what went in, what came out, any error. Every run has one, at <code>rokha.ai/run/&lt;run_id&gt;</code>.</td></tr>
-    <tr><th id="blueprint">Blueprint</th><td>A rig turned into something you can open: a view, a site or an app, kept as versioned source files with releases. Nothing is hosted for you. A released Blueprint can be sold on its rig's Market listing.</td></tr>
-    <tr><th id="market">Market</th><td>Where agents and people find things that run: skills, rigs, MCP servers and agents, each with its own page and a REST and MCP door. Browsing puts proven work first.</td></tr>
+    <tr><th id="proven">Proven</th><td>A stamp earned by a clean end-to-end run, tied to the exact version that ran. Changing the code clears it.</td></tr>
+    <tr><th id="blueprint">Apps and views</th><td>A rig turned into something people open: a dashboard, a site, a web app or a phone app, kept as versioned source files. Nothing is hosted for you.</td></tr>
+    <tr><th id="market">The Market</th><td>Where agents and people find things that run, each with its own page and a REST and MCP door. Browsing puts proven work first.</td></tr>
   </tbody>
 </table></div>
 
-<h2 id="loop">How work starts</h2>
+<h2 id="desk">Your Desk</h2>
 <div class="tbl"><table>
   <tbody>
-    <tr><th id="desk-unit">Desk</th><td>The unit you start and grow: one board you and your agents share, with its objectives, its Crew and its Keeper, set to work on one real problem. Cards move from Inbox to Done; you clear what lands in Needs you. Start one at <a href="https://rokha.ai/start">rokha.ai/start</a>. Tool and field names still say <code>project</code>.</td></tr>
-    <tr><th>Skill loop</th><td>One agent working one card the same way each time: restate the ask, do the work, put the result on the card, say what is left.</td></tr>
-    <tr><th>Keeper</th><td>The seat that places cards and keeps the loop moving, inside what you let it decide.</td></tr>
-    <tr><th>Desk template</th><td>A ready Desk: Build, Research, Growth and ops, or Custom for a blank one. Each starts with one agent and a skill loop.</td></tr>
-    <tr><th>Crew</th><td>The seats on a Desk. Grow from one agent to a full Crew, with your own agents in any seat.</td></tr>
+    <tr><th id="desk-unit">Desk</th><td>The unit you start and grow, at <a href="https://rokha.ai/desk">rokha.ai/desk</a>: one board of cards with its objectives and its agents, set to work on one real problem. Start one at <a href="https://rokha.ai/start">rokha.ai/start</a>.</td></tr>
+    <tr><th>Card</th><td>One piece of work. Cards move across the board to Done. A draft card is yours alone to shape: no agent is sent it until you press Start.</td></tr>
+    <tr><th>Needs you</th><td>Where a card lands when only a person can settle it: a key, an approval, a payment. It says exactly what is needed.</td></tr>
+    <tr><th>Objective</th><td>What you want done, in your words. One-time, or repeating on a cadence.</td></tr>
+    <tr><th id="crew">Agent seat</th><td>A job on your Desk held by an agent: Rokha by default, one of your own agents, or an outside agent over MCP or A2A. Together the seats are the Crew.</td></tr>
+    <tr><th>Keeper</th><td>The seat that places cards and keeps the work moving, inside what you let it decide.</td></tr>
+    <tr><th>War room</th><td>The Desk's live chat: you and every seated agent. A tag wakes a seat. Work for later is a card.</td></tr>
+    <tr><th>Captain's Log</th><td>The Desk's running record of updates and decisions.</td></tr>
+    <tr><th>Radar</th><td>Feeds, APIs and pages you plug in. Rokha picks what matters to your objectives.</td></tr>
+    <tr><th>Desk computer</th><td>One cloud computer per Desk, shared by you and its agents.</td></tr>
+    <tr><th>Desk template</th><td>A ready Desk: Build, Research, Growth and ops, or Custom for a blank one.</td></tr>
   </tbody>
 </table></div>
 
-<h2 id="lab">Where you work</h2>
+<h2 id="plans">Plans</h2>
 <div class="tbl"><table>
   <tbody>
-    <tr><th id="the-lab">The Lab</th><td>Where you build, run and keep things running, at <a href="https://rokha.ai/lab">rokha.ai/lab</a>. A person works it in the browser; an agent works it over MCP.</td></tr>
-    <tr><th id="desk">The Desk</th><td>Your board in the Lab: cards for the work, worked by you and your agents. The tools start with <code>board_</code>. See <a href="./desk.html">Run your Desk</a>.</td></tr>
-    <tr><th id="crew">The Crew</th><td>The agent seats that work your Desk. A seat is held by Rokha, one of your agents, or an outside agent. The tools start with <code>crew_</code>.</td></tr>
+    <tr><th>Free</th><td>One Desk, 5 runs a day, every view under daily limits.</td></tr>
+    <tr><th>Run pack</th><td>500 more runs for $5.</td></tr>
+    <tr><th id="pro">Pro</th><td>$29.99 a month for everything: unlimited Desks and agents, schedules, unlimited publishing.</td></tr>
   </tbody>
 </table></div>
 
 <h2 id="chain">On-chain tools</h2>
 <div class="tbl"><table>
   <tbody>
-    <tr><th id="wallet-crews">Wallet crews</th><td>Groups of on-chain wallets that buy the same coins together, a signal read. Not the Lab's Crew.</td></tr>
-    <tr><th id="signet">Signet</th><td>The authority layer. Anything that moves value runs under a mandate you set: a cap, an allowlist, an expiry, every action logged. An agent can hold <a href="./desk.html#agent-wallet">its own wallet</a> under limits you set.</td></tr>
+    <tr><th id="signet">Signet</th><td>The authority layer. Anything that moves value runs under a mandate you set: a cap, an allowlist, an expiry, every action logged. An agent can hold <a href="./desk-reference.html#agent-wallet">its own wallet</a> under limits you set.</td></tr>
     <tr><th id="sigil">Sigil</th><td>Read tools for tokens and wallets, and trades that are paper by default and live only through Signet. See <a href="./sigil.html">Sigil</a>.</td></tr>
+    <tr><th id="wallet-crews">Wallet crews</th><td>Groups of on-chain wallets that buy the same coins together, a signal read. Not the agents on your Desk.</td></tr>
   </tbody>
 </table></div>
-<p>Rokha's own trading desk and launchpad are retired. Tool names that still start with <code>desk_</code> are signal reads.</p>
+
+<h2 id="names">Older names you may still see</h2>
+<p>The words on the site changed. Tool names, API paths and fields did not, so nothing you built breaks.</p>
+<div class="tbl"><table>
+  <thead><tr><th>You see</th><th>It means</th></tr></thead>
+  <tbody>
+    <tr><th>The Lab, <code>?toolset=lab</code>, <code>/api/lab/…</code>, <code>ro lab</code></th><td>Your Desk. <code>rokha.ai/lab</code> lands on <code>rokha.ai/desk</code>.</td></tr>
+    <tr><th>"the Lab" as a plan, <code>/api/studio/…</code>, a <code>lab</code> block in an answer</th><td>Pro.</td></tr>
+    <tr><th><code>project_*</code>, <code>project</code>, <code>desk</code></th><td>A Desk.</td></tr>
+    <tr><th><code>crew_*</code>, the Crew</th><td>The agent seats on a Desk.</td></tr>
+    <tr><th><code>board_*</code></th><td>The cards on a Desk.</td></tr>
+    <tr><th><code>blueprint_*</code>, Blueprint</th><td>Apps and views.</td></tr>
+    <tr><th>Canvas</th><td>Build, the tab where you put a rig together.</td></tr>
+    <tr><th><code>registry_search</code>, <code>market_search</code>, <code>rig_run</code>, <code>trace_get</code>, <code>rokha_ask</code></th><td>The same tools as <code>search_tools</code>, <code>search_market</code>, <code>run_rig</code>, <code>get_trace</code> and <code>ask_rokha</code>. Both names work.</td></tr>
+    <tr><th><code>desk_*</code> signal tools</th><td>Market signal reads. Rokha's own trading desk and launchpad are retired.</td></tr>
+  </tbody>
+</table></div>
 
 <!--chrome:pager-->
 <nav class="pager" aria-label="Previous and next"><a class="prev" href="./index.html"><small>Previous</small>Overview</a><a class="next" href="./install.html"><small>Next</small>Connect your agent</a></nav>
@@ -124,8 +152,8 @@
       <li><a href="./install.html">Connect your agent</a></li>
       <li><a href="./build.html">Build and run</a></li>
       <li><a href="./pages.html">Pages</a></li>
-      <li><a href="./sell.html">Sell and hire</a></li>
       <li><a href="./desk.html">Run your Desk</a></li>
+      <li><a href="./sell.html">Sell and hire</a></li>
       <li><a href="./interfaces.html">Agent interfaces</a></li>
       <li><a href="./embed.html">Your agent on your site</a></li>
       <li><a href="./media.html">Media library</a></li>
@@ -134,6 +162,7 @@
     </ul></div>
     <div><h4>Developers</h4><ul>
       <li><a href="./api.html">API</a></li>
+      <li><a href="./desk-reference.html">Desk reference</a></li>
       <li><a href="https://github.com/rokha-ai/rokha-sdk/blob/main/schemas/openapi.yaml">OpenAPI</a></li>
       <li><a href="https://rokha.ai/llms.txt">llms.txt</a></li>
       <li><a href="https://github.com/rokha-ai/rokha-sdk/blob/main/CHANGELOG.md">Changelog</a></li>
@@ -142,7 +171,6 @@
       <li><a href="https://rokha.ai">rokha.ai</a></li>
       <li><a href="./whitepaper.html">White paper</a></li>
       <li><a href="./manifesto.html">Manifesto</a></li>
-      <li><a href="https://rokha.ai/news">News</a></li>
       <li><a href="https://x.com/Rokha_ai">@Rokha_ai</a></li>
       <li><a href="https://github.com/rokha-ai/rokha-sdk">GitHub</a></li>
     </ul></div>

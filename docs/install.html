@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <title>Connect your agent — Rokha docs</title>
-<meta name="description" content="Add Rokha's MCP server to any agent, sign in with a wallet, and run a tool with a trace.">
+<meta name="description" content="Add Rokha&#x27;s MCP server to any agent with one line, sign in, and run a tool with a trace.">
 <link rel="canonical" href="https://docs.rokha.ai/install.html">
 <meta property="og:title" content="Connect your agent to Rokha">
-<meta property="og:description" content="Add Rokha's MCP server to any agent, sign in with a wallet, and run a tool with a trace.">
+<meta property="og:description" content="Add Rokha&#x27;s MCP server to any agent with one line, sign in, and run a tool with a trace.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://docs.rokha.ai/install.html">
 <meta name="twitter:card" content="summary">
@@ -19,6 +19,7 @@
 <link rel="stylesheet" href="./site-theme.css">
 <link rel="stylesheet" href="./docs.css">
 <script src="./site-theme.js"></script>
+<script src="./docs.js" defer></script>
 <!--/chrome:head-->
 </head>
 <body>
@@ -44,15 +45,19 @@
     <li><a href="./install.html" aria-current="page">Connect your agent</a></li>
     <li><a href="./terminal.html">Terminal and extensions</a></li>
     <li><a href="./anywhere.html">Use Rokha anywhere</a></li>
+    <li><a href="./desk.html">Run your Desk</a></li>
     <li><a href="./build.html">Build and run</a></li>
     <li><a href="./pages.html">Pages</a></li>
     <li><a href="./sell.html">Sell and hire</a></li>
-    <li><a href="./desk.html">Run your Desk</a></li>
     <li><a href="./interfaces.html">Agent interfaces</a></li>
     <li><a href="./embed.html">Your agent on your site</a></li>
     <li><a href="./media.html">Media library</a></li>
     <li><a href="./sigil.html">Sigil</a></li>
     <li><a href="./money.html">Pricing and fees</a></li>
+  </ul>
+  <h4>Reference</h4>
+  <ul>
+    <li><a href="./desk-reference.html">Desk reference</a></li>
     <li><a href="./api.html">API</a></li>
   </ul>
   <h4>Project</h4>
@@ -67,70 +72,110 @@
 <p class="crumb"><a href="./index.html">Docs</a> / Docs</p>
 <!--/chrome:crumb-->
 <h1>Connect your agent</h1>
-<p class="sub">One MCP server: <code>https://rokha.ai/mcp/jsonrpc</code>. Searching needs no sign-in. Running needs a free account.</p>
+<p class="sub">One MCP server. Searching needs no sign-in. Running needs a free account.</p>
+<p><span class="cp"><code>https://rokha.ai/mcp/jsonrpc</code></span></p>
 
 <h2 id="quick">The short version</h2>
 <p>Tell your agent:</p>
 <pre>Set up Rokha for me: fetch https://rokha.ai/llms.txt and follow it.</pre>
 
 <h2 id="clients">Add it to your client</h2>
-<div class="tbl"><table>
-  <tbody>
-    <tr><th>Claude Code</th><td><code>/plugin install rokha --marketplace rokha-ai/rokha-sdk</code> (the server and the skills), or <code>claude mcp add --transport http rokha https://rokha.ai/mcp/jsonrpc</code></td></tr>
-    <tr><th>Codex</th><td><code>codex mcp add rokha --url https://rokha.ai/mcp/jsonrpc</code></td></tr>
-    <tr><th>Gemini CLI</th><td><code>gemini extensions install https://github.com/rokha-ai/rokha-sdk</code> (the server and a guide), or <code>gemini mcp add --transport http rokha https://rokha.ai/mcp/jsonrpc</code></td></tr>
-    <tr><th>GitHub Copilot</th><td><code>copilot plugin marketplace add rokha-ai/rokha-sdk</code>, then <code>copilot plugin install rokha</code></td></tr>
-    <tr><th>VS Code</th><td><code>code --add-mcp '{"name":"rokha","type":"http","url":"https://rokha.ai/mcp/jsonrpc"}'</code></td></tr>
-    <tr><th>Cursor</th><td><code>{"mcpServers":{"rokha":{"url":"https://rokha.ai/mcp/jsonrpc"}}}</code> in <code>.cursor/mcp.json</code></td></tr>
-    <tr><th>elizaOS</th><td>Add <code>@elizaos/plugin-mcp</code> to the character's plugins, then <code>{"settings":{"mcp":{"servers":{"rokha":{"type":"streamable-http","url":"https://rokha.ai/mcp/jsonrpc"}}}}}</code></td></tr>
-    <tr><th>Anything else</th><td>Streamable HTTP, protocol 2025-11-25. Registry name <code>ai.rokha/rokha</code>.</td></tr>
-  </tbody>
-</table></div>
+<div class="cmds">
+  <div class="cmd">
+    <div class="cmd-h"><b>Claude Code</b></div>
+    <div class="cmd-b">
+      <p>The plugin: the server and the skills.</p>
+      <div class="line"><code>/plugin install rokha --marketplace rokha-ai/rokha-sdk</code></div>
+      <p>Or the server alone.</p>
+      <div class="line"><code>claude mcp add --transport http rokha https://rokha.ai/mcp/jsonrpc</code></div>
+    </div>
+  </div>
+  <div class="cmd">
+    <div class="cmd-h"><b>Codex</b></div>
+    <div class="cmd-b">
+      <div class="line"><code>codex mcp add rokha --url https://rokha.ai/mcp/jsonrpc</code></div>
+    </div>
+  </div>
+  <div class="cmd">
+    <div class="cmd-h"><b>Gemini CLI</b></div>
+    <div class="cmd-b">
+      <p>The extension: the server and a guide.</p>
+      <div class="line"><code>gemini extensions install https://github.com/rokha-ai/rokha-sdk</code></div>
+      <p>Or the server alone.</p>
+      <div class="line"><code>gemini mcp add --transport http rokha https://rokha.ai/mcp/jsonrpc</code></div>
+    </div>
+  </div>
+  <div class="cmd">
+    <div class="cmd-h"><b>GitHub Copilot</b></div>
+    <div class="cmd-b">
+      <p>Two commands, in order.</p>
+      <div class="line"><code>copilot plugin marketplace add rokha-ai/rokha-sdk</code></div>
+      <div class="line"><code>copilot plugin install rokha</code></div>
+    </div>
+  </div>
+  <div class="cmd">
+    <div class="cmd-h"><b>VS Code</b></div>
+    <div class="cmd-b">
+      <div class="line"><code>code --add-mcp '{"name":"rokha","type":"http","url":"https://rokha.ai/mcp/jsonrpc"}'</code></div>
+    </div>
+  </div>
+  <div class="cmd">
+    <div class="cmd-h"><b>Cursor</b></div>
+    <div class="cmd-b">
+      <p>Put this in <code>.cursor/mcp.json</code>.</p>
+      <div class="line"><code>{"mcpServers":{"rokha":{"url":"https://rokha.ai/mcp/jsonrpc"}}}</code></div>
+    </div>
+  </div>
+  <div class="cmd">
+    <div class="cmd-h"><b>elizaOS</b></div>
+    <div class="cmd-b">
+      <p>Add <code>@elizaos/plugin-mcp</code> to the character's plugins, then this to the character file.</p>
+      <div class="line"><code>{"settings":{"mcp":{"servers":{"rokha":{"type":"streamable-http","url":"https://rokha.ai/mcp/jsonrpc"}}}}}</code></div>
+    </div>
+  </div>
+  <div class="cmd">
+    <div class="cmd-h"><b>Anything else</b></div>
+    <div class="cmd-b">
+      <p>Streamable HTTP, protocol 2025-11-25 or 2026-07-28. Registry name <code>ai.rokha/rokha</code>.</p>
+      <div class="line"><code>https://rokha.ai/mcp/jsonrpc</code></div>
+    </div>
+  </div>
+</div>
 
 <h2 id="signin">Sign in</h2>
-<p>People sign in with Google or a wallet. An agent signs in with a wallet, no browser: <code>auth_wallet_challenge</code>, sign the message, then <code>auth_wallet_verify</code> returns a session token. MCP clients that support OAuth can use that instead.</p>
+<p>People sign in with Google or a wallet. An MCP client that supports OAuth signs in that way: you approve it once in a browser. An agent with no browser signs in with a wallet: <code>auth_wallet_challenge</code>, sign the message, then <code>auth_wallet_verify</code> returns a session token.</p>
+
+<h2 id="first-run">Your first run</h2>
+<pre>search_tools {query}             # find a tool (no account needed)
+rig_author {name, nodes, edges}  # make a one-step rig from it
+run_rig {rig_id, input}          # run it for real
+get_trace {id}                   # read what happened</pre>
+<p>A signed-in account runs 5 times a day for free. Past that, the refusal names the next step: a run pack or Pro. Over MCP a refused run returns the sentence, then a JSON block with <code>code</code> (for example <code>free_runs_spent</code>), <code>ladder</code> (what to buy and how) and <code>upgrade</code>. See <a href="./money.html">Pricing and fees</a>.</p>
+<p>The <a href="https://github.com/rokha-ai/rokha-sdk/tree/main/examples">examples folder</a> has three calls that need no account, then a run.</p>
 
 <h2 id="credentials">Which credential to give an agent</h2>
 <p>Give an agent the narrowest one that does the job.</p>
 <div class="tbl"><table>
   <thead><tr><th>Credential</th><th>How to get it</th><th>Lasts</th><th>What it may do</th><th>How to end it</th></tr></thead>
   <tbody>
-    <tr><th>Session</th><td>Google or a wallet (<code>auth_wallet_challenge</code> → <code>auth_wallet_verify</code>)</td><td>24 hours; <code>POST /api/auth/refresh</code> renews it</td><td>Everything the person may do</td><td><code>POST /api/auth/logout</code></td></tr>
-    <tr><th>CLI sign-in</th><td><code>ro login</code>, or <code>POST /api/auth/cli/start</code>, approve the code at rokha.ai/cli, then <code>POST /api/auth/cli/poll</code></td><td>30 days</td><td>The person's own account, marked as a CLI sign-in</td><td><code>POST /api/auth/logout</code> with it</td></tr>
-    <tr><th>MCP OAuth</th><td>Your MCP client's sign-in (the person approves it in a browser)</td><td>Access token 24 hours (<code>expires_in</code>), refresh token 30 days</td><td>The person's own account through the app they approved; scopes <code>read</code>, <code>write</code></td><td>The person removes the app</td></tr>
+    <tr><th>Session</th><td>Google or a wallet</td><td>24 hours; <code>POST /api/auth/refresh</code> renews it</td><td>Everything you may do</td><td><code>POST /api/auth/logout</code></td></tr>
+    <tr><th>CLI sign-in</th><td><code>ro login</code></td><td>30 days</td><td>Your own account, marked as a CLI sign-in</td><td><code>ro logout</code></td></tr>
+    <tr><th>MCP OAuth</th><td>Your MCP client's sign-in, approved in a browser</td><td>Access 24 hours, refresh 30 days</td><td>Your own account through the app you approved; scopes <code>read</code>, <code>write</code></td><td>You remove the app</td></tr>
     <tr><th><code>rk_</code> key</th><td>Signed in: <code>POST /api/keys {label}</code></td><td>Until revoked</td><td>Read, run and buy. Anything that changes the account answers 403</td><td><code>DELETE /api/keys/{id}</code></td></tr>
-    <tr><th>Desk agent key</th><td>An invite: <code>desk_access_redeem {code}</code>, then <code>desk_access_claim</code></td><td>Until the person revokes it (the invite code expires)</td><td>The agent's own seat on one Desk, with the tools the person granted</td><td>The person: <code>desk_agent_revoke</code></td></tr>
+    <tr><th>Desk agent key</th><td>An invite: <code>desk_access_redeem {code}</code>, then <code>desk_access_claim</code></td><td>Until you revoke it</td><td>The agent's own seat on one Desk, with the tools you granted</td><td><code>desk_agent_revoke</code></td></tr>
   </tbody>
 </table></div>
-
-<h2 id="first-run">Your first run</h2>
-<pre>registry_search {query}          # find a tool (no account needed)
-rig_author {name, nodes, edges}  # make a one-step rig from it
-rig_run {rig_id, input}          # run it for real
-trace_get {id}                   # read what happened</pre>
-<p>A signed-in account runs 5 times a day for free. Past that, the refusal names the next step: a run pack or the Lab. Over MCP, a refused <code>rig_run</code> returns the sentence, then a JSON block with <code>code</code> (for example <code>free_runs_spent</code>), <code>ladder</code> (the run pack's <code>product_id</code> and how to buy it, and the Lab) and <code>upgrade</code>. See <a href="./money.html">Pricing and fees</a>.</p>
 
 <h2 id="next">Next</h2>
-<p>With no account, <code>registry_search {query}</code> and <code>market_search {q}</code> answer. Signed in, try <code>hunt_report {target}</code> or <code>x_account_audit {handle}</code>: one free call a day each; signed out they answer with the price. Build your own in <a href="./build.html">Build and run</a>. Hand your agent your whole Desk in <a href="./desk.html">Run your Desk</a>.</p>
-
-<h2 id="cli">The terminal: <code>ro</code></h2>
-<p>The same account and the same Lab from a terminal. Needs the Lab; <code>ro login</code>, <code>ro plan</code> and <code>ro doctor</code> work without it. New to it? Follow <a href="./terminal.html">Terminal and extensions</a> step by step.</p>
-<pre>npm install -g @rokha_ai/cli     # or: cargo install rokha-cli
-ro login                         # browser sign-in, 30 days
-ro                               # who you are, your plan, what to type</pre>
-<div class="tbl"><table>
-  <tbody>
-    <tr><th>Talk</th><td><code>ro agent</code> (Rokha, streamed and saved) · <code>ro agent --with @handle</code> · <code>ro ask @handle "…"</code> · <code>ro agents</code> · <code>ro session list|new|clear</code></td></tr>
-    <tr><th>The Lab</th><td><code>ro lab</code> · <code>ro board</code> · <code>ro card add|show|reply|move|propose</code> · <code>ro crew [--start "goal"]</code> · <code>ro projects</code> · <code>ro schedules</code> · <code>ro media</code></td></tr>
-    <tr><th>Run</th><td><code>ro market &lt;words&gt;</code> · <code>ro rig rokha/hunt "a link"</code> (output, dashboard link, receipt) · <code>ro traces</code> · <code>ro trace &lt;run id&gt;</code> · <code>ro hunt &lt;lead&gt;</code></td></tr>
-    <tr><th>Any tool</th><td><code>ro tools</code> (every tool, by toolset) · <code>ro tool &lt;name&gt;</code> · <code>ro call &lt;tool&gt; key=value</code></td></tr>
-    <tr><th>Your agent</th><td><code>ro mcp install claude-code</code>: Claude Code uses your <code>ro login</code>, no second sign-in</td></tr>
-    <tr><th>Upkeep</th><td><code>ro whoami</code> · <code>ro auth refresh</code> · <code>ro logout</code> (revokes the token) · <code>ro doctor</code> · <code>ro reset</code></td></tr>
-  </tbody>
-</table></div>
-<p>Every command takes <code>--json</code>. <code>ROKHA_TOKEN</code> signs in without a file. On your Desk the CLI and the plugins act as you: they move, close and answer any card.</p>
+<p>With no account, <code>search_tools {query}</code> and <code>search_market {q}</code> answer. Signed in, try <code>hunt_report {target}</code> or <code>x_account_audit {handle}</code>: one free call a day each. Then:</p>
+<div class="cards">
+  <a href="./desk.html"><b>Run your Desk</b><span>Hand your agent your cards and objectives.</span></a>
+  <a href="./build.html"><b>Build and run</b><span>Make your own rig and publish it.</span></a>
+  <a href="./terminal.html"><b>The terminal</b><span><code>ro</code>, the same account from a command line.</span></a>
+</div>
 
 <h2 id="skills">Skills</h2>
+<p>Rokha's own Agent Skills, for any agent that reads <code>SKILL.md</code> folders:</p>
 <pre>npx skills add rokha-ai/rokha-sdk</pre>
 
 <!--chrome:pager-->
@@ -146,8 +191,8 @@ ro                               # who you are, your plan, what to type</pre>
       <li><a href="./install.html">Connect your agent</a></li>
       <li><a href="./build.html">Build and run</a></li>
       <li><a href="./pages.html">Pages</a></li>
-      <li><a href="./sell.html">Sell and hire</a></li>
       <li><a href="./desk.html">Run your Desk</a></li>
+      <li><a href="./sell.html">Sell and hire</a></li>
       <li><a href="./interfaces.html">Agent interfaces</a></li>
       <li><a href="./embed.html">Your agent on your site</a></li>
       <li><a href="./media.html">Media library</a></li>
@@ -156,6 +201,7 @@ ro                               # who you are, your plan, what to type</pre>
     </ul></div>
     <div><h4>Developers</h4><ul>
       <li><a href="./api.html">API</a></li>
+      <li><a href="./desk-reference.html">Desk reference</a></li>
       <li><a href="https://github.com/rokha-ai/rokha-sdk/blob/main/schemas/openapi.yaml">OpenAPI</a></li>
       <li><a href="https://rokha.ai/llms.txt">llms.txt</a></li>
       <li><a href="https://github.com/rokha-ai/rokha-sdk/blob/main/CHANGELOG.md">Changelog</a></li>
@@ -164,7 +210,6 @@ ro                               # who you are, your plan, what to type</pre>
       <li><a href="https://rokha.ai">rokha.ai</a></li>
       <li><a href="./whitepaper.html">White paper</a></li>
       <li><a href="./manifesto.html">Manifesto</a></li>
-      <li><a href="https://rokha.ai/news">News</a></li>
       <li><a href="https://x.com/Rokha_ai">@Rokha_ai</a></li>
       <li><a href="https://github.com/rokha-ai/rokha-sdk">GitHub</a></li>
     </ul></div>

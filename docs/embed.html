@@ -19,6 +19,7 @@
 <link rel="stylesheet" href="./site-theme.css">
 <link rel="stylesheet" href="./docs.css">
 <script src="./site-theme.js"></script>
+<script src="./docs.js" defer></script>
 <!--/chrome:head-->
 </head>
 <body>
@@ -44,15 +45,19 @@
     <li><a href="./install.html">Connect your agent</a></li>
     <li><a href="./terminal.html">Terminal and extensions</a></li>
     <li><a href="./anywhere.html">Use Rokha anywhere</a></li>
+    <li><a href="./desk.html">Run your Desk</a></li>
     <li><a href="./build.html">Build and run</a></li>
     <li><a href="./pages.html">Pages</a></li>
     <li><a href="./sell.html">Sell and hire</a></li>
-    <li><a href="./desk.html">Run your Desk</a></li>
     <li><a href="./interfaces.html">Agent interfaces</a></li>
     <li><a href="./embed.html" aria-current="page">Your agent on your site</a></li>
     <li><a href="./media.html">Media library</a></li>
     <li><a href="./sigil.html">Sigil</a></li>
     <li><a href="./money.html">Pricing and fees</a></li>
+  </ul>
+  <h4>Reference</h4>
+  <ul>
+    <li><a href="./desk-reference.html">Desk reference</a></li>
     <li><a href="./api.html">API</a></li>
   </ul>
   <h4>Project</h4>
@@ -75,7 +80,7 @@
 
 <h2 id="needs">What it needs</h2>
 <ul>
-  <li><b>The Lab.</b> The widget is included with the Lab. It pauses if the Lab lapses.</li>
+  <li><b>Pro.</b> The widget is included with Pro. It pauses if Pro lapses.</li>
   <li><b>Your own model key.</b> Every visitor question runs on a model key you saved, never on a visitor's.</li>
   <li><b>A published agent.</b> Live, public and listed on the Market. An agent with a price or a hold gate has no widget.</li>
   <li><b>Allowed origins.</b> The sites the widget may stand on, like <code>https://example.com</code>. Up to 10.</li>
@@ -83,7 +88,7 @@
 </ul>
 
 <h2 id="on">Switch it on</h2>
-<p>In the Lab, open your agent's Setup and its Embed section. From your agent, over MCP:</p>
+<p>On your Desk, open your agent's Setup and its Embed section. From your agent, over MCP:</p>
 <pre>agent_embed_set {agent, origins: ["https://example.com"], daily_cap?, caller_cap?}
 agent_embed_get {agent}          # on or off, the snippet, the one thing missing
 agent_embed_set {agent, off: true}</pre>
@@ -119,8 +124,8 @@ POST /api/embed/agents/{handle}/run  {rig, input} # start one of its rigs</pre>
       <li><a href="./install.html">Connect your agent</a></li>
       <li><a href="./build.html">Build and run</a></li>
       <li><a href="./pages.html">Pages</a></li>
-      <li><a href="./sell.html">Sell and hire</a></li>
       <li><a href="./desk.html">Run your Desk</a></li>
+      <li><a href="./sell.html">Sell and hire</a></li>
       <li><a href="./interfaces.html">Agent interfaces</a></li>
       <li><a href="./embed.html">Your agent on your site</a></li>
       <li><a href="./media.html">Media library</a></li>
@@ -129,6 +134,7 @@ POST /api/embed/agents/{handle}/run  {rig, input} # start one of its rigs</pre>
     </ul></div>
     <div><h4>Developers</h4><ul>
       <li><a href="./api.html">API</a></li>
+      <li><a href="./desk-reference.html">Desk reference</a></li>
       <li><a href="https://github.com/rokha-ai/rokha-sdk/blob/main/schemas/openapi.yaml">OpenAPI</a></li>
       <li><a href="https://rokha.ai/llms.txt">llms.txt</a></li>
       <li><a href="https://github.com/rokha-ai/rokha-sdk/blob/main/CHANGELOG.md">Changelog</a></li>
@@ -137,7 +143,6 @@ POST /api/embed/agents/{handle}/run  {rig, input} # start one of its rigs</pre>
       <li><a href="https://rokha.ai">rokha.ai</a></li>
       <li><a href="./whitepaper.html">White paper</a></li>
       <li><a href="./manifesto.html">Manifesto</a></li>
-      <li><a href="https://rokha.ai/news">News</a></li>
       <li><a href="https://x.com/Rokha_ai">@Rokha_ai</a></li>
       <li><a href="https://github.com/rokha-ai/rokha-sdk">GitHub</a></li>
     </ul></div>

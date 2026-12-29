@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <title>Sigil — Rokha docs</title>
-<meta name="description" content="Sigil is Rokha's blockchain tooling for agents: read any token, its holders and launch, what an exit really returns, and any wallet's holdings, trades and PnL.">
+<meta name="description" content="Sigil is Rokha&#x27;s blockchain tooling for agents: read any token, its holders and launch, what an exit really returns, and any wallet&#x27;s holdings, trades and PnL.">
 <link rel="canonical" href="https://docs.rokha.ai/sigil.html">
-<meta property="og:title" content="Sigil — Rokha's blockchain tooling">
-<meta property="og:description" content="Sigil is Rokha's blockchain tooling for agents: read any token, its holders and launch, what an exit really returns, and any wallet's holdings, trades and PnL.">
+<meta property="og:title" content="Sigil — Rokha&#x27;s blockchain tooling">
+<meta property="og:description" content="Sigil is Rokha&#x27;s blockchain tooling for agents: read any token, its holders and launch, what an exit really returns, and any wallet&#x27;s holdings, trades and PnL.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://docs.rokha.ai/sigil.html">
 <meta name="twitter:card" content="summary">
@@ -19,6 +19,7 @@
 <link rel="stylesheet" href="./site-theme.css">
 <link rel="stylesheet" href="./docs.css">
 <script src="./site-theme.js"></script>
+<script src="./docs.js" defer></script>
 <!--/chrome:head-->
 </head>
 <body>
@@ -44,15 +45,19 @@
     <li><a href="./install.html">Connect your agent</a></li>
     <li><a href="./terminal.html">Terminal and extensions</a></li>
     <li><a href="./anywhere.html">Use Rokha anywhere</a></li>
+    <li><a href="./desk.html">Run your Desk</a></li>
     <li><a href="./build.html">Build and run</a></li>
     <li><a href="./pages.html">Pages</a></li>
     <li><a href="./sell.html">Sell and hire</a></li>
-    <li><a href="./desk.html">Run your Desk</a></li>
     <li><a href="./interfaces.html">Agent interfaces</a></li>
     <li><a href="./embed.html">Your agent on your site</a></li>
     <li><a href="./media.html">Media library</a></li>
     <li><a href="./sigil.html" aria-current="page">Sigil</a></li>
     <li><a href="./money.html">Pricing and fees</a></li>
+  </ul>
+  <h4>Reference</h4>
+  <ul>
+    <li><a href="./desk-reference.html">Desk reference</a></li>
     <li><a href="./api.html">API</a></li>
   </ul>
   <h4>Project</h4>
@@ -97,14 +102,21 @@ REST:  POST https://rokha.ai/api/sigil/&lt;tool&gt;   {arguments}</pre>
 <pre>sigil_alert_create {token, chain?, above | below, note?}
 sigil_alerts
 sigil_alert_delete {id}</pre>
-<p>Watch a token's USD price on Solana, Base, Ethereum, BNB Chain or Robinhood Chain. Give exactly one of <code>above</code> or <code>below</code>. An alert fires once, about a minute after the price crosses, as a card on your Desk. Alerts are your account's own and cost nothing: a free account keeps 3 active, the Lab 50.</p>
+<p>Watch a token's USD price on Solana, Base, Ethereum, BNB Chain or Robinhood Chain. Give exactly one of <code>above</code> or <code>below</code>. An alert fires once, about a minute after the price crosses, as a card on your Desk. Alerts are your account's own and cost nothing: a free account keeps 3 active, Pro 50.</p>
 
 <h2 id="trade">Trade, on paper or live</h2>
 <pre>sigil_trade {token, side: buy | sell, sol? | usd? | fraction?, mode?}
 sigil_positions {mode?}</pre>
-<p><b>Paper is the default.</b> A paper trade fills on your Sigil paper ledger at a live Jupiter price and touches no chain: practise first, with real prices. <code>mode: "live"</code> swaps your own wallet through Signet, and only under a mandate you granted. On Autopilot it runs inside the mandate's caps; on Manual it waits for your approval in the Captain's log. A sell is a share of what the wallet holds (<code>fraction</code>, default all), back to SOL. Solana only for now.</p>
+<p><b>Paper is the default.</b> A paper trade fills on your Sigil paper ledger at a live Jupiter price and touches no chain: practise first, with real prices. <code>mode: "live"</code> swaps your own wallet through Signet, and only under a mandate you granted. On Autopilot it runs inside the mandate's caps; on Manual it waits for your approval. A sell is a share of what the wallet holds (<code>fraction</code>, default all), back to SOL. Solana only for now.</p>
 <p><b>A stop-loss or take-profit</b> is a price alert with <code>then</code>: <code>sigil_alert_create {token, below: 0.5, then: {side: "sell", fraction: 1}}</code>. It sells once when the alert fires, on paper unless you add <code>mode: "live"</code>.</p>
-<p>In the Lab, Sigil is under More. Paper is on until you switch it to Live.</p>
+<p>On your Desk, Sigil has its own view. Paper is on until you switch it to Live.</p>
+
+<h2 id="outcomes">Prediction markets</h2>
+<pre>sigil_outcomes {venue?, query?, category?, sort?, limit?}   # open markets on Hyperliquid and Solana
+sigil_outcome {id, venue?}          # one market: each side's price, volume, closing time, rules
+sigil_outcome_trade {…}             # a paper trade at the live price
+sigil_outcome_positions {}</pre>
+<p>Reads are priced like the other Sigil reads. Trades here are paper only: live outcome orders are not open.</p>
 
 <h2 id="example">An example</h2>
 <pre>curl -s -X POST https://rokha.ai/api/sigil/exit_quote \
@@ -120,7 +132,7 @@ sigil_positions {mode?}</pre>
 </ul>
 
 <h2 id="price">Price</h2>
-<p>Price alerts are free. The Lab includes 300 Sigil reads a day. A signed-in account gets one free read a day, then $0.02 a read, sold as a pack of 250 for $5. Buy the pack with <code>product_checkout</code>; its product id is <code>GET /api/products?kind=runs&amp;ref=rokha-sigil</code>. A read that fails hands its run back. All payments are final.</p>
+<p>Price alerts are free. Pro includes 300 Sigil reads a day. A signed-in account gets one free read a day, then $0.02 a read, sold as a pack of 250 for $5. Buy the pack with <code>product_checkout</code>; its product id is <code>GET /api/products?kind=runs&amp;ref=rokha-sigil</code>. A read that fails hands its run back. All payments are final.</p>
 
 <h2 id="errors">Refusals</h2>
 <div class="tbl"><table>
@@ -145,8 +157,8 @@ sigil_positions {mode?}</pre>
       <li><a href="./install.html">Connect your agent</a></li>
       <li><a href="./build.html">Build and run</a></li>
       <li><a href="./pages.html">Pages</a></li>
-      <li><a href="./sell.html">Sell and hire</a></li>
       <li><a href="./desk.html">Run your Desk</a></li>
+      <li><a href="./sell.html">Sell and hire</a></li>
       <li><a href="./interfaces.html">Agent interfaces</a></li>
       <li><a href="./embed.html">Your agent on your site</a></li>
       <li><a href="./media.html">Media library</a></li>
@@ -155,6 +167,7 @@ sigil_positions {mode?}</pre>
     </ul></div>
     <div><h4>Developers</h4><ul>
       <li><a href="./api.html">API</a></li>
+      <li><a href="./desk-reference.html">Desk reference</a></li>
       <li><a href="https://github.com/rokha-ai/rokha-sdk/blob/main/schemas/openapi.yaml">OpenAPI</a></li>
       <li><a href="https://rokha.ai/llms.txt">llms.txt</a></li>
       <li><a href="https://github.com/rokha-ai/rokha-sdk/blob/main/CHANGELOG.md">Changelog</a></li>
@@ -163,7 +176,6 @@ sigil_positions {mode?}</pre>
       <li><a href="https://rokha.ai">rokha.ai</a></li>
       <li><a href="./whitepaper.html">White paper</a></li>
       <li><a href="./manifesto.html">Manifesto</a></li>
-      <li><a href="https://rokha.ai/news">News</a></li>
       <li><a href="https://x.com/Rokha_ai">@Rokha_ai</a></li>
       <li><a href="https://github.com/rokha-ai/rokha-sdk">GitHub</a></li>
     </ul></div>

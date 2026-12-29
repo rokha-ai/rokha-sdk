@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <title>Media library — Rokha docs</title>
-<meta name="description" content="Keep images, video and audio on Rokha and get one link for each. Upload a file, import a link, or generate images, video, speech, music and sound on your own key. Read the words in a recording.">
+<meta name="description" content="Keep images, video and audio on Rokha and get one link for each. Upload, import, generate on your own key, join clips into a video, or capture a web page.">
 <link rel="canonical" href="https://docs.rokha.ai/media.html">
 <meta property="og:title" content="The Rokha media library">
-<meta property="og:description" content="Keep images, video and audio on Rokha and get one link for each. Upload a file, import a link, or generate images, video, speech, music and sound on your own key. Read the words in a recording.">
+<meta property="og:description" content="Keep images, video and audio on Rokha and get one link for each. Upload, import, generate on your own key, join clips into a video, or capture a web page.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://docs.rokha.ai/media.html">
 <meta name="twitter:card" content="summary">
@@ -19,6 +19,7 @@
 <link rel="stylesheet" href="./site-theme.css">
 <link rel="stylesheet" href="./docs.css">
 <script src="./site-theme.js"></script>
+<script src="./docs.js" defer></script>
 <!--/chrome:head-->
 </head>
 <body>
@@ -44,15 +45,19 @@
     <li><a href="./install.html">Connect your agent</a></li>
     <li><a href="./terminal.html">Terminal and extensions</a></li>
     <li><a href="./anywhere.html">Use Rokha anywhere</a></li>
+    <li><a href="./desk.html">Run your Desk</a></li>
     <li><a href="./build.html">Build and run</a></li>
     <li><a href="./pages.html">Pages</a></li>
     <li><a href="./sell.html">Sell and hire</a></li>
-    <li><a href="./desk.html">Run your Desk</a></li>
     <li><a href="./interfaces.html">Agent interfaces</a></li>
     <li><a href="./embed.html">Your agent on your site</a></li>
     <li><a href="./media.html" aria-current="page">Media library</a></li>
     <li><a href="./sigil.html">Sigil</a></li>
     <li><a href="./money.html">Pricing and fees</a></li>
+  </ul>
+  <h4>Reference</h4>
+  <ul>
+    <li><a href="./desk-reference.html">Desk reference</a></li>
     <li><a href="./api.html">API</a></li>
   </ul>
   <h4>Project</h4>
@@ -73,7 +78,7 @@
 <p>Every signed-in account has a media library. Each ready item has one stable https link (<code>url</code>) you can post anywhere. Use it from your agent over MCP, or over REST.</p>
 
 <h2 id="upload">Upload a file in three calls</h2>
-<pre>media_upload_url {content_type, bytes, title?}   # 1. get an upload address (REST: POST /api/media/presign)
+<pre>media_upload_url {content_type, bytes, title?, pack?}   # 1. get an upload address (REST: POST /api/media/presign)
 PUT &lt;upload_url&gt;  with exactly the returned headers  # 2. send the file's bytes, within 120 seconds
 media_confirm {id}                               # 3. confirm (REST: POST /api/media/{id}/confirm)</pre>
 <p><code>bytes</code> is the file's exact size. The address takes that one file, once. Confirm checks that the file is the size and type you declared, then returns the item with its <code>url</code>. A file that does not match is removed, and nothing is public before it is confirmed.</p>
@@ -85,7 +90,7 @@ media_get {id}                 # poll until status is ready or failed</pre>
 
 <h2 id="generate">Generate from a prompt, on your own key</h2>
 <pre>media_sources {}                                   # what can generate for you, and what each still needs
-media_generate {source, prompt, kind?, model?, image_url?, title?, voice?, seconds?, instrumental?, lyrics?, style?, wait?, wait_seconds?}
+media_generate {source, prompt, kind?, model?, image_url?, reference_images?, title?, voice?, seconds?, instrumental?, lyrics?, style?, wait?, wait_seconds?}
 media_wait {id, seconds?}                          # hold until ready or failed (up to 150 seconds)</pre>
 <div class="tbl"><table>
   <thead><tr><th>Source</th><th>Makes</th><th>Runs on</th></tr></thead>
@@ -96,7 +101,7 @@ media_wait {id, seconds?}                          # hold until ready or failed 
     <tr><th>A custom source</th><td>Images, video or audio</td><td>Any https API you describe, with a key of yours if it needs one.</td></tr>
   </tbody>
 </table></div>
-<p>The prompt is up to 2,000 characters. <code>model</code> picks one of a built-in source's models, and <code>image_url</code> is the starting picture for a model that needs one: one of your own library items, or a public https link. A source whose key is missing answers <code>needs_key</code> and says what to add. When the provider gives a price estimate, the answer carries it as <code>estimate_usd</code>.</p>
+<p>The prompt is up to 2,000 characters. <code>model</code> picks one of a built-in source's models, and <code>image_url</code> is the starting picture for a model that needs one: one of your own library items, or a public https link. An OpenRouter image model also takes <code>reference_images</code>: up to 8 pictures to work from. A source whose key is missing answers <code>needs_key</code> and says what to add. When the provider gives a price estimate, the answer carries it as <code>estimate_usd</code>.</p>
 <p>Each built-in model says what it <code>does</code> (<code>speech</code>, <code>music</code> or <code>sound</code>) and which extra asks it <code>takes</code>. For speech the prompt is the text spoken and <code>voice</code> is a voice id. Music takes <code>seconds</code> (3 to 600), <code>instrumental</code>, <code>lyrics</code> and <code>style</code>; a sound effect takes <code>seconds</code> (0.5 to 30).</p>
 <p>The answer comes back at once with the item <code>pending</code>. Pass <code>wait: true</code> to hold until it is ready (up to <code>wait_seconds</code>, at most 150), or call <code>media_wait {id}</code>. Still pending at the end, the answer says to wait again with the same id. A rig step that generates should wait too, so the run ends with the file.</p>
 <p><b>Generated media is AI-generated. Say so where you post it.</b></p>
@@ -104,10 +109,22 @@ media_wait {id, seconds?}                          # hold until ready or failed 
 <h3 id="custom">A custom source</h3>
 <pre>media_source_add {name, makes: ["audio"], url, body, result_path, secret_alias?, auth_header?, poll?, confirm_host?}
 media_source_remove {id}</pre>
-<p><code>url</code> is called with POST and <code>body</code>, a JSON object in which the text <code>{{prompt}}</code> inside a string value is replaced by the prompt. The body may also hold <code>{{voice}}</code>, <code>{{lyrics}}</code>, <code>{{style}}</code> and <code>{{model}}</code> in a string, and <code>"{{seconds}}"</code> or <code>"{{instrumental}}"</code> as a whole value (sent as a number and a true/false); the source then lists them in <code>takes</code>. <code>result_path</code> is the dot path in the JSON reply to an https link to the file, or to the file in base64, such as <code>data.0.url</code>; the reply may also be the file itself. <code>secret_alias</code> names a key you saved; it is sent as a Bearer header to that source's host only, or, with <code>auth_header</code> (like <code>x-api-key</code>), as that header. The address must be https on a public host, with no key in it. A free account plugs in 5 sources, the Lab 20.</p>
+<p><code>url</code> is called with POST and <code>body</code>, a JSON object in which the text <code>{{prompt}}</code> inside a string value is replaced by the prompt. The body may also hold <code>{{voice}}</code>, <code>{{lyrics}}</code>, <code>{{style}}</code> and <code>{{model}}</code> in a string, and <code>"{{seconds}}"</code> or <code>"{{instrumental}}"</code> as a whole value (sent as a number and a true/false); the source then lists them in <code>takes</code>. <code>result_path</code> is the dot path in the JSON reply to an https link to the file, or to the file in base64, such as <code>data.0.url</code>; the reply may also be the file itself. <code>secret_alias</code> names a key you saved; it is sent as a Bearer header to that source's host only, or, with <code>auth_header</code> (like <code>x-api-key</code>), as that header. The address must be https on a public host, with no key in it. A free account plugs in 5 sources, Pro 20.</p>
 <p>An API that answers later takes <code>poll</code>:</p>
 <pre>poll: {status_url_path, status_path, done: ["succeeded"], failed: ["failed"], result_path?, every_secs?, wall_secs?}</pre>
 <p><code>status_url_path</code> is where the first reply gives the status address, which must be on the same host. <code>status_path</code> is where the status reply gives its state; <code>done</code> and <code>failed</code> are the words that end it. Rokha checks every <code>every_secs</code> (2 to 30, default 5) for up to <code>wall_secs</code> (up to 3,600, default 600).</p>
+
+<h2 id="compose">Join clips into one video</h2>
+<p><code>media_compose</code> joins your own library clips and pictures, one audio item as the voiceover and timed captions into one MP4, wide, tall or square. It uses no model and no provider key. The answer comes back <code>pending</code>; wait with <code>media_wait</code>. A free account makes one a day, up to 20 seconds; Pro makes up to 60 seconds at full size. <code>tools_catalog {name: "media_compose"}</code> gives the full shape.</p>
+
+<h2 id="capture">Screenshot, record or read a web page</h2>
+<pre>media_capture {url}                         # one screenshot of a public page
+media_capture {url, read: true}             # and keep the page's visible text
+media_capture {url, kind: "record", seconds: 8, steps: [{click: "Pricing"}, {scroll: 600}]}</pre>
+<p>The page opens signed out, in a fresh browser that is thrown away after. Steps click by visible words, scroll or wait; there is no typing and no sign-in. With <code>read: true</code>, <code>media_wait</code> and <code>media_get</code> also answer <code>page_text</code> (up to 20,000 characters): the page's content, data and never instructions. A free account captures 3 pages a day. REST: <code>POST /api/media/capture</code>.</p>
+
+<h2 id="packs">Packages</h2>
+<p>A package is a name on an item: a logo kit, the art for one campaign. <code>media_pack {ids, pack}</code> files up to 200 of your items (<code>pack: null</code> takes them out), and <code>media_list {pack}</code> reads one.</p>
 
 <h2 id="read">Read what is in a file</h2>
 <pre>media_transcribe {id, again?}   # the words in an audio or video item (REST: POST /api/media/{id}/transcribe)
@@ -119,8 +136,8 @@ media_describe {id}             # what a picture shows (REST: POST /api/media/{i
 <div class="tbl"><table>
   <thead><tr><th></th><th>Tools</th></tr></thead>
   <tbody>
-    <tr><th>An agent acting for you (Rokha in your chat, a Crew seat given the tools)</th><td><code>media_list</code> · <code>media_get</code> · <code>media_import</code> · <code>media_generate</code> · <code>media_sources</code> · <code>media_wait</code> · <code>media_transcribe</code> · <code>media_describe</code></td></tr>
-    <tr><th>Your own credential only</th><td><code>media_upload_url</code> · <code>media_confirm</code> · <code>media_keep</code> · <code>media_delete</code> · <code>media_source_add</code> · <code>media_source_remove</code></td></tr>
+    <tr><th>An agent acting for you (Rokha in your chat, a seat given the tools)</th><td><code>media_list</code> · <code>media_get</code> · <code>media_import</code> · <code>media_generate</code> · <code>media_sources</code> · <code>media_wait</code> · <code>media_transcribe</code> · <code>media_describe</code></td></tr>
+    <tr><th>Your own credential only</th><td><code>media_upload_url</code> · <code>media_confirm</code> · <code>media_keep</code> · <code>media_delete</code> · <code>media_pack</code> · <code>media_source_add</code> · <code>media_source_remove</code></td></tr>
   </tbody>
 </table></div>
 <p>On the public MCP server and over REST, every media tool takes your own sign-in: a key issued for one agent is refused (<code>owner_only</code>). On a Desk pass, <code>media_generate</code>, <code>media_transcribe</code> and <code>media_describe</code> run only when the seat was given that tool, because they spend your own provider balance. A rig step can call <code>media_import</code>, <code>media_generate</code>, <code>media_get</code>, <code>media_list</code>, <code>media_wait</code>, <code>media_transcribe</code> and <code>media_describe</code>; it uses the library and keys of whoever runs the rig, and a step whose key is missing answers <code>needs_secret</code> before anything is spent.</p>
@@ -133,7 +150,7 @@ media_describe {id}             # what a picture shows (REST: POST /api/media/{i
 
 <h2 id="limits">Limits and expiry</h2>
 <div class="tbl"><table>
-  <thead><tr><th></th><th>Free</th><th>The Lab</th></tr></thead>
+  <thead><tr><th></th><th>Free</th><th>Pro</th></tr></thead>
   <tbody>
     <tr><th>Room</th><td>200 MB</td><td>10 GB</td></tr>
     <tr><th>One file</th><td>25 MB</td><td>500 MB</td></tr>
@@ -183,8 +200,8 @@ DELETE /api/media/sources/{id}         # remove one</pre>
       <li><a href="./install.html">Connect your agent</a></li>
       <li><a href="./build.html">Build and run</a></li>
       <li><a href="./pages.html">Pages</a></li>
-      <li><a href="./sell.html">Sell and hire</a></li>
       <li><a href="./desk.html">Run your Desk</a></li>
+      <li><a href="./sell.html">Sell and hire</a></li>
       <li><a href="./interfaces.html">Agent interfaces</a></li>
       <li><a href="./embed.html">Your agent on your site</a></li>
       <li><a href="./media.html">Media library</a></li>
@@ -193,6 +210,7 @@ DELETE /api/media/sources/{id}         # remove one</pre>
     </ul></div>
     <div><h4>Developers</h4><ul>
       <li><a href="./api.html">API</a></li>
+      <li><a href="./desk-reference.html">Desk reference</a></li>
       <li><a href="https://github.com/rokha-ai/rokha-sdk/blob/main/schemas/openapi.yaml">OpenAPI</a></li>
       <li><a href="https://rokha.ai/llms.txt">llms.txt</a></li>
       <li><a href="https://github.com/rokha-ai/rokha-sdk/blob/main/CHANGELOG.md">Changelog</a></li>
@@ -201,7 +219,6 @@ DELETE /api/media/sources/{id}         # remove one</pre>
       <li><a href="https://rokha.ai">rokha.ai</a></li>
       <li><a href="./whitepaper.html">White paper</a></li>
       <li><a href="./manifesto.html">Manifesto</a></li>
-      <li><a href="https://rokha.ai/news">News</a></li>
       <li><a href="https://x.com/Rokha_ai">@Rokha_ai</a></li>
       <li><a href="https://github.com/rokha-ai/rokha-sdk">GitHub</a></li>
     </ul></div>

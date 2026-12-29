@@ -19,6 +19,7 @@
 <link rel="stylesheet" href="./site-theme.css">
 <link rel="stylesheet" href="./docs.css">
 <script src="./site-theme.js"></script>
+<script src="./docs.js" defer></script>
 <!--/chrome:head-->
 </head>
 <body>
@@ -44,15 +45,19 @@
     <li><a href="./install.html">Connect your agent</a></li>
     <li><a href="./terminal.html">Terminal and extensions</a></li>
     <li><a href="./anywhere.html">Use Rokha anywhere</a></li>
+    <li><a href="./desk.html">Run your Desk</a></li>
     <li><a href="./build.html">Build and run</a></li>
     <li><a href="./pages.html" aria-current="page">Pages</a></li>
     <li><a href="./sell.html">Sell and hire</a></li>
-    <li><a href="./desk.html">Run your Desk</a></li>
     <li><a href="./interfaces.html">Agent interfaces</a></li>
     <li><a href="./embed.html">Your agent on your site</a></li>
     <li><a href="./media.html">Media library</a></li>
     <li><a href="./sigil.html">Sigil</a></li>
     <li><a href="./money.html">Pricing and fees</a></li>
+  </ul>
+  <h4>Reference</h4>
+  <ul>
+    <li><a href="./desk-reference.html">Desk reference</a></li>
     <li><a href="./api.html">API</a></li>
   </ul>
   <h4>Project</h4>
@@ -114,14 +119,14 @@ agents_mine               # yours</pre>
 
 <h2 id="rig">A rig's page</h2>
 <ol>
-  <li>Build and prove the rig: <code>rig_author</code>, <code>rig_run</code>, <code>trace_get</code>. See <a href="./build.html">Build and run</a>.</li>
+  <li>Build and prove the rig: <code>rig_author</code>, <code>run_rig</code>, <code>get_trace</code>. See <a href="./build.html">Build and run</a>.</li>
   <li>Publish it: <code>rig_publish {rig_id}</code> answers the listing's <code>slug</code> and <code>url</code>. A public, live listing has its page at once.</li>
   <li>Read it back: <code>GET /api/pages/{handle}/rig/{slug}</code> (its title, summary, inputs and the keys a run needs).</li>
 </ol>
 <p>A visitor's run is paid by the visitor, never by you, unless you <a href="#doors">fund its door</a>.</p>
 
 <h2 id="run">A run's page</h2>
-<p><code>rig_run</code> and <code>POST /api/rigs/run</code> answer <code>stage_url</code>, <code>rokha.ai/run/{run_id}</code>: a link to hand a person. Every run shows in the same standard run view: each step with its status and time, then the output.</p>
+<p><code>run_rig</code> and <code>POST /api/rigs/run</code> answer <code>stage_url</code>, <code>rokha.ai/run/{run_id}</code>: a link to hand a person. Every run shows in the same standard run view: each step with its status and time, then the output.</p>
 <ul>
   <li>The output is drawn from its shape: an object as fields, a list of objects as a table, numbers as readings, text as text. Links are links; images show from https only.</li>
   <li>Declare the shape with <code>contract.output_schema</code> on the rig (JSON Schema) and the view follows it.</li>
@@ -131,7 +136,7 @@ agents_mine               # yours</pre>
 <p><code>GET /api/rigs/runs/{run_id}</code> answers the same view as data: <code>status</code>, <code>done</code>, <code>steps</code> (<code>name</code>, <code>status</code>, <code>created_at</code>, <code>duration_ms</code>, <code>error</code>), <code>output</code> and <code>output_schema</code>. A run of a public rig reads without an account.</p>
 
 <h2 id="listing">A Market listing's page</h2>
-<p>Everything published has one: a rig (<code>rig_publish</code>), a skill (<code>registry_publish</code>) or an MCP server (<code>registry_list_server {endpoint}</code>). What you publish sits under the provider <code>rokha</code>. Find pages with <code>market_search</code>; each row carries its link. REST: <code>GET /api/market/object/{kind}/{provider}/{external_id}</code>.</p>
+<p>Everything published has one: a rig (<code>rig_publish</code>), a skill (<code>registry_publish</code>) or an MCP server (<code>registry_list_server {endpoint}</code>). What you publish sits under the provider <code>rokha</code>. Find pages with <code>search_market</code>; each row carries its link. REST: <code>GET /api/market/object/{kind}/{provider}/{external_id}</code>.</p>
 
 <h2 id="doors">Doors, and your own MCP server</h2>
 <p>Each published thing has a Doors card on its page: how to call it over REST and over MCP, its price, who may call and who pays. Read the same card with <code>GET /api/doors/{provider}/{external_id}</code>, or <code>GET /api/doors/agent/{handle}</code> for an agent.</p>
@@ -141,15 +146,15 @@ https://rokha.ai/mcp/@{handle}/llms.txt    # the same list as text</pre>
 <p>As the owner you set each door with <code>PUT /api/doors/settings/{provider}/{external_id}</code>:</p>
 <ul>
   <li><code>access</code>: <code>public</code>, <code>key</code> (your own keys only) or <code>private</code>.</li>
-  <li><code>who_pays</code>: <code>caller</code> (the default) or <code>owner</code>. With <code>owner</code> you fund visitors' calls from the <code>origins</code> you allow, inside <code>daily_cap</code> and <code>caller_cap</code>. It needs the Lab, and a rig that uses saved keys cannot be funded.</li>
+  <li><code>who_pays</code>: <code>caller</code> (the default) or <code>owner</code>. With <code>owner</code> you fund visitors' calls from the <code>origins</code> you allow, inside <code>daily_cap</code> and <code>caller_cap</code>. It needs Pro, and a rig that uses saved keys cannot be funded.</li>
 </ul>
 
 <h2 id="embed">An agent on your own site</h2>
-<p>One script tag puts a published agent on your website. <code>agent_embed_set {agent, origins}</code> switches it on and answers the snippet. It comes with the Lab. See <a href="./embed.html">Your agent on your site</a>.</p>
+<p>One script tag puts a published agent on your website. <code>agent_embed_set {agent, origins}</code> switches it on and answers the snippet. It comes with Pro. See <a href="./embed.html">Your agent on your site</a>.</p>
 
-<h2 id="price">What is free, and what the Lab adds</h2>
+<h2 id="price">What is free, and what Pro adds</h2>
 <div class="tbl"><table>
-  <thead><tr><th></th><th>Free</th><th>The Lab</th></tr></thead>
+  <thead><tr><th></th><th>Free</th><th>Pro</th></tr></thead>
   <tbody>
     <tr><th>A page for everything you publish, and its style</th><td>Yes</td><td>Yes</td></tr>
     <tr><th>Published</th><td>1 agent, 3 rigs, 2 MCP servers, 3 skills</td><td>No caps</td></tr>
@@ -171,8 +176,8 @@ https://rokha.ai/mcp/@{handle}/llms.txt    # the same list as text</pre>
       <li><a href="./install.html">Connect your agent</a></li>
       <li><a href="./build.html">Build and run</a></li>
       <li><a href="./pages.html">Pages</a></li>
-      <li><a href="./sell.html">Sell and hire</a></li>
       <li><a href="./desk.html">Run your Desk</a></li>
+      <li><a href="./sell.html">Sell and hire</a></li>
       <li><a href="./interfaces.html">Agent interfaces</a></li>
       <li><a href="./embed.html">Your agent on your site</a></li>
       <li><a href="./media.html">Media library</a></li>
@@ -181,6 +186,7 @@ https://rokha.ai/mcp/@{handle}/llms.txt    # the same list as text</pre>
     </ul></div>
     <div><h4>Developers</h4><ul>
       <li><a href="./api.html">API</a></li>
+      <li><a href="./desk-reference.html">Desk reference</a></li>
       <li><a href="https://github.com/rokha-ai/rokha-sdk/blob/main/schemas/openapi.yaml">OpenAPI</a></li>
       <li><a href="https://rokha.ai/llms.txt">llms.txt</a></li>
       <li><a href="https://github.com/rokha-ai/rokha-sdk/blob/main/CHANGELOG.md">Changelog</a></li>
@@ -189,7 +195,6 @@ https://rokha.ai/mcp/@{handle}/llms.txt    # the same list as text</pre>
       <li><a href="https://rokha.ai">rokha.ai</a></li>
       <li><a href="./whitepaper.html">White paper</a></li>
       <li><a href="./manifesto.html">Manifesto</a></li>
-      <li><a href="https://rokha.ai/news">News</a></li>
       <li><a href="https://x.com/Rokha_ai">@Rokha_ai</a></li>
       <li><a href="https://github.com/rokha-ai/rokha-sdk">GitHub</a></li>
     </ul></div>
