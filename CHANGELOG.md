@@ -6,6 +6,14 @@ face of Rokha; the wire contract it depends on is
 `schemas/openapi.yaml`, served live at `/api/schema`.
 
 
+## 2026-12-30 — Work your Desk from your phone
+
+- **Rokha on your phone does a Desk's everyday work.** Add a card or keep it as a draft, open a card and ask an agent seat, hand it the card, have it worked now, move it or pin it, and read what is attached.
+- **The War room from your phone.** Your first line opens the room; tag a seat to wake it.
+- **Runs and kept items.** See your runs with their traces, your rigs, your schedules and what your Desk keeps.
+- Four tabs: Rokha, Desk, Room and Me. A Desk link opened on a phone lands on the matching view. Building stays on a computer.
+- No API or tool change. The wire contract stays 1.0.0.
+
 ## 2026-12-29 — Find and keep, cards across Desks, X sources
 
 - **Search your Desk with no model.** MCP `board_find {query, project?}` (REST `GET /api/lab/find?q=`) searches one Desk: its cards, Radar rows and picks, kept items, the Captain's Log, and for the person the account's rigs and latest runs. On the site the Ask Rokha box shows these matches as you type; Enter asks Rokha, and her answer shows the steps she took and her sources.
