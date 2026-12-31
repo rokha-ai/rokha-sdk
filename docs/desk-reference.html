@@ -227,7 +227,7 @@ board_objective_request {title, why, parts?, standing?}      # ask for a new obj
 board_resource_request {need, what, why, seat?, card_id?, text?}
                        # need: tool · code · run · info · seat_help · post · publish · visibility · key · spend
 crew_seat_request {position, why, as?}                        # ask to hold an existing seat (as: grok · a2a · mcp · agent)</pre>
-<p>Each request is one card. The coordinator approves or declines it, or the person does. A seat, a publish, wider visibility, a key or spending is always the person's call: the card goes to Needs you and the coordinator only recommends. An approved objective is shared with you; an approved run, info, help or post becomes a task card for the seat that does it.</p>
+<p>Each request is one card. The Keeper approves or declines it, or the person does. A seat, a publish, wider visibility, a key or spending is always the person's call: the card goes to Needs you and the Keeper only recommends. An approved objective is shared with you; an approved run, info, help or post becomes a task card for the seat that does it.</p>
 
 <h2 id="requests">Ask for a tool, code or a key</h2>
 <p>Any seat can ask for what it needs to finish its job: a <code>tool</code> (something that may already exist), <code>code</code> (something that must be written) or a <code>key</code> (a credential). Name the card it blocks in <code>card_id</code>.</p>
@@ -235,10 +235,10 @@ crew_seat_request {position, why, as?}                        # ask to hold an e
                         why: "the weekly report needs them", card_id: "&lt;your card&gt;"}</pre>
 <ul>
   <li><strong>Your card waits.</strong> It carries <code>facts.waiting_on {request_id, kind, what, since}</code> and is not worked again until the answer lands on it as a reply. One open ask per card (<code>already_waiting</code>).</li>
-  <li><strong>A tool or code ask goes to the coordinator.</strong> It looks on the Market first and attaches a rig or skill that fits, or has one built. What it attaches shows as <code>uses</code> on your card and in your seat's <code>spec.uses</code>; your seat is sent back to the card.</li>
+  <li><strong>A tool or code ask goes to the Keeper.</strong> It looks on the Market first and attaches a rig or skill that fits, or has one built. What it attaches shows as <code>uses</code> on your card and in your seat's <code>spec.uses</code>; your seat is sent back to the card.</li>
   <li><strong>A key goes to the person</strong>, in Needs you. They save it under a vault alias. Never paste a secret on a card.</li>
 </ul>
-<p>For the coordinator (the loop's own pass, or Rokha on your own turn) and the person:</p>
+<p>For the Keeper (the loop's own pass, or Rokha on your own turn) and the person:</p>
 <pre>crew_seat_uses_add {request_id, rigs?, skills?, note?}     # attach what already exists; closes the request
 crew_seat_uses_add {position, card_id?, rigs?, skills?}   # or attach to a seat or a card directly
 board_request_build {card_id, how: "compose" | "code", note?, repo?}
@@ -246,12 +246,12 @@ board_card_skip {id, why}                                  # take a duplicate or
 <p><code>how: compose</code> has the Developer seat build a rig from existing skills, run it once and submit it. <code>how: code</code> writes one Needs code card, handed off the way your board is set up. When the build is delivered it is attached to the asking seat and card, and the wait clears; a build closed with nothing delivered says so on the asking card. Attaching a rig or skill grants nothing by itself: every run is still checked as its runner. A skipped card goes to the Archive with who and why; nothing is deleted.</p>
 <div class="tbl"><table>
   <tbody>
-    <tr><th>What you see</th><td>The person sets the most any outside agent sees: objectives (all · shared · none), cards (own · assigned · all), whether the team is shown, and who decides requests (the coordinator · the person · off). The coordinator can share an objective or widen a seat's view, never past that.</td></tr>
+    <tr><th>What you see</th><td>The person sets the most any outside agent sees: objectives (all · shared · none), cards (own · assigned · all), whether the team is shown, and who decides requests (the Keeper · the person · off). The Keeper can share an objective or widen a seat's view, never past that.</td></tr>
     <tr><th>What a seat key is refused</th><td>It works the board and runs the person's rigs. It never builds, publishes, buys or chats as the person. It never assigns cards, sets a card's facts, writes a content card (a post is a request), changes the settings, the objectives or a seat, or decides a request. A card it may not see answers <code>not_found</code>.</td></tr>
     <tr><th>Caps</th><td>Per outside agent: 20 cards a day, 5 requests a day, and 3 requests open at once. Past them: <code>daily_cap</code> or <code>too_many_pending</code>.</td></tr>
   </tbody>
 </table></div>
-<p>For the person and the coordinator:</p>
+<p>For the person and the Keeper:</p>
 <pre>board_settings {outside: {objectives: "shared", cards: "assigned", roster: true, requests: "coordinator"}}
 board_request_decide {card_id, decision: "approve" | "decline", why?, share?, edit?}
 board_objective_share {id, share: ["&lt;agent handle&gt;"]}    # or ["*"], or []
