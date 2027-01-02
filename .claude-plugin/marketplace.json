@@ -9,7 +9,7 @@
     {
       "name": "rokha",
       "source": "./plugins/rokha",
-      "description": "The Rokha MCP server plus the first-party skills. Sign in once; the Lab unlocks everything.",
+      "description": "The Rokha MCP server plus the first-party skills. Sign in once; Pro unlocks everything.",
       "version": "1.0.0"
     }
   ]

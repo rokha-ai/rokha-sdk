@@ -89,7 +89,7 @@ pub async fn list(base: &str) -> i32 {
         println!("  {}", t.dim("No phone is paired with your account."));
         println!(
             "  {}",
-            t.faint("Pair one from the Lab: More → Your phone → Connect your phone, then scan.")
+            t.faint("Pair one from your Desk (rokha.ai/desk): open the menu, Connect your phone, then scan.")
         );
         println!();
         return 0;

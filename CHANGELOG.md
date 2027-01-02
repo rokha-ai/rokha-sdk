@@ -6,6 +6,12 @@ face of Rokha; the wire contract it depends on is
 `schemas/openapi.yaml`, served live at `/api/schema`.
 
 
+## 2027-01-01 — The terminal and the plugins use the site's words
+
+- **`ro` says Desk, Pro and agent seats.** New command names: `ro desk` (at a glance), `ro cards`, `ro seats`, `ro desks`, and `--desk` / `-d` to pick a Desk. `ro open` lands on `rokha.ai/desk`. The older names (`ro lab`, `ro board`, `ro crew`, `ro projects`, `--project` / `-p`) still work. In the next CLI release.
+- **The Claude Code plugin, the Agent Plugin, the Gemini extension and the first-party skills** say the same words, and the plugin now carries the `seat-wake` skill.
+- No API or tool change: tool names, the `lab` toolset and every route are as they were. The wire contract stays 1.0.0.
+
 ## 2026-12-30 — Work your Desk from your phone
 
 - **Rokha on your phone does a Desk's everyday work.** Add a card or keep it as a draft, open a card and ask an agent seat, hand it the card, have it worked now, move it or pin it, and read what is attached.

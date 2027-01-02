@@ -78,7 +78,7 @@ pub async fn home(base: &str) -> i32 {
         }
         Err(Refusal::NotSignedIn) => {
             let lines = vec![
-                t.text("Sign in to start. The CLI comes with the Lab."),
+                t.text("Sign in to start. The CLI comes with Pro."),
                 String::new(),
                 format!(
                     "{}  {}",
@@ -101,11 +101,11 @@ pub async fn home(base: &str) -> i32 {
             ],
         ),
         (
-            "the lab",
+            "your desk",
             &[
-                ("ro lab", "your Lab at a glance"),
-                ("ro board", "the Desk · ro card add|move|reply"),
-                ("ro crew · ro projects", "seats, objectives, projects"),
+                ("ro desk", "your Desk at a glance"),
+                ("ro cards", "its cards · ro card add|move|reply"),
+                ("ro seats · ro desks", "agent seats, objectives, your Desks"),
             ],
         ),
         (
@@ -197,12 +197,13 @@ pub async fn plan(base: &str) -> i32 {
     }
 }
 
-/// `ro open [lab|market|pricing|agents|docs|<path>]`
+/// `ro open [desk|cards|seats|market|pricing|agents|docs|<path>]`
 pub fn open(base: &str, target: &str) -> i32 {
     let site = super::lab::site(base);
     let url = match target {
-        "lab" | "" => format!("{site}/lab"),
-        "desk" | "board" => format!("{site}/lab?stage=desk"),
+        "desk" | "lab" | "" => format!("{site}/desk"),
+        "cards" | "board" => format!("{site}/desk?stage=desk"),
+        "seats" | "crew" => format!("{site}/desk?stage=crew"),
         "market" => format!("{site}/market"),
         "agents" => format!("{site}/agents"),
         "pricing" | "plan" => format!("{site}/pricing"),
@@ -344,13 +345,14 @@ pub async fn doctor(base: &str) -> i32 {
                 }
             }
             if s.has_lab() {
-                line(Some(true), "the Lab", t.ok(&s.access_label()));
+                line(Some(true), "plan", t.ok(&s.access_label()));
             } else {
                 bad += 1;
                 line(
                     Some(false),
-                    "the Lab",
-                    t.amber("not on this account") + &t.dim(&format!("  {}", gate::PRICING_URL)),
+                    "plan",
+                    t.amber("Pro is not on this account")
+                        + &t.dim(&format!("  {}", gate::PRICING_URL)),
                 );
             }
             // 5. The MCP door answers as this account.
@@ -479,7 +481,7 @@ pub fn reset(yes: bool) -> i32 {
     }
     println!(
         "  {}",
-        t.dim("Your account, Lab, rigs and conversations on the server are untouched.")
+        t.dim("Your account, Desks, rigs and conversations on the server are untouched.")
     );
     if !yes {
         print!("  {} ", t.amber("Go ahead? [y/N]"));

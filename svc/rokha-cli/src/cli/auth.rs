@@ -221,7 +221,7 @@ pub async fn login(base_url: &str, no_browser: bool) -> i32 {
                 println!(
                     "  {}  {}",
                     t.dim("next"),
-                    t.ice_bold("ro agent  ·  ro lab  ·  ro tools")
+                    t.ice_bold("ro agent  ·  ro desk  ·  ro tools")
                 );
             } else {
                 println!("{}", gate::upsell_card(&t, "The CLI", &s));

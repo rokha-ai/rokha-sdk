@@ -61,7 +61,7 @@ pub fn report_refusal(tool: &str, out: &ToolOut) {
     if lower.contains("person_only") || lower.contains("pinned") || lower.contains("not_yours") {
         eprintln!(
             "  {}",
-            t.dim("The board kept this card where it is. Open it in the Lab to see what holds it (ro open desk).")
+            t.dim("The Desk kept this card where it is. Open it on your Desk to see what holds it (ro open cards).")
         );
         eprintln!(
             "  {}",

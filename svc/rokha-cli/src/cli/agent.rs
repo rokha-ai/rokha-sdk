@@ -372,10 +372,10 @@ async fn slash(
         "plan" => {
             super::home::plan(base).await;
         }
-        "lab" => {
+        "desk" | "lab" => {
             super::lab::digest(base).await;
         }
-        "board" => {
+        "cards" | "board" => {
             super::lab::board(
                 base,
                 None,
@@ -410,7 +410,7 @@ async fn slash(
             }
         }
         "open" => {
-            super::home::open(base, if rest.is_empty() { "lab" } else { &rest });
+            super::home::open(base, if rest.is_empty() { "desk" } else { &rest });
         }
         other => println!("  {} unknown command /{other} · /help", t.warn()),
     }
@@ -651,14 +651,14 @@ fn print_help(t: &Theme) {
         ("/new", "fresh start: clear her live memory"),
         ("/session", "the conversation this chat is in"),
         ("/agents", "agents you can talk to"),
-        ("/lab · /board", "your Lab at a glance · the Desk"),
+        ("/desk · /cards", "your Desk at a glance · its cards"),
         ("/market <q>", "search the Market"),
         ("/rig <id> <input>", "run a rig for real"),
         ("/hunt <lead>", "a deep dive on a link, repo or coin"),
         ("/tools <word>", "find a tool"),
         ("/call <tool> k=v", "call any tool"),
         ("/plan", "your plan and what is left today"),
-        ("/open [lab|market]", "open it in the browser"),
+        ("/open [desk|market]", "open it in the browser"),
         ("/exit", "leave"),
     ];
     println!();

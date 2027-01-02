@@ -1,6 +1,6 @@
 ---
 name: rig-template-full-workflow
-description: A ready-made four-step Rokha Rig pattern chaining the Explore and Audit patterns into one flow — pick a Rokha Registry listing, dissect its use cases, vet its safety, and land on an adopt / try-with-care / avoid verdict. Use when the user wants a full evaluation of a tool before adopting it, or a worked example of a multi-step lookup → analyze → vet → verdict workflow. Runs for any agent over Rokha's MCP endpoint, or for a person in the Lab.
+description: A ready-made four-step Rokha Rig pattern chaining the Explore and Audit patterns into one flow — pick a Rokha Registry listing, dissect its use cases, vet its safety, and land on an adopt / try-with-care / avoid verdict. Use when the user wants a full evaluation of a tool before adopting it, or a worked example of a multi-step lookup → analyze → vet → verdict workflow. Runs for any agent over Rokha's MCP endpoint, or for a person on their Desk.
 license: MIT
 compatibility: Any MCP client that reaches https://rokha.ai/mcp/jsonrpc. Reading the template and searching the registry need no account; building and running need a signed-in account.
 metadata:
@@ -50,6 +50,6 @@ Machine-readable skeleton: `assets/rig.json` (served at
    threads into the next, and every step writes a trace. Signed in, 5 runs a
    day are free; model steps run on your own key.
 
-## In the Lab
+## On the Desk
 
-A person builds and runs the same rig at https://rokha.ai/lab.
+A person builds and runs the same rig at https://rokha.ai/desk.

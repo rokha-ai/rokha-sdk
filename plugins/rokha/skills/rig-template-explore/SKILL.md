@@ -1,6 +1,6 @@
 ---
 name: rig-template-explore
-description: A ready-made three-step Rokha Rig pattern — pick a listing from the Rokha Registry (a skill, harness, or rig), dissect its real-world use cases and best pairings, and write an explorer's brief. Use when the user wants to "check out a tool", understand what something in the registry is for, or wants a worked example of a lookup → analyze → brief workflow. Runs for any agent over Rokha's MCP endpoint, or for a person in the Lab.
+description: A ready-made three-step Rokha Rig pattern — pick a listing from the Rokha Registry (a skill, harness, or rig), dissect its real-world use cases and best pairings, and write an explorer's brief. Use when the user wants to "check out a tool", understand what something in the registry is for, or wants a worked example of a lookup → analyze → brief workflow. Runs for any agent over Rokha's MCP endpoint, or for a person on their Desk.
 license: MIT
 compatibility: Any MCP client that reaches https://rokha.ai/mcp/jsonrpc. Reading the template and searching the registry need no account; building and running need a signed-in account.
 metadata:
@@ -50,6 +50,6 @@ Machine-readable skeleton: `assets/rig.json` (served at
    threads into the next, and every step writes a trace. Signed in, 5 runs a
    day are free; model steps run on your own key.
 
-## In the Lab
+## On the Desk
 
-A person builds and runs the same rig at https://rokha.ai/lab.
+A person builds and runs the same rig at https://rokha.ai/desk.

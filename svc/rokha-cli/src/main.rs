@@ -21,7 +21,7 @@ use clap::{CommandFactory, FromArgMatches, Parser, Subcommand};
     bin_name = "ro",
     version,
     about = "Rokha: connect to the agent net, from your terminal",
-    long_about = "Rokha: connect to the agent net, from your terminal.\n\nTalk with Rokha or any agent, work your Lab (Desk, Crew, Projects), run rigs for real and call any of your tools. Needs a signed-in account with the Lab: `ro login`, then `ro`.",
+    long_about = "Rokha: connect to the agent net, from your terminal.\n\nTalk with Rokha or any agent, work your Desk (cards, agent seats, objectives), run rigs for real and call any of your tools. Needs a signed-in account with Pro: `ro login`, then `ro`.",
     after_help = "Run `ro` alone for the home screen. Every command takes --json for scripts.\nSign in once with `ro login`, or set ROKHA_TOKEN. Server: `ro config set-base-url`."
 )]
 struct Cli {
@@ -97,7 +97,7 @@ enum Commands {
         #[arg(long)]
         session: Option<String>,
     },
-    /// Talk with Rokha in your current conversation, the same one as the Lab
+    /// Talk with Rokha in your current conversation, the same one as the Desk
     /// and your phone. With no message it stays open and shows turns from
     /// your other windows.
     #[command(display_order = 11)]
@@ -145,10 +145,10 @@ enum Commands {
         browser: bool,
     },
 
-    /// Start a desk: one agent, one skill loop, your first card (free)
+    /// Start a Desk: one agent, one skill loop, your first card (free)
     #[command(display_order = 1)]
     Start {
-        /// The desk to start: build, research or growth
+        /// The kind of Desk to start: build, research or growth
         #[arg(long)]
         desk: Option<String>,
         /// The first thing you want done, in a sentence
@@ -158,12 +158,12 @@ enum Commands {
         #[arg(long)]
         no_context: bool,
     },
-    // ── the lab ──────────────────────────────────────────────────────────
-    /// Your Lab at a glance
-    #[command(display_order = 20)]
+    // ── the desk ─────────────────────────────────────────────────────────
+    /// Your Desk at a glance
+    #[command(name = "desk", alias = "lab", display_order = 20)]
     Lab,
-    /// The Desk: every card by column
-    #[command(display_order = 21)]
+    /// Your Desk's cards, by column
+    #[command(name = "cards", alias = "board", display_order = 21)]
     Board {
         /// Only this column (inbox, needs_you, researching, …, done)
         #[arg(long, short)]
@@ -171,8 +171,14 @@ enum Commands {
         /// Only this kind (finding, build, content, support, …)
         #[arg(long, short)]
         kind: Option<String>,
-        /// Which project's board (id or name)
-        #[arg(long, short)]
+        /// Which Desk (id or name)
+        #[arg(
+            long = "desk",
+            short = 'd',
+            alias = "project",
+            short_alias = 'p',
+            value_name = "DESK"
+        )]
         project: Option<String>,
         /// Words to find in a card
         query: Option<String>,
@@ -182,15 +188,30 @@ enum Commands {
     Card {
         #[command(subcommand)]
         action: CardCmd,
-        #[arg(long, short, global = true)]
+        /// Which Desk (id or name)
+        #[arg(
+            long = "desk",
+            short = 'd',
+            alias = "project",
+            short_alias = 'p',
+            value_name = "DESK",
+            global = true
+        )]
         project: Option<String>,
     },
-    /// The Crew: seats, coordinator, objectives (--start "goal" sets it going)
-    #[command(display_order = 23)]
+    /// Your agent seats, the Keeper and objectives (--start "goal" sets them going)
+    #[command(name = "seats", alias = "crew", display_order = 23)]
     Crew {
         #[arg(long)]
         start: Option<String>,
-        #[arg(long, short)]
+        /// Which Desk (id or name)
+        #[arg(
+            long = "desk",
+            short = 'd',
+            alias = "project",
+            short_alias = 'p',
+            value_name = "DESK"
+        )]
         project: Option<String>,
     },
     /// Add or remove an objective
@@ -200,11 +221,18 @@ enum Commands {
         add: Option<String>,
         #[arg(long)]
         remove: Option<String>,
-        #[arg(long, short)]
+        /// Which Desk (id or name)
+        #[arg(
+            long = "desk",
+            short = 'd',
+            alias = "project",
+            short_alias = 'p',
+            value_name = "DESK"
+        )]
         project: Option<String>,
     },
-    /// Your projects (--switch <id>, --new "name")
-    #[command(display_order = 25)]
+    /// Your Desks (--switch <id>, --new "name")
+    #[command(name = "desks", alias = "projects", display_order = 25)]
     Projects {
         #[arg(long)]
         switch: Option<String>,
@@ -326,7 +354,7 @@ enum Commands {
     },
 
     // ── upkeep ───────────────────────────────────────────────────────────
-    /// Check everything (server, sign-in, Lab, MCP, voice) and fix what it can
+    /// Check everything (server, sign-in, plan, MCP, voice) and fix what it can
     #[command(display_order = 50)]
     Doctor,
     /// Server reachable, signed in, contract match (scriptable)
@@ -338,10 +366,10 @@ enum Commands {
         #[arg(long, short)]
         yes: bool,
     },
-    /// Open rokha.ai in your browser: lab, desk, market, agents, pricing, docs
+    /// Open rokha.ai in your browser: desk, cards, seats, market, agents, pricing, docs
     #[command(display_order = 53)]
     Open {
-        #[arg(default_value = "lab")]
+        #[arg(default_value = "desk")]
         target: String,
     },
     /// Show or set the server address
@@ -420,7 +448,7 @@ enum CardCmd {
         column: Option<String>,
         #[arg(long, short)]
         kind: Option<String>,
-        /// Hand it to a Crew seat
+        /// Hand it to an agent seat
         #[arg(long)]
         seat: Option<String>,
     },
@@ -432,7 +460,7 @@ enum CardCmd {
         column: String,
         reason: Vec<String>,
     },
-    /// Propose a move the board's hand or you decide (e.g. done)
+    /// Propose a move for Rokha or you to decide (e.g. done)
     Propose {
         id: String,
         column: String,

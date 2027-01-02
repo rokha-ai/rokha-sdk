@@ -45,11 +45,11 @@ impl Session {
     /// How the account holds the Lab, in plain words.
     pub fn access_label(&self) -> String {
         match self.access.get("access").and_then(|v| v.as_str()) {
-            Some("licensed") | Some("rent") => "the Lab".into(),
-            Some("house") => "the Lab (House)".into(),
-            Some("trialing") => "the Lab (trial)".into(),
-            Some("free_window") => "the Lab (open window)".into(),
-            _ if self.has_lab() => "the Lab".into(),
+            Some("licensed") | Some("rent") => "Pro".into(),
+            Some("house") => "Pro (House)".into(),
+            Some("trialing") => "Pro (trial)".into(),
+            Some("free_window") => "Pro (open window)".into(),
+            _ if self.has_lab() => "Pro".into(),
             _ => "free account".into(),
         }
     }
@@ -106,7 +106,7 @@ pub async fn session(base: &str) -> Result<Session, Refusal> {
 /// and returns the exit code (2).
 pub async fn require_lab(base: &str, feature: &str) -> Result<Session, i32> {
     let t = Theme::detect_err();
-    let spin = theme::Spinner::start("checking your Lab access");
+    let spin = theme::Spinner::start("checking your plan");
     let got = session(base).await;
     spin.stop();
     match got {
@@ -127,9 +127,7 @@ pub fn refusal_card(t: &Theme, feature: &str, r: &Refusal) -> String {
     let cmd = |c: &str, what: &str| format!("{}  {}", t.ice_bold(&format!("{c:<9}")), t.dim(what));
     let lines: Vec<String> = match r {
         Refusal::NotSignedIn => vec![
-            t.text(&format!(
-                "{feature} needs a signed-in account with the Lab."
-            )),
+            t.text(&format!("{feature} needs a signed-in account with Pro.")),
             String::new(),
             cmd("ro login", "sign in through your browser"),
             cmd("ro plan", "see what your account holds"),
@@ -147,7 +145,7 @@ pub fn refusal_card(t: &Theme, feature: &str, r: &Refusal) -> String {
             cmd("ro doctor", "check the server address"),
         ],
         Refusal::Unreachable(e) => vec![
-            t.text("Could not confirm your Lab access, so nothing ran."),
+            t.text("Could not confirm your plan, so nothing ran."),
             t.dim(&theme::trunc(e, 60)),
             String::new(),
             cmd("ro doctor", "check the connection"),
@@ -159,7 +157,7 @@ pub fn refusal_card(t: &Theme, feature: &str, r: &Refusal) -> String {
 pub fn upsell_card(t: &Theme, feature: &str, s: &Session) -> String {
     let lock = if t.unicode { "🔒 " } else { "" };
     let lines = vec![
-        t.text(&format!("{feature} comes with the Lab.")),
+        t.text(&format!("{feature} comes with Pro.")),
         t.dim(&format!(
             "Signed in as {} · {}",
             theme::short(&s.creds.identity.identity),
@@ -168,7 +166,7 @@ pub fn upsell_card(t: &Theme, feature: &str, s: &Session) -> String {
         String::new(),
         format!(
             "{}  {}",
-            t.frost(&format!("The Lab · ${:.2} a month", s.month_usd())),
+            t.frost(&format!("Pro · ${:.2} a month", s.month_usd())),
             t.dim("full access to everything")
         ),
         format!("{} {}", t.ice(t.arrow()), t.ice(PRICING_URL)),

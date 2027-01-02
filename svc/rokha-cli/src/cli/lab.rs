@@ -51,11 +51,11 @@ fn column_color(t: &Theme, c: &str, s: &str) -> String {
 
 /// `ro lab` — the one-screen digest: plan, board counts, projects, agents.
 pub async fn digest(base: &str) -> i32 {
-    let lab = match common::lab(base, "ro lab").await {
+    let lab = match common::lab(base, "ro desk").await {
         Ok(l) => l,
         Err(c) => return c,
     };
-    let spin = theme::Spinner::start("reading your Lab");
+    let spin = theme::Spinner::start("reading your Desk");
     let (board, projects, agents, schedules) = tokio::join!(
         lab.mcp.call("board_cards", json!({})),
         lab.mcp.call("project_list", json!({})),
@@ -118,7 +118,7 @@ pub async fn digest(base: &str) -> i32 {
 
     let current = s(&projects, &["current.name"]);
     let plist = arr(&projects, &["projects"]);
-    println!("{}", t.rule(&format!("Projects · {}", plist.len().max(1))));
+    println!("{}", t.rule(&format!("Desks · {}", plist.len().max(1))));
     println!(
         "  {} {}",
         t.dim("open"),
@@ -159,7 +159,7 @@ pub async fn digest(base: &str) -> i32 {
     println!(
         "  {}",
         t.dim(&format!(
-            "Open it in the browser: ro open lab  ({}/lab)",
+            "Open it in the browser: ro open desk  ({}/desk)",
             site(base)
         ))
     );
@@ -184,7 +184,7 @@ pub async fn board(
     project: Option<String>,
     query: Option<String>,
 ) -> i32 {
-    let lab = match common::lab(base, "ro board").await {
+    let lab = match common::lab(base, "ro cards").await {
         Ok(l) => l,
         Err(c) => return c,
     };
@@ -199,7 +199,7 @@ pub async fn board(
         args.insert("query".into(), json!(q));
     }
     let args = with_project(Value::Object(args), &project);
-    let v = match lab.call("board_cards", args, "reading the board").await {
+    let v = match lab.call("board_cards", args, "reading the cards").await {
         Ok(v) => v,
         Err(c) => return c,
     };
@@ -269,7 +269,7 @@ async fn full_card_id(lab: &Lab, id: &str, project: &Option<String>) -> Result<S
     match hits.len() {
         1 => Ok(hits[0].clone()),
         0 => {
-            eprintln!("No card on this board starts with '{id}'. `ro board` lists them.");
+            eprintln!("No card on this Desk starts with '{id}'. `ro cards` lists them.");
             Err(1)
         }
         _ => {
@@ -452,7 +452,7 @@ pub async fn card(base: &str, action: CardAction, project: Option<String>) -> i3
                 Ok(v) => {
                     common::show(&v, |t, _| {
                         println!(
-                            "{} proposed {} · the board's hand (Rokha) or you in the Lab decides",
+                            "{} proposed {} · Rokha or you on the Desk decides",
                             t.check(),
                             t.ice_bold(&column_title(&column))
                         )
@@ -487,7 +487,7 @@ pub async fn card(base: &str, action: CardAction, project: Option<String>) -> i3
 
 /// `ro crew` — the seats, the coordinator and what is next.
 pub async fn crew(base: &str, project: Option<String>, start: Option<String>) -> i32 {
-    let lab = match common::lab(base, "ro crew").await {
+    let lab = match common::lab(base, "ro seats").await {
         Ok(l) => l,
         Err(c) => return c,
     };
@@ -496,13 +496,16 @@ pub async fn crew(base: &str, project: Option<String>, start: Option<String>) ->
             .call(
                 "crew_start",
                 with_project(json!({ "goal": goal }), &project),
-                "starting the Crew",
+                "starting your agents",
             )
             .await
         {
             Ok(v) => {
                 common::show(&v, |t, _| {
-                    println!("{} the Crew is on it. Watch it work: ro board", t.check())
+                    println!(
+                        "{} your agents are on it. Watch them work: ro cards",
+                        t.check()
+                    )
                 });
                 0
             }
@@ -513,7 +516,7 @@ pub async fn crew(base: &str, project: Option<String>, start: Option<String>) ->
         .call(
             "crew_guide",
             with_project(json!({}), &project),
-            "reading the Crew",
+            "reading your agent seats",
         )
         .await
     {
@@ -522,10 +525,13 @@ pub async fn crew(base: &str, project: Option<String>, start: Option<String>) ->
     };
     common::show(&v, |t, v| {
         println!();
-        println!("{}", t.rule(&format!("Crew · {}", s(v, &["project.name"]))));
+        println!(
+            "{}",
+            t.rule(&format!("Agent seats · {}", s(v, &["project.name"])))
+        );
         println!(
             "  {} {}",
-            t.dim("coordinator"),
+            t.dim("Keeper"),
             t.ice_bold(&s(v, &["coordinator.who"]))
         );
         let seats = arr(v, &["seats", "seat_request.seats"]);
@@ -557,7 +563,7 @@ pub async fn crew(base: &str, project: Option<String>, start: Option<String>) ->
         if objectives.is_empty() {
             println!(
                 "  {}",
-                t.dim("None yet. Give the Crew one goal: ro crew --start \"…\"")
+                t.dim("None yet. Give your agents one goal: ro seats --start \"…\"")
             );
         }
         for o in objectives {
@@ -593,7 +599,7 @@ pub async fn objective(
     {
         Ok(v) => {
             common::show(&v, |t, _| {
-                println!("{} objectives saved · ro crew shows them", t.check())
+                println!("{} objectives saved · ro seats shows them", t.check())
             });
             0
         }
@@ -603,7 +609,7 @@ pub async fn objective(
 
 /// `ro projects` / `ro project switch|new`
 pub async fn projects(base: &str, switch: Option<String>, new: Option<String>) -> i32 {
-    let lab = match common::lab(base, "ro projects").await {
+    let lab = match common::lab(base, "ro desks").await {
         Ok(l) => l,
         Err(c) => return c,
     };
@@ -612,14 +618,14 @@ pub async fn projects(base: &str, switch: Option<String>, new: Option<String>) -
             .call(
                 "project_create",
                 json!({ "name": name }),
-                "creating the project",
+                "creating the Desk",
             )
             .await
         {
             Ok(v) => {
                 common::show(&v, |t, v| {
                     println!(
-                        "{} project {} created",
+                        "{} Desk {} created",
                         t.check(),
                         t.ice_bold(&s(v, &["project.name", "name"]))
                     )
@@ -636,7 +642,7 @@ pub async fn projects(base: &str, switch: Option<String>, new: Option<String>) -
         {
             Ok(v) => {
                 common::show(&v, |t, _| {
-                    println!("{} switched. The Lab tab follows.", t.check())
+                    println!("{} switched. Your browser follows.", t.check())
                 });
                 0
             }
@@ -644,7 +650,7 @@ pub async fn projects(base: &str, switch: Option<String>, new: Option<String>) -
         };
     }
     let v = match lab
-        .call("project_list", json!({}), "reading your projects")
+        .call("project_list", json!({}), "reading your Desks")
         .await
     {
         Ok(v) => v,
@@ -673,15 +679,12 @@ pub async fn projects(base: &str, switch: Option<String>, new: Option<String>) -
             })
             .collect();
         println!();
-        print!(
-            "{}",
-            render::table(t, &["", "project", "loop", "id"], &rows)
-        );
+        print!("{}", render::table(t, &["", "desk", "loop", "id"], &rows));
         println!();
         println!(
             "  {}",
             t.faint(&format!(
-                "{} of {} · ro projects --switch <id> · ro projects --new \"name\"",
+                "{} of {} · ro desks --switch <id> · ro desks --new \"name\"",
                 rows.len(),
                 s(v, &["limit"])
             ))
@@ -709,7 +712,7 @@ pub async fn media(base: &str, kind: Option<String>) -> i32 {
         let items = arr(v, &["items", "media", "data"]);
         println!();
         if items.is_empty() {
-            println!("  {}", t.dim("No media yet. Upload or generate in the Lab's Media tab, or `ro call media_generate …`."));
+            println!("  {}", t.dim("No media yet. Upload or generate in your Desk's Media tab, or `ro call media_generate …`."));
             println!();
             return;
         }

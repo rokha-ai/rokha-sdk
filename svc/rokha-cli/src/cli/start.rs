@@ -184,7 +184,7 @@ pub async fn start(
         Ok(r) if r.status().is_success() => r.json().await.unwrap_or(Value::Null),
         _ => {
             eprintln!(
-                "{} ro start: could not read the desks from {base}",
+                "{} ro start: could not read the Desks from {base}",
                 t.warn()
             );
             return 1;
@@ -192,7 +192,7 @@ pub async fn start(
     };
     let list: Vec<Value> = desks["desks"].as_array().cloned().unwrap_or_default();
     if list.is_empty() {
-        eprintln!("{} ro start: the server listed no desks", t.warn());
+        eprintln!("{} ro start: the server listed no Desks", t.warn());
         return 1;
     }
 
@@ -202,7 +202,7 @@ pub async fn start(
             .find(|d| text(d, "key").eq_ignore_ascii_case(k.trim()))
             .cloned(),
         None => {
-            println!("\nPick a desk:");
+            println!("\nPick a Desk:");
             for (i, d) in list.iter().enumerate() {
                 println!(
                     "  {}. {}  {}",
@@ -256,7 +256,7 @@ pub async fn start(
                     t.dim("Of an MCP config only each server's name and https address are sent: never env, args or headers.")
                 );
             }
-            let a = ask("Bring it as this desk's playbook notes? [Y/n]: ");
+            let a = ask("Bring it as this Desk's playbook notes? [Y/n]: ");
             if a.is_empty() || a.eq_ignore_ascii_case("y") || a.eq_ignore_ascii_case("yes") {
                 if let Some(md) = found.agents_md {
                     body["agents_md"] = json!(md.chars().take(CONTEXT_MAX).collect::<String>());
@@ -290,7 +290,7 @@ pub async fn start(
             "{} ro start: {}",
             t.warn(),
             if msg.is_empty() {
-                "the desk could not be started"
+                "the Desk could not be started"
             } else {
                 msg
             }
@@ -317,7 +317,7 @@ pub async fn start(
     match text(&made, "model_key") {
         "taste_spent" | "none" => {
             println!(
-                "\nYour card is on the desk, but today's free model allowance is used.\nAdd your own model key in Keys, or upgrade to the Lab ({}), and your agent picks it up.",
+                "\nYour card is on your Desk, but today's free model allowance is used.\nAdd your own model key in Keys, or upgrade to Pro ({}), and your agent picks it up.",
                 crate::gate::PRICING_URL
             );
             println!("Desk: {lab}");
@@ -353,13 +353,13 @@ pub async fn start(
         }
     }
     let Some(item) = last else {
-        println!("No answer yet. Your desk: {lab}");
+        println!("No answer yet. Your Desk: {lab}");
         return 0;
     };
     match result_of(&item) {
         Some(r) => println!("\n{}\n{r}\n", t.ice(text(&item, "title"))),
         None => {
-            println!("Still working. Your desk: {lab}");
+            println!("Still working. Your Desk: {lab}");
             return 0;
         }
     }
@@ -377,11 +377,11 @@ pub async fn start(
             if ok {
                 println!("{} Approved. Your first loop is done.", t.ok("✓"));
             } else {
-                println!("Approve it on your desk: {lab}");
+                println!("Approve it on your Desk: {lab}");
             }
         }
     }
-    println!("Your desk: {lab}");
+    println!("Your Desk: {lab}");
     println!(
         "{}",
         t.dim("Next: make it recurring, or connect another agent (https://rokha.ai/developers).")

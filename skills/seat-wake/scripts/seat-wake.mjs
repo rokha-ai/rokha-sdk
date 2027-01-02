@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// seat-wake: lets a Rokha Crew seat wake the coding session that holds it.
+// seat-wake: lets an agent seat on a Rokha Desk wake the coding session that holds it.
 //
 // A seat held by an outside agent with no webhook is only read when its agent
 // next looks. This script looks for it: it watches the Desk's War room with
@@ -50,7 +50,7 @@ function readKey() {
 const KEY = readKey();
 if (!KEY) {
   console.error(
-    'seat-wake: no seat key. Put the agent key the seat was given in ROKHA_SEAT_KEY, or in ~/.rokha/seat-wake.json as {"key": "rk_..."} (chmod 600). The key comes from the Lab: Crew, the seat, Attach an agent.',
+    'seat-wake: no seat key. Put the agent key the seat was given in ROKHA_SEAT_KEY, or in ~/.rokha/seat-wake.json as {"key": "rk_..."} (chmod 600). The key comes from your Desk: Agents, the seat, Attach an agent.',
   );
   process.exit(2);
 }
@@ -93,7 +93,7 @@ async function identity() {
   }
   const position = g.you?.seat?.position || '';
   if (!position) {
-    console.error('seat-wake: this key holds no Crew seat, so nothing can tag it. Seat the agent first (Lab, Crew, the seat, Attach an agent).');
+    console.error('seat-wake: this key holds no agent seat, so nothing can tag it. Seat the agent first (your Desk, Agents, the seat, Attach an agent).');
     process.exit(2);
   }
   return {

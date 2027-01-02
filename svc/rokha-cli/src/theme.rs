@@ -736,7 +736,7 @@ mod tests {
             mode: ColorMode::Truecolor,
             unicode: true,
         };
-        let card = t.card("signed in", &[t.ok("✓ the Lab"), "plain line here".into()]);
+        let card = t.card("signed in", &[t.ok("✓ Pro"), "plain line here".into()]);
         let widths: Vec<usize> = card.lines().map(vis_len).collect();
         assert!(widths.windows(2).all(|w| w[0] == w[1]), "{widths:?}");
     }

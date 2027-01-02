@@ -1,6 +1,6 @@
 ---
 name: rig-template-audit-brief
-description: "A ready-made three-step Rokha Rig pattern — fetch → analyze → report. It takes ONE registry listing as its input: step 1 looks that listing up and fetches its real document, step 2 inspects the document for security and trust-boundary issues, step 3 writes a plain-language brief ending in an adopt / try-with-care / avoid verdict. Use when the user wants to vet a tool before adopting it, or wants a worked example of a fetch → analyze → report workflow. Runs for any agent over Rokha's MCP endpoint, or for a person in the Lab."
+description: "A ready-made three-step Rokha Rig pattern — fetch → analyze → report. It takes ONE registry listing as its input: step 1 looks that listing up and fetches its real document, step 2 inspects the document for security and trust-boundary issues, step 3 writes a plain-language brief ending in an adopt / try-with-care / avoid verdict. Use when the user wants to vet a tool before adopting it, or wants a worked example of a fetch → analyze → report workflow. Runs for any agent over Rokha's MCP endpoint, or for a person on their Desk."
 license: MIT
 compatibility: Any MCP client that reaches https://rokha.ai/mcp/jsonrpc. Reading the template and searching the registry need no account; building and running need a signed-in account.
 metadata:
@@ -53,6 +53,6 @@ Machine-readable skeleton: `assets/rig.json` (served at
    threads into the next, and every step writes a trace. Signed in, 5 runs a
    day are free; model steps run on your own key.
 
-## In the Lab
+## On the Desk
 
-A person builds and runs the same rig at https://rokha.ai/lab.
+A person builds and runs the same rig at https://rokha.ai/desk.

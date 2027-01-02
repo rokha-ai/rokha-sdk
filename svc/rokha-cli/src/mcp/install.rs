@@ -67,7 +67,7 @@ pub fn install(host: &str, toolset: Option<&str>) -> i32 {
             println!();
             println!(
                 "{}",
-                t.faint("The bridge runs as your `ro login` (the Lab needed): one sign-in for the CLI and the host. `ro doctor` shows what each host uses.")
+                t.faint("The bridge runs as your `ro login` (Pro needed): one sign-in for the CLI and the host. `ro doctor` shows what each host uses.")
             );
             0
         }

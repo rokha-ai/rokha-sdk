@@ -80,7 +80,7 @@ Save a structured harness so the user (or another agent in their workspace)
 can recall it later:
 
 - Free account → single slot at key `tool.audit.latest`
-- The Lab → per-tool at key `tool.audit.{normalized_name}`
+- Pro → per-tool at key `tool.audit.{normalized_name}`
 - Tags: `["tool", "audit", "rokha-audit"]`
 - Body: see `references/audit-harness-schema.md`
 

@@ -111,7 +111,7 @@ pub fn origin_label(origin: &str, client: Option<&str>) -> String {
         .filter(|c| !c.trim().is_empty());
     match origin {
         "phone" => "your phone".into(),
-        "lab" => "the Lab".into(),
+        "lab" => "your Desk".into(),
         "cli" => "ro".into(),
         "mcp" => client.unwrap_or_else(|| "an outside agent".into()),
         _ => client.unwrap_or_else(|| "another window".into()),
@@ -294,7 +294,7 @@ mod tests {
     #[test]
     fn origins_read_as_windows() {
         assert_eq!(origin_label("phone", None), "your phone");
-        assert_eq!(origin_label("lab", Some("ignored")), "the Lab");
+        assert_eq!(origin_label("lab", Some("ignored")), "your Desk");
         assert_eq!(origin_label("cli", None), "ro");
         assert_eq!(origin_label("mcp", Some("Claude Code")), "Claude Code");
         assert_eq!(origin_label("mcp", None), "an outside agent");

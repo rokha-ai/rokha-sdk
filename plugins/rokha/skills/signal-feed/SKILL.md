@@ -2,7 +2,7 @@
 name: signal-feed
 description: Read Rokha's live social-trading signal board for Solana tokens — one scored list built from pump.fun launches and graduations, DexScreener paid boosts and 1h volume, GMGN smart-money and KOL fills, fomo.family top traders, and X buzz, with every score's per-term working. Use when the user asks what is trending or heating up on Solana, what smart money is buying, whether anyone is talking about a token, which tokens move together, or wants the raw material for a trading thesis. Read-only; it never trades.
 license: MIT
-compatibility: Any agent that can make HTTPS GET/POST requests. trending, token and heat need no account and no key. The signal_feed MCP tool comes with the Lab ($29.99 a month) and needs a Rokha JWT.
+compatibility: Any agent that can make HTTPS GET/POST requests. trending, token and heat need no account and no key. The signal_feed MCP tool comes with Pro ($29.99 a month) and needs a Rokha JWT.
 metadata:
   author: rokha
   version: "2.0.0"
@@ -60,7 +60,7 @@ curl -s "https://rokha.ai/api/signals/heat?window=1h"   # 1h | 6h | 24h
   - `buzz_author`: the same X author was among the loudest on both.
   - `deployer`: both tokens came from the same deployer wallet.
 
-## 4. Over MCP (the Lab)
+## 4. Over MCP (Pro)
 
 ```bash
 curl -s -X POST https://rokha.ai/mcp/jsonrpc -H "Content-Type: application/json" \
@@ -70,7 +70,7 @@ curl -s -X POST https://rokha.ai/mcp/jsonrpc -H "Content-Type: application/json"
 
 Arguments: `{view: trending|token|events|wallets|crews|heat|momentum|early|early_record, mint?, q?, source?, kind?, since?, before_id?, window?, limit?}`.
 The tool returns the same JSON as REST, wrapped in a DATA fence. Without a login it answers
-401 `sign_in`; a free account gets 402 `studio_required` with the way to the Lab.
+401 `sign_in`; a free account gets 402 `studio_required` with the way to Pro.
 
 ## Building a thesis
 
